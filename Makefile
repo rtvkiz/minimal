@@ -175,6 +175,9 @@ HYDRA_VERSION ?= $(call melange_version,images/hydra/melange.yaml)
 KRATOS_VERSION ?= $(call melange_version,images/kratos/melange.yaml)
 OATHKEEPER_VERSION ?= $(call melange_version,images/oathkeeper/melange.yaml)
 KETO_VERSION ?= $(call melange_version,images/keto/melange.yaml)
+LOCAL_PATH_PROVISIONER_VERSION ?= $(call melange_version,images/local-path-provisioner/melange.yaml)
+VELERO_PLUGIN_FOR_AWS_VERSION ?= $(call melange_version,images/velero-plugin-for-aws/melange.yaml)
+K8S_SIDECAR_VERSION ?= $(call melange_version,images/k8s-sidecar/melange.yaml)
 TOMEE_VERSION ?= $(call melange_version,images/tomee/melange.yaml)
 JETTY_VERSION ?= $(call melange_version,images/jetty/melange.yaml)
 ADMINER_VERSION ?= $(call melange_version,images/adminer/melange.yaml)
@@ -376,6 +379,9 @@ endef
 .PHONY: kratos kratos-melange kratos-dev test-kratos test-kratos-dev
 .PHONY: oathkeeper oathkeeper-melange oathkeeper-dev test-oathkeeper test-oathkeeper-dev
 .PHONY: keto keto-melange keto-dev test-keto test-keto-dev
+.PHONY: local-path-provisioner local-path-provisioner-melange local-path-provisioner-dev test-local-path-provisioner test-local-path-provisioner-dev
+.PHONY: velero-plugin-for-aws velero-plugin-for-aws-melange velero-plugin-for-aws-dev test-velero-plugin-for-aws test-velero-plugin-for-aws-dev
+.PHONY: k8s-sidecar k8s-sidecar-melange k8s-sidecar-dev test-k8s-sidecar test-k8s-sidecar-dev
 .PHONY: tomee tomee-melange test-tomee
 .PHONY: jetty jetty-melange test-jetty
 .PHONY: adminer adminer-melange test-adminer
@@ -418,7 +424,7 @@ endef
 all: build scan
 
 # Build all images
-build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate statsd-exporter graphite-exporter consul-exporter snmp-exporter kafka-exporter hydra kratos oathkeeper keto
+build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate statsd-exporter graphite-exporter consul-exporter snmp-exporter kafka-exporter hydra kratos oathkeeper keto local-path-provisioner velero-plugin-for-aws k8s-sidecar
 
 #------------------------------------------------------------------------------
 # SIGNING KEY (required for melange packages)
@@ -613,6 +619,9 @@ $(eval $(call DEV_IMAGE_RULE,hydra,hydra-melange,--repository-append ./packages 
 $(eval $(call DEV_IMAGE_RULE,kratos,kratos-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,oathkeeper,oathkeeper-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,keto,keto-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,local-path-provisioner,local-path-provisioner-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,velero-plugin-for-aws,velero-plugin-for-aws-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,k8s-sidecar,k8s-sidecar-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,tomee,tomee-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,jetty,jetty-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,adminer,adminer-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
@@ -3613,6 +3622,27 @@ keto-melange: keygen
 		--signing-key melange.rsa
 	@echo "✓ keto package built from source"
 
+local-path-provisioner-melange: keygen
+	@echo "Building local-path-provisioner $(LOCAL_PATH_PROVISIONER_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/local-path-provisioner/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ local-path-provisioner package built from source"
+
+velero-plugin-for-aws-melange: keygen
+	@echo "Building velero-plugin-for-aws $(VELERO_PLUGIN_FOR_AWS_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/velero-plugin-for-aws/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ velero-plugin-for-aws package built from source"
+
+k8s-sidecar-melange: keygen
+	@echo "Building k8s-sidecar $(K8S_SIDECAR_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/k8s-sidecar/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ k8s-sidecar package built from source"
+
 tomee-melange: keygen
 	@echo "Building tomee $(TOMEE_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
 	melange build images/tomee/melange.yaml \
@@ -3889,6 +3919,54 @@ keto: keto-melange
 		$(REGISTRY)/$(OWNER)/minimal-keto:latest
 	@rm -f keto.tar sbom-*.spdx.json
 	@echo "✓ minimal-keto built (Ory Keto, source build)"
+
+local-path-provisioner: local-path-provisioner-melange
+	@echo "Assembling minimal-local-path-provisioner image with apko..."
+	apko build images/local-path-provisioner/apko/local-path-provisioner.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-local-path-provisioner:$(VERSION) \
+		local-path-provisioner.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < local-path-provisioner.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-local-path-provisioner:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-local-path-provisioner:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-local-path-provisioner:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-local-path-provisioner:latest
+	@rm -f local-path-provisioner.tar sbom-*.spdx.json
+	@echo "✓ minimal-local-path-provisioner built (Rancher local-path-provisioner, source build)"
+
+velero-plugin-for-aws: velero-plugin-for-aws-melange
+	@echo "Assembling minimal-velero-plugin-for-aws image with apko..."
+	apko build images/velero-plugin-for-aws/apko/velero-plugin-for-aws.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-velero-plugin-for-aws:$(VERSION) \
+		velero-plugin-for-aws.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < velero-plugin-for-aws.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-velero-plugin-for-aws:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-velero-plugin-for-aws:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-velero-plugin-for-aws:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-velero-plugin-for-aws:latest
+	@rm -f velero-plugin-for-aws.tar sbom-*.spdx.json
+	@echo "✓ minimal-velero-plugin-for-aws built (Velero plugin for AWS, source build)"
+
+k8s-sidecar: k8s-sidecar-melange
+	@echo "Assembling minimal-k8s-sidecar image with apko..."
+	apko build images/k8s-sidecar/apko/k8s-sidecar.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-k8s-sidecar:$(VERSION) \
+		k8s-sidecar.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < k8s-sidecar.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-k8s-sidecar:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-k8s-sidecar:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-k8s-sidecar:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-k8s-sidecar:latest
+	@rm -f k8s-sidecar.tar sbom-*.spdx.json
+	@echo "✓ minimal-k8s-sidecar built (kiwigrid k8s-sidecar, Python venv)"
 
 tomee: tomee-melange
 	@echo "Assembling minimal-tomee image with apko..."
@@ -5712,7 +5790,7 @@ size:
 #------------------------------------------------------------------------------
 # TESTING
 #------------------------------------------------------------------------------
-test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate test-statsd-exporter test-graphite-exporter test-consul-exporter test-snmp-exporter test-kafka-exporter test-hydra test-kratos test-oathkeeper test-keto
+test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate test-statsd-exporter test-graphite-exporter test-consul-exporter test-snmp-exporter test-kafka-exporter test-hydra test-kratos test-oathkeeper test-keto test-local-path-provisioner test-velero-plugin-for-aws test-k8s-sidecar
 
 $(eval $(call DEV_TEST_RULE,python))
 $(eval $(call DEV_TEST_RULE,node-slim))
@@ -5874,6 +5952,9 @@ $(eval $(call DEV_TEST_RULE,hydra))
 $(eval $(call DEV_TEST_RULE,kratos))
 $(eval $(call DEV_TEST_RULE,oathkeeper))
 $(eval $(call DEV_TEST_RULE,keto))
+$(eval $(call DEV_TEST_RULE,local-path-provisioner))
+$(eval $(call DEV_TEST_RULE,velero-plugin-for-aws))
+$(eval $(call DEV_TEST_RULE,k8s-sidecar))
 $(eval $(call DEV_TEST_RULE,tomee))
 $(eval $(call DEV_TEST_RULE,jetty))
 $(eval $(call DEV_TEST_RULE,adminer))
@@ -6594,6 +6675,24 @@ test-keto:
 	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-keto:latest" && \
 		images/keto/test.sh
 	@echo "✓ keto tests passed"
+
+test-local-path-provisioner:
+	@echo "Testing local-path-provisioner image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-local-path-provisioner:latest" && \
+		images/local-path-provisioner/test.sh
+	@echo "✓ local-path-provisioner tests passed"
+
+test-velero-plugin-for-aws:
+	@echo "Testing velero-plugin-for-aws image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-velero-plugin-for-aws:latest" && \
+		images/velero-plugin-for-aws/test.sh
+	@echo "✓ velero-plugin-for-aws tests passed"
+
+test-k8s-sidecar:
+	@echo "Testing k8s-sidecar image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-k8s-sidecar:latest" && \
+		images/k8s-sidecar/test.sh
+	@echo "✓ k8s-sidecar tests passed"
 
 test-tomee:
 	@echo "Testing tomee image..."

@@ -1,0 +1,68 @@
+# Melange build configuration for minimal local-path-provisioner
+# Rancher's dynamic hostPath/local PersistentVolume provisioner for Kubernetes
+# (the default StorageClass in k3s and kind). Pure Go, CGO off (static), from
+# upstream's vendored module tree. License: Apache-2.0.
+#
+# Source-built rather than apko-only: Wolfi's `local-path-provisioner` package stopped
+# receiving builds in June 2026, so it is frozen behind upstream.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: local-path-provisioner
+  version: 0.0.37
+  epoch: 0
+  description: "Minimal Local Path Provisioner built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi still ships a (frozen) `local-path-provisioner` package; apko picks the highest
+    # version across ALL repositories unless provider-priority pins ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 3602edf85bb1513d463073917adc930752177d034e1f944fb8f7610c779a34f6
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/local-path-provisioner-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/rancher/local-path-provisioner/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/local-path-provisioner.tar.gz
+      echo "${{vars.sha256}}  /home/build/local-path-provisioner.tar.gz" | sha256sum -c -
+      tar xzf /home/build/local-path-provisioner.tar.gz -C /home/build/local-path-provisioner-${{package.version}} --strip-components=1
+      rm /home/build/local-path-provisioner.tar.gz
+
+  - runs: |
+      cd /home/build/local-path-provisioner-${{package.version}}
+      # Upstream's scripts/build: -mod=vendor is implied by the committed vendor/.
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid= -X main.VERSION=v${{package.version}}" \
+        -o /home/build/local-path-provisioner-bin \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      cp /home/build/local-path-provisioner-bin "${{targets.destdir}}/usr/bin/local-path-provisioner"
+      chmod 0755 "${{targets.destdir}}/usr/bin/local-path-provisioner"
+
+  - runs: |
+      echo "Verifying local-path-provisioner binary and injected version..."
+      "${{targets.destdir}}/usr/bin/local-path-provisioner" --version 2>&1 | grep -q "v${{package.version}}" \
+        || { echo "FAIL: version v${{package.version}} not reported - ldflag wrong?"; exit 1; }

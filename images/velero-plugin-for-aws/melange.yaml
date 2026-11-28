@@ -1,0 +1,77 @@
+# Melange build configuration for minimal velero-plugin-for-aws
+# Velero's object-store (S3) and volume-snapshotter (EBS) plugin for AWS and
+# S3-compatible storage. The image is an init container: its cp-plugin entrypoint
+# copies the plugin binary into Velero's shared /target volume, exactly as
+# upstream's image does. Pure Go, CGO off. License: Apache-2.0.
+#
+# Source-built rather than apko-only: Wolfi's `velero-plugin-for-aws` package stopped
+# receiving builds in June 2026, so it is frozen behind upstream.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: velero-plugin-for-aws
+  version: 1.15.0
+  epoch: 0
+  description: "Minimal Velero plugin for AWS built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi still ships a (frozen) `velero-plugin-for-aws` package; apko picks the highest
+    # version across ALL repositories unless provider-priority pins ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: fa8ef3d2b6d60cd46e55e1a23072aedfcc33621e6a4668eba4f234b42c875c6f
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/velero-plugin-for-aws-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/velero-io/velero-plugin-for-aws/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/velero-plugin-for-aws.tar.gz
+      echo "${{vars.sha256}}  /home/build/velero-plugin-for-aws.tar.gz" | sha256sum -c -
+      tar xzf /home/build/velero-plugin-for-aws.tar.gz -C /home/build/velero-plugin-for-aws-${{package.version}} --strip-components=1
+      rm /home/build/velero-plugin-for-aws.tar.gz
+
+  - runs: |
+      cd /home/build/velero-plugin-for-aws-${{package.version}}
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid=" \
+        -o /home/build/velero-plugin-for-aws-bin \
+        ./velero-plugin-for-aws
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid=" \
+        -o /home/build/cp-plugin-bin \
+        ./hack/cp-plugin
+
+  - runs: |
+      # Same layout as upstream's image: the plugin under /plugins, the copier
+      # on PATH (Velero's install docs and Helm chart rely on both paths).
+      mkdir -p "${{targets.destdir}}/plugins" "${{targets.destdir}}/usr/bin"
+      cp /home/build/velero-plugin-for-aws-bin "${{targets.destdir}}/plugins/velero-plugin-for-aws"
+      cp /home/build/cp-plugin-bin "${{targets.destdir}}/usr/bin/cp-plugin"
+      chmod 0755 "${{targets.destdir}}/plugins/velero-plugin-for-aws" "${{targets.destdir}}/usr/bin/cp-plugin"
+
+  - runs: |
+      echo "Verifying velero-plugin-for-aws binaries..."
+      test -x "${{targets.destdir}}/plugins/velero-plugin-for-aws"
+      "${{targets.destdir}}/usr/bin/cp-plugin" 2>&1 | grep -q 'Usage: cp-plugin src dst' \
+        || { echo "FAIL: cp-plugin did not print its usage"; exit 1; }

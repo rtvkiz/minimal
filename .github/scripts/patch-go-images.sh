@@ -130,6 +130,8 @@ declare -A MODROOTS=(
   [cadvisor]="/home/build/cadvisor-${D}{{package.version}}/cmd"
   [nginx-prometheus-exporter]="/home/build/nginx-prometheus-exporter-${D}{{package.version}}"
   [memcached-exporter]="/home/build/memcached-exporter-${D}{{package.version}}"
+  [local-path-provisioner]="/home/build/local-path-provisioner-${D}{{package.version}}"
+  [velero-plugin-for-aws]="/home/build/velero-plugin-for-aws-${D}{{package.version}}"
   [hydra]="/home/build/hydra-${D}{{package.version}}"
   [kratos]="/home/build/kratos-${D}{{package.version}}"
   [oathkeeper]="/home/build/oathkeeper-${D}{{package.version}}"
@@ -262,6 +264,8 @@ declare -A MAIN_MODULES=(
   [cadvisor]="github.com/google/cadvisor/cmd"
   [nginx-prometheus-exporter]="github.com/nginx/nginx-prometheus-exporter"
   [memcached-exporter]="github.com/prometheus/memcached_exporter"
+  [local-path-provisioner]="github.com/rancher/local-path-provisioner"
+  [velero-plugin-for-aws]="github.com/velero-io/velero-plugin-for-aws"
   [hydra]="github.com/ory/hydra/v2"
   [kratos]="github.com/ory/kratos"
   [oathkeeper]="github.com/ory/oathkeeper"
@@ -393,6 +397,8 @@ declare -A BUILD_MARKERS=(
   [cadvisor]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [nginx-prometheus-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [memcached-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [local-path-provisioner]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [velero-plugin-for-aws]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [hydra]='GOTOOLCHAIN=local CGO_ENABLED=1 go build'
   [kratos]='GOTOOLCHAIN=local CGO_ENABLED=1 go build'
   [oathkeeper]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'

@@ -569,9 +569,9 @@ since June 2026, so all 25 are source or release builds.
 | 9b | kratos | 118M | Apache-2.0 | Go, CGO + sqlite; Wolfi frozen (and pre-CalVer 2.9.2) | batch 9b |
 | 9b | oathkeeper | 92M | Apache-2.0 | Go, CGO off; not in Wolfi | batch 9b |
 | 9b | keto | 52M | Apache-2.0 | Go, CGO + sqlite; not in Wolfi | batch 9b |
-| 9c | k8s-sidecar | 1.46B | MIT | Python venv (azure-cli pattern); Wolfi frozen (2.7.3 vs 2.14.3) | next |
-| 9c | local-path-provisioner | 247M | Apache-2.0 | Go, vendored; Wolfi frozen | next |
-| 9c | velero-plugin-for-aws | 55M | Apache-2.0 | Go plugin + `cp-plugin` init entrypoint; Wolfi frozen | next |
+| 9c | k8s-sidecar | 1.46B | MIT | Python venv (azure-cli pattern); Wolfi frozen (2.7.3 vs 2.14.3) | batch 9c |
+| 9c | local-path-provisioner | 247M | Apache-2.0 | Go, vendored; Wolfi frozen | batch 9c |
+| 9c | velero-plugin-for-aws | 55M | Apache-2.0 | Go plugin + `cp-plugin` init entrypoint; Wolfi frozen | batch 9c |
 | 9d | tika | 79M | Apache-2.0 | `tika-server-standard` jar on our JRE (jetty pattern); not in Wolfi | next |
 | 9d | activemq-artemis | 8.5M | Apache-2.0 | `apache-artemis` bin tarball on our JRE; broker instance created at first start; not in Wolfi | next |
 | 9d | wildfly | 15M | Apache-2.0 | release tarball on our JRE; Wolfi frozen (40 vs 42) | next |

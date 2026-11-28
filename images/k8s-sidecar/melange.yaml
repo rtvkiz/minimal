@@ -1,0 +1,75 @@
+# Melange build configuration for minimal k8s-sidecar
+# kiwigrid's sidecar that watches ConfigMaps/Secrets by label and writes them
+# into a shared folder (the Grafana Helm chart's dashboard/datasource loader).
+# Python, installed into a venv at its final path /opt/k8s-sidecar/venv (a venv
+# hard-codes its own path, so it is built where it runs, as airflow does).
+# License: MIT.
+#
+# Source-built rather than apko-only: Wolfi's `k8s-sidecar` package stopped
+# receiving builds in May 2026 (2.7.3), far behind upstream.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: k8s-sidecar
+  version: 2.14.3
+  epoch: 0
+  description: "Minimal k8s-sidecar built from source"
+  copyright:
+    - license: MIT
+  dependencies:
+    # Wolfi still ships a (frozen) `k8s-sidecar` package; apko picks the highest
+    # version across ALL repositories unless provider-priority pins ours.
+    provider-priority: 100
+    runtime:
+      - python-3.14
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 608b689ae052838b1bcd187826791c2c722a9dd9ad8634e9c865864e6f75d55e
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - python-3.14
+      - python-3.14-dev
+      - py3.14-pip
+      - build-base
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/k8s-sidecar-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/kiwigrid/k8s-sidecar/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/k8s-sidecar.tar.gz
+      echo "${{vars.sha256}}  /home/build/k8s-sidecar.tar.gz" | sha256sum -c -
+      tar xzf /home/build/k8s-sidecar.tar.gz -C /home/build/k8s-sidecar-${{package.version}} --strip-components=1
+      rm /home/build/k8s-sidecar.tar.gz
+
+  - runs: |
+      # pyproject.toml pins the four direct dependencies exactly; the
+      # transitive closure is what patch-deps keeps current.
+      python3.14 -m venv /opt/k8s-sidecar/venv
+      /opt/k8s-sidecar/venv/bin/pip install --no-cache-dir --upgrade pip setuptools
+      /opt/k8s-sidecar/venv/bin/pip install --no-cache-dir /home/build/k8s-sidecar-${{package.version}}
+
+  - runs: |
+      find /opt/k8s-sidecar/venv -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
+      find /opt/k8s-sidecar/venv -type d \( -name tests -o -name test \) -prune -exec rm -rf {} + 2>/dev/null || true
+      find /opt/k8s-sidecar/venv -type f -name '*.pyc' -delete 2>/dev/null || true
+      # pip/setuptools are build tools; nothing in the sidecar imports them at runtime.
+      /opt/k8s-sidecar/venv/bin/pip uninstall -y pip setuptools >/dev/null 2>&1 || true
+      mkdir -p "${{targets.destdir}}/opt/k8s-sidecar"
+      cp -a /opt/k8s-sidecar/venv "${{targets.destdir}}/opt/k8s-sidecar/venv"
+
+  - runs: |
+      echo "Verifying k8s-sidecar imports from the staged venv..."
+      PYTHONPATH= "${{targets.destdir}}/opt/k8s-sidecar/venv/bin/python" -c "import sys; sys.path.insert(0, '${{targets.destdir}}/opt/k8s-sidecar/venv/lib/python3.14/site-packages'); import sidecar, kubernetes" \
+        || { echo "FAIL: sidecar or kubernetes does not import"; exit 1; }

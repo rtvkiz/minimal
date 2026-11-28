@@ -101,6 +101,9 @@
     # The marker names the launcher/trim/stage step, which runs after the
     # constraints-pinned install — same placement rule as airflow above.
     - { name: azure-cli, src-root: "/home/build", build-marker: "cp -a /opt/az", update-template: "/opt/az/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
+    # k8s-sidecar's venv is /opt/k8s-sidecar/venv; the marker names its trim/stage step,
+    # which runs after the pip install (same placement rule as airflow above).
+    - { name: k8s-sidecar, src-root: "/home/build", build-marker: "cp -a /opt/k8s-sidecar/venv", update-template: "/opt/k8s-sidecar/venv/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
 
 - name: maven
   artifact-type: java-archive

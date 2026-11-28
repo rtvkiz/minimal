@@ -2075,3 +2075,31 @@
   links:
     releases: "https://github.com/ory/keto/releases"
     notes: "https://github.com/ory/keto/releases/tag/v{version}"
+
+- name: local-path-provisioner
+  cron-enabled: true   # batch-9c (dispatch-validated on the onboarding branch)
+  files: [images/local-path-provisioner/melange.yaml]
+  source: { type: github-releases-latest, repo: rancher/local-path-provisioner, strip-v: true }
+  tarball: { url: "https://github.com/rancher/local-path-provisioner/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/rancher/local-path-provisioner/releases"
+    notes: "https://github.com/rancher/local-path-provisioner/releases/tag/v{version}"
+
+- name: velero-plugin-for-aws
+  cron-enabled: true   # batch-9c (dispatch-validated on the onboarding branch)
+  files: [images/velero-plugin-for-aws/melange.yaml]
+  source: { type: github-releases-latest, repo: velero-io/velero-plugin-for-aws, strip-v: true }
+  tarball: { url: "https://github.com/velero-io/velero-plugin-for-aws/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/velero-io/velero-plugin-for-aws/releases"
+    notes: "https://github.com/velero-io/velero-plugin-for-aws/releases/tag/v{version}"
+
+- name: k8s-sidecar
+  # Tags are bare (2.14.3), no v prefix.
+  cron-enabled: true   # batch-9c (dispatch-validated on the onboarding branch)
+  files: [images/k8s-sidecar/melange.yaml]
+  source: { type: github-releases-latest, repo: kiwigrid/k8s-sidecar }
+  tarball: { url: "https://github.com/kiwigrid/k8s-sidecar/archive/refs/tags/{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/kiwigrid/k8s-sidecar/releases"
+    notes: "https://github.com/kiwigrid/k8s-sidecar/releases/tag/{version}"
