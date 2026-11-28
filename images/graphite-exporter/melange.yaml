@@ -1,0 +1,64 @@
+# Melange build configuration for minimal graphite-exporter
+# Accepts the Graphite plaintext protocol on :9109 TCP/UDP and re-exposes it as Prometheus metrics on :9108.
+# The upstream binary keeps its underscore name (graphite_exporter); image and package use the
+# catalog's hyphenated convention, same as memcached-exporter.
+# Pure Go from source, CGO off (static, shell-less). License: Apache-2.0.
+#
+# Source-built: Wolfi does not package graphite_exporter.
+
+package:
+  # Named exactly what upstream calls it, not `graphite-exporter-minimal` — see
+  # docs/onboarding.md "Package naming and scanner visibility".
+  name: graphite-exporter
+  version: 0.17.0
+  epoch: 0
+  description: "Minimal Graphite Exporter built from source"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: becb0389363fb9e181b0fe5767421899e947da5b3d7ff871f4605f6ff56ba2e1
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/graphite-exporter-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/prometheus/graphite_exporter/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/graphite-exporter.tar.gz
+      echo "${{vars.sha256}}  /home/build/graphite-exporter.tar.gz" | sha256sum -c -
+      tar xzf /home/build/graphite-exporter.tar.gz -C /home/build/graphite-exporter-${{package.version}} --strip-components=1
+      rm /home/build/graphite-exporter.tar.gz
+
+  - runs: |
+      cd /home/build/graphite-exporter-${{package.version}}
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid= \
+          -X github.com/prometheus/common/version.Version=${{package.version}}" \
+        -o /home/build/graphite_exporter-bin \
+        ./cmd/graphite_exporter
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      cp /home/build/graphite_exporter-bin "${{targets.destdir}}/usr/bin/graphite_exporter"
+      chmod 0755 "${{targets.destdir}}/usr/bin/graphite_exporter"
+
+  - runs: |
+      echo "Verifying graphite-exporter binary and injected version..."
+      "${{targets.destdir}}/usr/bin/graphite_exporter" --version 2>&1 | grep -q "version ${{package.version}}" \
+        || { echo "FAIL: version ${{package.version}} not reported - ldflag wrong?"; exit 1; }

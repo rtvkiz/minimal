@@ -1990,3 +1990,48 @@
   links:
     releases: "https://github.com/crate/crate/releases"
     notes: "https://cratedb.com/docs/crate/reference/en/latest/appendices/release-notes/{version}.html"
+
+- name: statsd-exporter
+  cron-enabled: true   # batch-9a (dispatch-validated on the onboarding branch)
+  files: [images/statsd-exporter/melange.yaml]
+  source: { type: github-releases-latest, repo: prometheus/statsd_exporter, strip-v: true }
+  tarball: { url: "https://github.com/prometheus/statsd_exporter/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/prometheus/statsd_exporter/releases"
+    notes: "https://github.com/prometheus/statsd_exporter/releases/tag/v{version}"
+
+- name: graphite-exporter
+  cron-enabled: true   # batch-9a (dispatch-validated on the onboarding branch)
+  files: [images/graphite-exporter/melange.yaml]
+  source: { type: github-releases-latest, repo: prometheus/graphite_exporter, strip-v: true }
+  tarball: { url: "https://github.com/prometheus/graphite_exporter/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/prometheus/graphite_exporter/releases"
+    notes: "https://github.com/prometheus/graphite_exporter/releases/tag/v{version}"
+
+- name: consul-exporter
+  cron-enabled: true   # batch-9a (dispatch-validated on the onboarding branch)
+  files: [images/consul-exporter/melange.yaml]
+  source: { type: github-releases-latest, repo: prometheus/consul_exporter, strip-v: true }
+  tarball: { url: "https://github.com/prometheus/consul_exporter/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/prometheus/consul_exporter/releases"
+    notes: "https://github.com/prometheus/consul_exporter/releases/tag/v{version}"
+
+- name: snmp-exporter
+  cron-enabled: true   # batch-9a (dispatch-validated on the onboarding branch)
+  files: [images/snmp-exporter/melange.yaml]
+  source: { type: github-releases-latest, repo: prometheus/snmp_exporter, strip-v: true }
+  tarball: { url: "https://github.com/prometheus/snmp_exporter/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/prometheus/snmp_exporter/releases"
+    notes: "https://github.com/prometheus/snmp_exporter/releases/tag/v{version}"
+
+- name: kafka-exporter
+  cron-enabled: true   # batch-9a (dispatch-validated on the onboarding branch)
+  files: [images/kafka-exporter/melange.yaml]
+  source: { type: github-releases-latest, repo: danielqsj/kafka_exporter, strip-v: true }
+  tarball: { url: "https://github.com/danielqsj/kafka_exporter/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/danielqsj/kafka_exporter/releases"
+    notes: "https://github.com/danielqsj/kafka_exporter/releases/tag/v{version}"

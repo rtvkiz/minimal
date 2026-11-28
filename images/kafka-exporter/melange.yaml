@@ -1,0 +1,64 @@
+# Melange build configuration for minimal kafka-exporter
+# Exports Apache Kafka broker, topic, partition and consumer-group lag metrics on :9308.
+# The upstream binary keeps its underscore name (kafka_exporter); image and package use the
+# catalog's hyphenated convention, same as memcached-exporter.
+# Pure Go from source, CGO off (static, shell-less). License: Apache-2.0.
+#
+# Source-built: Wolfi does not package kafka_exporter.
+
+package:
+  # Named exactly what upstream calls it, not `kafka-exporter-minimal` — see
+  # docs/onboarding.md "Package naming and scanner visibility".
+  name: kafka-exporter
+  version: 1.11.0
+  epoch: 0
+  description: "Minimal Kafka Exporter built from source"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: e3366dba6da40559c36f9becc45075c594265815b96da181710bc00c0b0f29a9
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/kafka-exporter-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/danielqsj/kafka_exporter/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/kafka-exporter.tar.gz
+      echo "${{vars.sha256}}  /home/build/kafka-exporter.tar.gz" | sha256sum -c -
+      tar xzf /home/build/kafka-exporter.tar.gz -C /home/build/kafka-exporter-${{package.version}} --strip-components=1
+      rm /home/build/kafka-exporter.tar.gz
+
+  - runs: |
+      cd /home/build/kafka-exporter-${{package.version}}
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid= \
+          -X github.com/prometheus/common/version.Version=${{package.version}}" \
+        -o /home/build/kafka_exporter-bin \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      cp /home/build/kafka_exporter-bin "${{targets.destdir}}/usr/bin/kafka_exporter"
+      chmod 0755 "${{targets.destdir}}/usr/bin/kafka_exporter"
+
+  - runs: |
+      echo "Verifying kafka-exporter binary and injected version..."
+      "${{targets.destdir}}/usr/bin/kafka_exporter" --version 2>&1 | grep -q "version ${{package.version}}" \
+        || { echo "FAIL: version ${{package.version}} not reported - ldflag wrong?"; exit 1; }

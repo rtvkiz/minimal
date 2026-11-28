@@ -2522,6 +2522,71 @@
       "seo_noun": "JRuby",
       "summary": "Shell-less JRuby on OpenJDK 25, from the official jruby-dist release.",
       "description": "JRuby, the Ruby implementation on the JVM, from the official jruby-dist release on OpenJDK 25 with Java interop and gems in /usr/local/bundle. Shell-less."
+    },
+    {
+      "name": "statsd-exporter",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "statsd-exporter",
+      "upstream_url": "https://github.com/prometheus/statsd_exporter",
+      "seo_noun": "StatsD exporter",
+      "summary": "Shell-less Prometheus StatsD exporter, built from source via melange.",
+      "description": "Prometheus statsd_exporter bridging StatsD and DogStatsD counters, gauges and timers to Prometheus on :9102. Shell-less, non-root, signed and SBOM-attested."
+    },
+    {
+      "name": "graphite-exporter",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "graphite-exporter",
+      "upstream_url": "https://github.com/prometheus/graphite_exporter",
+      "seo_noun": "Graphite bridge",
+      "summary": "Shell-less Prometheus Graphite exporter, built from source via melange.",
+      "description": "Prometheus graphite_exporter accepting the Graphite plaintext protocol on :9109 and serving it as Prometheus metrics on :9108. Shell-less, non-root and signed."
+    },
+    {
+      "name": "consul-exporter",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "consul-exporter",
+      "upstream_url": "https://github.com/prometheus/consul_exporter",
+      "seo_noun": "Consul exporter",
+      "summary": "Shell-less Prometheus Consul exporter, built from source via melange.",
+      "description": "Prometheus consul_exporter publishing Consul service health, catalog nodes, raft peers and KV values on :9107. Shell-less, non-root, signed and SBOM-attested."
+    },
+    {
+      "name": "snmp-exporter",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "snmp-exporter",
+      "upstream_url": "https://github.com/prometheus/snmp_exporter",
+      "seo_noun": "SNMP exporter",
+      "summary": "Shell-less Prometheus SNMP exporter with upstream snmp.yml, built from source.",
+      "description": "Prometheus snmp_exporter polling switches, routers and UPSes over SNMP v1/v2c/v3 with upstream's generated snmp.yml modules. Shell-less, non-root and signed."
+    },
+    {
+      "name": "kafka-exporter",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "kafka-exporter",
+      "upstream_url": "https://github.com/danielqsj/kafka_exporter",
+      "seo_noun": "Kafka exporter",
+      "summary": "Shell-less Prometheus Kafka exporter, built from source via melange.",
+      "description": "Kafka exporter for Prometheus reporting broker, topic, partition offsets and consumer-group lag on :9308. Shell-less, non-root, signed and SBOM-attested."
     }
   ]
 }
