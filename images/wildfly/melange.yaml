@@ -1,0 +1,71 @@
+# Melange build configuration for minimal wildfly
+# WildFly, the Jakarta EE 11 / MicroProfile application server, from the official
+# release tarball on Wolfi's OpenJDK 25 JRE. No compile step. License: Apache-2.0.
+#
+# The image starts java on jboss-modules directly (the command standalone.sh would
+# build, captured from its own trace), so no shell is needed. The server home stays
+# read-only: the config is served with --read-only-server-config, and data, log,
+# tmp and the deployment scanner point at /var/lib/wildfly (created by apko, owned by
+# nonroot). Drop .war/.ear files into /var/lib/wildfly/deployments.
+#
+# Source-built rather than apko-only: Wolfi's `wildfly` package stopped receiving
+# builds in June 2026 (40.0.0), behind upstream.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: wildfly
+  version: 42.0.0
+  epoch: 0
+  description: "Minimal WildFly application server from the official release"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi still ships a (frozen) `wildfly` package; apko picks the highest
+    # version across ALL repositories unless provider-priority pins ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the release tarball - updated by update-versions.yml workflow
+  sha256: 6c2e50b8f3e2c0c3ad8f5241e18276f12bfd3e6e37b750e3fe1d6ce1dd2800ce
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://github.com/wildfly/wildfly/releases/download/${{package.version}}.Final/wildfly-${{package.version}}.Final.tar.gz" \
+        -o /home/build/wildfly.tar.gz
+      echo "${{vars.sha256}}  /home/build/wildfly.tar.gz" | sha256sum -c -
+
+  - runs: |
+      W="${{targets.destdir}}/usr/share/wildfly"
+      mkdir -p "$W"
+      tar -xzf /home/build/wildfly.tar.gz -C "$W" --strip-components=1
+      # Windows launchers and the bundled docs are never used in a Linux image.
+      rm -rf "$W/docs"
+      find "$W/bin" -type f \( -name '*.bat' -o -name '*.ps1' \) -delete
+      # The deployment scanner resolves "deployments" against the (read-only)
+      # base dir, not jboss.server.deploy.dir; point it at the writable volume.
+      for f in "$W"/standalone/configuration/standalone*.xml; do
+        sed -i 's#<deployment-scanner path="deployments" relative-to="jboss.server.base.dir"#<deployment-scanner path="/var/lib/wildfly/deployments"#' "$f"
+      done
+      grep -q 'deployment-scanner path="/var/lib/wildfly/deployments"' "$W/standalone/configuration/standalone.xml" \
+        || { echo "FAIL: deployment-scanner path was not rewritten"; exit 1; }
+      # The tarball ships the realm property files 0600; nonroot must read them.
+      chmod -R a+rX "$W"
+
+  - runs: |
+      echo "Verifying WildFly release layout..."
+      test -f "${{targets.destdir}}/usr/share/wildfly/jboss-modules.jar"
+      test -f "${{targets.destdir}}/usr/share/wildfly/bin/jdk.serialFilter"
+      grep -q "${{package.version}}.Final" "${{targets.destdir}}/usr/share/wildfly/version.txt"

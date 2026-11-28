@@ -1,0 +1,63 @@
+# Melange build configuration for minimal helm-exporter
+# sstarcher's Prometheus exporter for Helm releases: chart, app version, status
+# and "outdated against the chart repo" per release, on :9571. Pure Go, CGO off
+# (static), as upstream's own image. License: Apache-2.0.
+#
+# Source-built: Wolfi does not package helm-exporter.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: helm-exporter
+  version: 1.4.0
+  epoch: 0
+  description: "Minimal Helm exporter built from source"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 84566be12e929d311fe53e09499e09cdfa6d110d13d30a688d7f0a397b59a1b0
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/helm-exporter-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/sstarcher/helm-exporter/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/helm-exporter.tar.gz
+      echo "${{vars.sha256}}  /home/build/helm-exporter.tar.gz" | sha256sum -c -
+      tar xzf /home/build/helm-exporter.tar.gz -C /home/build/helm-exporter-${{package.version}} --strip-components=1
+      rm /home/build/helm-exporter.tar.gz
+
+  - runs: |
+      cd /home/build/helm-exporter-${{package.version}}
+      # Upstream injects no version string; there is no ldflag to set.
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid=" \
+        -o /home/build/helm-exporter-bin \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      cp /home/build/helm-exporter-bin "${{targets.destdir}}/usr/bin/helm-exporter"
+      chmod 0755 "${{targets.destdir}}/usr/bin/helm-exporter"
+
+  - runs: |
+      echo "Verifying helm-exporter binary runs..."
+      "${{targets.destdir}}/usr/bin/helm-exporter" -h 2>&1 | grep -q -- '-namespaces' \
+        || { echo "FAIL: helm-exporter -h did not list its flags"; exit 1; }

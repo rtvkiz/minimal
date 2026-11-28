@@ -1,0 +1,60 @@
+# Melange build configuration for minimal tika
+# Apache Tika Server: detects and extracts text and metadata from over a thousand
+# file types (PDF, Office, images, archives) over a REST API on :9998. The official
+# tika-server-standard release zip (server jar + lib/ + plugins/), run on
+# Wolfi's OpenJDK 25 JRE. No compile step. License: Apache-2.0.
+#
+# Tika 4.x ships the server as a thin jar plus lib/ (the 4.x Maven jar alone is
+# 52 KB and does not run), so this takes the full release zip.
+# Wolfi does not package Tika.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: tika
+  version: 4.2.0
+  epoch: 0
+  description: "Minimal Apache Tika Server from the official release"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of the release zip - updated by update-versions.yml workflow
+  sha256: 4cc31eefdea6739811ce7451a7a8b9ee782d5b7799a0554b7d4f599896edbef1
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      # dlcdn carries only the current release; archive.apache.org keeps them all.
+      for u in \
+        "https://dlcdn.apache.org/tika/${{package.version}}/tika-server-standard-${{package.version}}.zip" \
+        "https://archive.apache.org/dist/tika/${{package.version}}/tika-server-standard-${{package.version}}.zip"; do
+        curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors "$u" -o /home/build/tika.zip && break
+      done
+      echo "${{vars.sha256}}  /home/build/tika.zip" | sha256sum -c -
+
+  - runs: |
+      T="${{targets.destdir}}/usr/share/tika"
+      mkdir -p "$T"
+      unzip -q /home/build/tika.zip -d "$T"
+      # bin/ holds the shell launcher and init.d/service installers: the image
+      # starts java directly, and nothing at runtime reads them.
+      rm -rf "$T/bin"
+      # A version-free name for the entrypoint (relative link, same directory).
+      ln -s "tika-server-standard-${{package.version}}.jar" "$T/tika-server.jar"
+      chmod -R a+rX "$T"
+
+  - runs: |
+      echo "Verifying Tika release layout..."
+      test -f "${{targets.destdir}}/usr/share/tika/tika-server-standard-${{package.version}}.jar"
+      test -f "${{targets.destdir}}/usr/share/tika/lib/tika-core-${{package.version}}.jar"

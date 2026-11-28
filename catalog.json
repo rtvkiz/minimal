@@ -2678,6 +2678,58 @@
       "seo_noun": "Kubernetes sidecar",
       "summary": "Shell-less kiwigrid k8s-sidecar for ConfigMap and Secret syncing, from source.",
       "description": "kiwigrid k8s-sidecar syncing labelled ConfigMaps and Secrets into a shared folder, the Grafana Helm chart's dashboard loader. Shell-less and non-root."
+    },
+    {
+      "name": "tika",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "tika",
+      "upstream_url": "https://tika.apache.org",
+      "seo_noun": "text extraction",
+      "summary": "Shell-less Apache Tika Server on OpenJDK 25, from the official release.",
+      "description": "Apache Tika Server extracting text and metadata from PDF, Office, HTML and 1,000+ file types over a REST API on :9998. Shell-less, non-root, signed."
+    },
+    {
+      "name": "wildfly",
+      "category": "Web Servers & Proxies",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "wildfly",
+      "upstream_url": "https://www.wildfly.org",
+      "seo_noun": "Jakarta EE server",
+      "summary": "Shell-less WildFly Jakarta EE application server on OpenJDK 25, read-only home.",
+      "description": "WildFly Jakarta EE 11 and MicroProfile application server on OpenJDK 25, booted read-only with hot deploys from a volume. Shell-less, non-root, signed."
+    },
+    {
+      "name": "activemq-artemis",
+      "category": "Caches, Queues & Messaging",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "activemq-artemis",
+      "upstream_url": "https://artemis.apache.org",
+      "seo_noun": "message broker",
+      "summary": "Shell-less Apache ActiveMQ Artemis broker on OpenJDK 25, from the official release.",
+      "description": "Apache ActiveMQ Artemis message broker speaking AMQP, MQTT, STOMP, OpenWire and Core, with a pre-created shell-free instance. Non-root and signed."
+    },
+    {
+      "name": "helm-exporter",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "helm-exporter",
+      "upstream_url": "https://github.com/sstarcher/helm-exporter",
+      "seo_noun": "Helm exporter",
+      "summary": "Shell-less Prometheus exporter for Helm releases, built from source.",
+      "description": "Prometheus exporter for Helm releases: chart and app versions, release status and outdated-chart detection per namespace on :9571. Shell-less, signed."
     }
   ]
 }

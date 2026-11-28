@@ -2103,3 +2103,62 @@
   links:
     releases: "https://github.com/kiwigrid/k8s-sidecar/releases"
     notes: "https://github.com/kiwigrid/k8s-sidecar/releases/tag/{version}"
+
+- name: tika
+  # The 4.x server ships as a release zip (thin jar + lib/); Maven metadata lists
+  # releases and BETAs, and the </version> anchor keeps the BETAs out.
+  cron-enabled: true   # batch-9d (dispatch-validated on the onboarding branch)
+  files: [images/tika/melange.yaml]
+  source:
+    type: scrape
+    urls:
+      - "https://repo1.maven.org/maven2/org/apache/tika/tika-server-standard/maven-metadata.xml"
+    pattern: '<version>[0-9]+\.[0-9]+\.[0-9]+</version>'
+  tarball:
+    urls:
+      - "https://dlcdn.apache.org/tika/{version}/tika-server-standard-{version}.zip"
+      - "https://archive.apache.org/dist/tika/{version}/tika-server-standard-{version}.zip"
+    field: sha256
+  links:
+    releases: "https://tika.apache.org/download.html"
+    notes: "https://archive.apache.org/dist/tika/{version}/CHANGES-{version}.txt"
+
+- name: wildfly
+  # Releases are tagged 42.0.0.Final; the jq drops the qualifier so the melange
+  # version stays X.Y.Z and the tarball URL re-adds it.
+  cron-enabled: true   # batch-9d (dispatch-validated on the onboarding branch)
+  files: [images/wildfly/melange.yaml]
+  source: { type: json, url: "https://api.github.com/repos/wildfly/wildfly/releases/latest", jq: '.tag_name | sub("\\.Final$"; "")' }
+  tarball: { url: "https://github.com/wildfly/wildfly/releases/download/{version}.Final/wildfly-{version}.Final.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/wildfly/wildfly/releases"
+    notes: "https://github.com/wildfly/wildfly/releases/tag/{version}.Final"
+
+- name: activemq-artemis
+  # Apache Artemis (ex-ActiveMQ Artemis) publishes to dlcdn artemis/artemis/,
+  # which lists only current releases; the tarball falls back to the archive.
+  cron-enabled: true   # batch-9d (dispatch-validated on the onboarding branch)
+  files: [images/activemq-artemis/melange.yaml]
+  source:
+    type: scrape
+    urls:
+      - "https://dlcdn.apache.org/artemis/artemis/"
+    pattern: 'href="[0-9]+\.[0-9]+\.[0-9]+/"'
+  tarball:
+    urls:
+      - "https://dlcdn.apache.org/artemis/artemis/{version}/apache-artemis-{version}-bin.tar.gz"
+      - "https://archive.apache.org/dist/artemis/artemis/{version}/apache-artemis-{version}-bin.tar.gz"
+    field: sha256
+  links:
+    releases: "https://artemis.apache.org/components/artemis/download/"
+    notes: "https://artemis.apache.org/components/artemis/documentation/latest/versions.html"
+
+- name: helm-exporter
+  # Tags are bare (1.4.0), no v prefix.
+  cron-enabled: true   # batch-9d (dispatch-validated on the onboarding branch)
+  files: [images/helm-exporter/melange.yaml]
+  source: { type: github-releases-latest, repo: sstarcher/helm-exporter }
+  tarball: { url: "https://github.com/sstarcher/helm-exporter/archive/refs/tags/{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/sstarcher/helm-exporter/releases"
+    notes: "https://github.com/sstarcher/helm-exporter/releases/tag/{version}"
