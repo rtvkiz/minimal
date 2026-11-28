@@ -73,7 +73,7 @@ Tick every box. The ones marked **⛔ CI-enforced** will fail your PR if missing
       source-built → `cron-enabled` `.github/versions.yaml` row; apko-only →
       classify in `.github/autoupdate-coverage.yaml`
 - [ ] **transitive-dep patching** — source-built only (§10):
-      Go → three dicts in `patch-go-deps.yml` **or** add to `SKIP_IMAGES`;
+      Go → three dicts in `.github/scripts/patch-go-images.sh` **or** add to `SKIP_IMAGES`;
       Ruby/Rust/Maven → `.github/patch-deps.yaml`
 - [ ] **`README.md`** — image count in the badge, its `alt` text, and the
       "all N images" prose **⛔ check-docs fails the PR without it**.
@@ -490,9 +490,12 @@ frozen either (that is exactly how the batch-b CLIs silently stopped auto-updati
 
 ### Go images — `patch-go-deps.yml`
 
-Add the image to **three** bash assoc-arrays in the *Scan … and generate patches*
-step, or it silently accrues unpatched CVEs forever (this is how alertmanager
-shipped 24 crit/high CVEs):
+Add the image to **three** bash assoc-arrays in `.github/scripts/patch-go-images.sh`
+(the data file the *Scan … and generate patches* step sources), or it silently
+accrues unpatched CVEs forever (this is how alertmanager shipped 24 crit/high CVEs).
+They used to sit inline in the workflow; they moved out when that `run:` script
+crossed 64 KiB, the size at which actionlint's shellcheck pipe deadlocks
+(rhysd/actionlint#712). Don't move them back:
 
 ```bash
 MODROOTS=(     [<name>]="/home/build/<archive-dir>-${D}{{package.version}}" )   # space-sep multiple modules for monorepos
