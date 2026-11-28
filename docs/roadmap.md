@@ -508,7 +508,7 @@ builds even where Wolfi has a package.
 | 7c | percona-xtradb-cluster-operator | 2.7B | Apache-2.0 | Go; the image is also the init-container toolbox, so bash + busybox ship in prod (declared) | batch 7c |
 | 7c | kong-ingress-controller | 403M | Apache-2.0 | Go; pairs with our kong | batch 7c |
 | 7c | jruby | 52M | EPL-2.0/GPL/LGPL | jruby-dist on OpenJDK 25 (Wolfi's jruby-10.1 lags); shell-less java entrypoint | batch 7c |
-| 7d | harbor (core, jobservice, registryctl, exporter + registry, trivy-adapter) | 30M+ each | Apache-2.0 | Go, one repo (src/) plus the distribution and trivy-adapter forks (Wolfi frozen); completes harbor-portal; needs a multi-container test | next |
+| 7d | harbor (core, jobservice, registryctl, exporter + registry, trivy-adapter) | 30M+ each | Apache-2.0 | Go, one repo (src/) plus the distribution and trivy-adapter forks (Wolfi frozen); completes harbor-portal; needs a multi-container test | moved to 9f |
 | 7c | postgis | 351M | GPL-2.0 | Wolfi `postgis-18` on the postgres-slim base; moves in lockstep with the postgres family; carries perl (postgis-18 dependency) | batch 7c |
 | — | calico (node, cni, kube-controllers, typha) | 1.7B / 1.3B / 700M | Apache-2.0 | Go + BPF/iptables, multi-image | own effort |
 | — | jenkins inbound-agent | 522M | MIT | JAR on JRE; agents need a shell + git (dev-shaped prod) | needs a call |
@@ -536,10 +536,10 @@ GitHub API.
 | 8a | rethinkdb | 78M | Apache-2.0 | Wolfi `rethinkdb` (rebuilt 2026-11-17; upstream releases are slow, last v2.4.4 in 2023-12) | batch 8a |
 | 8a | gcc | 33M | GPL-3.0-or-later WITH GCC-exception-3.1 | Wolfi `gcc` + binutils + glibc-dev + make + pkgconf; builder-shaped like go/rust, shell-less | batch 8a |
 | 8a | r-base | 12M | GPL-2.0-only OR GPL-3.0-only | Wolfi `R` + `R-dev`. Carries busybox (declared: `/usr/bin/R` is a `#!/bin/sh` launcher) and gcc/gfortran (R's own deps, so `install.packages()` builds from source) | batch 8a |
-| 8b | joomla | 89M | GPL-2.0-or-later | joomla-cms release tarball on our PHP-FPM (drupal pattern) | next |
+| 8b | joomla | 89M | GPL-2.0-or-later | joomla-cms release tarball on our PHP-FPM (drupal pattern) | moved to 9e |
 | 8b | elixir | 69M | Apache-2.0 | precompiled release on our erlang image | batch 8b-1 |
-| 8b | mediawiki | 50M | GPL-2.0-or-later | release tarball on our PHP-FPM; releases ship from Wikimedia's Gerrit, not GitHub releases | next |
-| 8b | yourls | 24M | MIT | release tarball on our PHP-FPM | next |
+| 8b | mediawiki | 50M | GPL-2.0-or-later | release tarball on our PHP-FPM; releases ship from Wikimedia's Gerrit, not GitHub releases | moved to 9e |
+| 8b | yourls | 24M | MIT | release tarball on our PHP-FPM | moved to 9e |
 | 8b | crate | 21M | Apache-2.0 | release tarball on our JRE (jetty/groovy pattern) | batch 8b-1 |
 | 8b | julia | 17M | MIT | official binary release (glibc) | batch 8b-1 |
 
@@ -549,6 +549,45 @@ grafana); redmine (full Rails app); clojure (launcher scripts need bash);
 xwiki, swift, haskell (heavy); varnish (needs a C compiler at runtime, see
 above); mongo-express (no stable release); hello-world (a test stub). nextcloud
 and sonarqube stay out of the cheap tier per the 2026-09-28 reclassification.
+
+## Wave 7 — 25 images, ecosystem gaps (2026-11-28)
+
+Source: live Docker Hub pull counts (2026-11-28) for exporter, identity, storage,
+JVM and CMS namespaces, minus what we ship and the non-OSS set. Upstream
+license, archive state and last release from the GitHub API; Wolfi freshness
+from the live APKINDEX. Every candidate is either absent from Wolfi or frozen
+since June 2026, so all 25 are source or release builds.
+
+| Batch | Image | Pulls | License | Build | Status |
+|---|---|---:|---|---|---|
+| 9a | statsd-exporter | 125M | Apache-2.0 | Go, CGO off (memcached-exporter template); not in Wolfi | batch 9a |
+| 9a | graphite-exporter | 114M | Apache-2.0 | Go, CGO off; not in Wolfi | batch 9a |
+| 9a | kafka-exporter | 59M | Apache-2.0 | Go, CGO off (danielqsj); not in Wolfi | batch 9a |
+| 9a | consul-exporter | 29M | Apache-2.0 | Go, CGO off; not in Wolfi | batch 9a |
+| 9a | snmp-exporter | 23M | Apache-2.0 | Go, CGO off, ships upstream's generated `snmp.yml`; not in Wolfi | batch 9a |
+| 9b | hydra | 432M | Apache-2.0 | Go, CGO + sqlite as upstream (gitea pattern); Wolfi frozen | next |
+| 9b | kratos | 118M | Apache-2.0 | Go, CGO + sqlite; Wolfi frozen (and pre-CalVer 2.9.2) | next |
+| 9b | oathkeeper | 92M | Apache-2.0 | Go, CGO off; not in Wolfi | next |
+| 9b | keto | 52M | Apache-2.0 | Go, CGO + sqlite; not in Wolfi | next |
+| 9c | k8s-sidecar | 1.46B | MIT | Python venv (azure-cli pattern); Wolfi frozen (2.7.3 vs 2.14.3) | next |
+| 9c | local-path-provisioner | 247M | Apache-2.0 | Go, vendored; Wolfi frozen | next |
+| 9c | velero-plugin-for-aws | 55M | Apache-2.0 | Go plugin + `cp-plugin` init entrypoint; Wolfi frozen | next |
+| 9d | tika | 79M | Apache-2.0 | `tika-server-standard` jar on our JRE (jetty pattern); not in Wolfi | next |
+| 9d | activemq-artemis | 8.5M | Apache-2.0 | `apache-artemis` bin tarball on our JRE; broker instance created at first start; not in Wolfi | next |
+| 9d | wildfly | 15M | Apache-2.0 | release tarball on our JRE; Wolfi frozen (40 vs 42) | next |
+| 9e | joomla | 89M | GPL-2.0-or-later | release tarball on our PHP-FPM (drupal pattern); config from env | next (was 8b) |
+| 9e | mediawiki | 50M | GPL-2.0-or-later | releases.wikimedia.org tarball on PHP-FPM; version from the GitHub mirror's tags | next (was 8b) |
+| 9e | yourls | 24M | MIT | GitHub source archive (vendor/ committed) on PHP-FPM; MySQL only | next (was 8b) |
+| 9f | harbor-core, harbor-jobservice, harbor-registryctl, harbor-exporter | 6–32M each | Apache-2.0 | Go, one repo (`src/`); completes harbor-portal | next (was 7d) |
+| 9f | harbor-registry, harbor-trivy-adapter | 30M / 12M | Apache-2.0 | Go, goharbor's distribution and harbor-scanner-trivy forks | next (was 7d) |
+
+Dropped during the survey: kubernetes-event-exporter (no release since
+2024-02), act_runner (releases live on gitea.com, which versions.yaml cannot
+follow), consul-template (BUSL 🔴), drone (non-OSS enterprise split), gotenberg
+(needs Chromium, frozen in Wolfi), promtail (EOL with Loki 3.x), nginx-unprivileged
+(our nginx is already non-root), trino (860 MB server tarball — needs a
+connector-set decision before it fits a minimal image, own effort), superset/alloy/filebrowser/semaphore (frontend
+builds, own effort each).
 
 ## Execution model
 

@@ -166,6 +166,11 @@ GROOVY_VERSION ?= $(call melange_version,images/groovy/melange.yaml)
 ELIXIR_VERSION ?= $(call melange_version,images/elixir/melange.yaml)
 JULIA_VERSION ?= $(call melange_version,images/julia/melange.yaml)
 CRATE_VERSION ?= $(call melange_version,images/crate/melange.yaml)
+STATSD_EXPORTER_VERSION ?= $(call melange_version,images/statsd-exporter/melange.yaml)
+GRAPHITE_EXPORTER_VERSION ?= $(call melange_version,images/graphite-exporter/melange.yaml)
+CONSUL_EXPORTER_VERSION ?= $(call melange_version,images/consul-exporter/melange.yaml)
+SNMP_EXPORTER_VERSION ?= $(call melange_version,images/snmp-exporter/melange.yaml)
+KAFKA_EXPORTER_VERSION ?= $(call melange_version,images/kafka-exporter/melange.yaml)
 TOMEE_VERSION ?= $(call melange_version,images/tomee/melange.yaml)
 JETTY_VERSION ?= $(call melange_version,images/jetty/melange.yaml)
 ADMINER_VERSION ?= $(call melange_version,images/adminer/melange.yaml)
@@ -358,6 +363,11 @@ endef
 .PHONY: elixir elixir-melange elixir-dev test-elixir test-elixir-dev
 .PHONY: julia julia-melange julia-dev test-julia test-julia-dev
 .PHONY: crate crate-melange crate-dev test-crate test-crate-dev
+.PHONY: statsd-exporter statsd-exporter-melange statsd-exporter-dev test-statsd-exporter test-statsd-exporter-dev
+.PHONY: graphite-exporter graphite-exporter-melange graphite-exporter-dev test-graphite-exporter test-graphite-exporter-dev
+.PHONY: consul-exporter consul-exporter-melange consul-exporter-dev test-consul-exporter test-consul-exporter-dev
+.PHONY: snmp-exporter snmp-exporter-melange snmp-exporter-dev test-snmp-exporter test-snmp-exporter-dev
+.PHONY: kafka-exporter kafka-exporter-melange kafka-exporter-dev test-kafka-exporter test-kafka-exporter-dev
 .PHONY: tomee tomee-melange test-tomee
 .PHONY: jetty jetty-melange test-jetty
 .PHONY: adminer adminer-melange test-adminer
@@ -400,7 +410,7 @@ endef
 all: build scan
 
 # Build all images
-build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate
+build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate statsd-exporter graphite-exporter consul-exporter snmp-exporter kafka-exporter
 
 #------------------------------------------------------------------------------
 # SIGNING KEY (required for melange packages)
@@ -586,6 +596,11 @@ $(eval $(call DEV_IMAGE_RULE,groovy,groovy-melange,--repository-append ./package
 $(eval $(call DEV_IMAGE_RULE,elixir,elixir-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,julia,julia-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,crate,crate-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,statsd-exporter,statsd-exporter-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,graphite-exporter,graphite-exporter-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,consul-exporter,consul-exporter-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,snmp-exporter,snmp-exporter-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,kafka-exporter,kafka-exporter-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,tomee,tomee-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,jetty,jetty-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,adminer,adminer-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
@@ -3523,6 +3538,41 @@ crate-melange: keygen
 		--signing-key melange.rsa
 	@echo "✓ crate package built from source"
 
+statsd-exporter-melange: keygen
+	@echo "Building statsd-exporter $(STATSD_EXPORTER_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/statsd-exporter/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ statsd-exporter package built from source"
+
+graphite-exporter-melange: keygen
+	@echo "Building graphite-exporter $(GRAPHITE_EXPORTER_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/graphite-exporter/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ graphite-exporter package built from source"
+
+consul-exporter-melange: keygen
+	@echo "Building consul-exporter $(CONSUL_EXPORTER_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/consul-exporter/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ consul-exporter package built from source"
+
+snmp-exporter-melange: keygen
+	@echo "Building snmp-exporter $(SNMP_EXPORTER_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/snmp-exporter/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ snmp-exporter package built from source"
+
+kafka-exporter-melange: keygen
+	@echo "Building kafka-exporter $(KAFKA_EXPORTER_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/kafka-exporter/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ kafka-exporter package built from source"
+
 tomee-melange: keygen
 	@echo "Building tomee $(TOMEE_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
 	melange build images/tomee/melange.yaml \
@@ -3655,6 +3705,86 @@ crate: crate-melange
 		$(REGISTRY)/$(OWNER)/minimal-crate:latest
 	@rm -f crate.tar sbom-*.spdx.json
 	@echo "✓ minimal-crate built (CrateDB official release, OpenJDK 26 JRE)"
+
+statsd-exporter: statsd-exporter-melange
+	@echo "Assembling minimal-statsd-exporter image with apko..."
+	apko build images/statsd-exporter/apko/statsd-exporter.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-statsd-exporter:$(VERSION) \
+		statsd-exporter.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < statsd-exporter.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-statsd-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-statsd-exporter:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-statsd-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-statsd-exporter:latest
+	@rm -f statsd-exporter.tar sbom-*.spdx.json
+	@echo "✓ minimal-statsd-exporter built (source build)"
+
+graphite-exporter: graphite-exporter-melange
+	@echo "Assembling minimal-graphite-exporter image with apko..."
+	apko build images/graphite-exporter/apko/graphite-exporter.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-graphite-exporter:$(VERSION) \
+		graphite-exporter.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < graphite-exporter.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-graphite-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-graphite-exporter:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-graphite-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-graphite-exporter:latest
+	@rm -f graphite-exporter.tar sbom-*.spdx.json
+	@echo "✓ minimal-graphite-exporter built (source build)"
+
+consul-exporter: consul-exporter-melange
+	@echo "Assembling minimal-consul-exporter image with apko..."
+	apko build images/consul-exporter/apko/consul-exporter.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-consul-exporter:$(VERSION) \
+		consul-exporter.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < consul-exporter.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-consul-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-consul-exporter:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-consul-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-consul-exporter:latest
+	@rm -f consul-exporter.tar sbom-*.spdx.json
+	@echo "✓ minimal-consul-exporter built (source build)"
+
+snmp-exporter: snmp-exporter-melange
+	@echo "Assembling minimal-snmp-exporter image with apko..."
+	apko build images/snmp-exporter/apko/snmp-exporter.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-snmp-exporter:$(VERSION) \
+		snmp-exporter.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < snmp-exporter.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-snmp-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-snmp-exporter:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-snmp-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-snmp-exporter:latest
+	@rm -f snmp-exporter.tar sbom-*.spdx.json
+	@echo "✓ minimal-snmp-exporter built (source build)"
+
+kafka-exporter: kafka-exporter-melange
+	@echo "Assembling minimal-kafka-exporter image with apko..."
+	apko build images/kafka-exporter/apko/kafka-exporter.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-kafka-exporter:$(VERSION) \
+		kafka-exporter.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < kafka-exporter.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-kafka-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-kafka-exporter:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-kafka-exporter:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-kafka-exporter:latest
+	@rm -f kafka-exporter.tar sbom-*.spdx.json
+	@echo "✓ minimal-kafka-exporter built (source build)"
 
 tomee: tomee-melange
 	@echo "Assembling minimal-tomee image with apko..."
@@ -5478,7 +5608,7 @@ size:
 #------------------------------------------------------------------------------
 # TESTING
 #------------------------------------------------------------------------------
-test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate
+test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate test-statsd-exporter test-graphite-exporter test-consul-exporter test-snmp-exporter test-kafka-exporter
 
 $(eval $(call DEV_TEST_RULE,python))
 $(eval $(call DEV_TEST_RULE,node-slim))
@@ -5631,6 +5761,11 @@ $(eval $(call DEV_TEST_RULE,groovy))
 $(eval $(call DEV_TEST_RULE,elixir))
 $(eval $(call DEV_TEST_RULE,julia))
 $(eval $(call DEV_TEST_RULE,crate))
+$(eval $(call DEV_TEST_RULE,statsd-exporter))
+$(eval $(call DEV_TEST_RULE,graphite-exporter))
+$(eval $(call DEV_TEST_RULE,consul-exporter))
+$(eval $(call DEV_TEST_RULE,snmp-exporter))
+$(eval $(call DEV_TEST_RULE,kafka-exporter))
 $(eval $(call DEV_TEST_RULE,tomee))
 $(eval $(call DEV_TEST_RULE,jetty))
 $(eval $(call DEV_TEST_RULE,adminer))
@@ -6297,6 +6432,36 @@ test-crate:
 	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-crate:latest" && \
 		images/crate/test.sh
 	@echo "✓ crate tests passed"
+
+test-statsd-exporter:
+	@echo "Testing statsd-exporter image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-statsd-exporter:latest" && \
+		images/statsd-exporter/test.sh
+	@echo "✓ statsd-exporter tests passed"
+
+test-graphite-exporter:
+	@echo "Testing graphite-exporter image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-graphite-exporter:latest" && \
+		images/graphite-exporter/test.sh
+	@echo "✓ graphite-exporter tests passed"
+
+test-consul-exporter:
+	@echo "Testing consul-exporter image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-consul-exporter:latest" && \
+		images/consul-exporter/test.sh
+	@echo "✓ consul-exporter tests passed"
+
+test-snmp-exporter:
+	@echo "Testing snmp-exporter image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-snmp-exporter:latest" && \
+		images/snmp-exporter/test.sh
+	@echo "✓ snmp-exporter tests passed"
+
+test-kafka-exporter:
+	@echo "Testing kafka-exporter image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-kafka-exporter:latest" && \
+		images/kafka-exporter/test.sh
+	@echo "✓ kafka-exporter tests passed"
 
 test-tomee:
 	@echo "Testing tomee image..."

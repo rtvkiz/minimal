@@ -182,10 +182,10 @@ done < <(jq -r '
 ' <<<"$versions_json")
 
 # --- Go transitive-dep patching: every source-built Go image must be registered
-# in patch-go-deps.yml (as a MODROOTS key — SKIP/TESTKEEP images keep their key
+# in .github/scripts/patch-go-images.sh, sourced by patch-go-deps.yml (as a MODROOTS key — SKIP/TESTKEEP images keep their key
 # too). Catches silently-unpatched Go images (blackbox/node-exporter/pushgateway
 # shipped this way). ------------------------------------------------------------
-PGD=".github/workflows/patch-go-deps.yml"
+PGD=".github/scripts/patch-go-images.sh"  # the data file patch-go-deps.yml sources
 for img in "${prod[@]}"; do
   [ -f "images/$img/melange.yaml" ] || continue
   # Go image heuristic: a whitespace-anchored "go build" (so Rust's
@@ -195,9 +195,9 @@ for img in "${prod[@]}"; do
   # partial registration (in 1 or 2) silently under-patches. Each `[img]=` key
   # appears once per dict, so a fully-registered image has >= 3 (TESTKEEP images
   # get a 4th in TESTKEEP_BUILD). A count < 3 means an incomplete registration.
-  n=$(grep -cE "^[[:space:]]*\[$img\]=" "$PGD")
+  n=$(grep -cE "^[[:space:]]*\[$img\]=" "$PGD" || true)  # grep -c exits 1 on 0 matches; under set -e that killed the gate before err() could say why
   [ "$n" -ge 3 ] \
-    || err "$img: incompletely registered in patch-go-deps.yml (found $n/3 dict entries — needs MODROOTS + MAIN_MODULES + BUILD_MARKERS, or SKIP/TESTKEEP)"
+    || err "$img: incompletely registered in .github/scripts/patch-go-images.sh (found $n/3 dict entries — needs MODROOTS + MAIN_MODULES + BUILD_MARKERS, or SKIP/TESTKEEP)"
 done
 
 # --- Non-Go transitive-dep patching: every source-built image that pulls
