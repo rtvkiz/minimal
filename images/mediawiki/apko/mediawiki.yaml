@@ -1,0 +1,89 @@
+# Minimal mediawiki image - MediaWiki on PHP-FPM 8.4 (drupal pattern)
+# MediaWiki served by PHP-FPM on :9000; LocalSettings.php from MW_CONFIG_FILE on a volume, code read-only.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - mediawiki
+    - php-8.4-fpm
+    - php-8.4-fpm-config
+    - php-8.4-opcache
+    - php-8.4-ctype
+    - php-8.4-curl
+    - php-8.4-dom
+    - php-8.4-fileinfo
+    - php-8.4-iconv
+    - php-8.4-mbstring
+    - php-8.4-openssl
+    - php-8.4-simplexml
+    - php-8.4-xml
+    - php-8.4-xmlwriter
+    - php-8.4-calendar
+    - php-8.4-intl
+    - php-8.4-xmlreader
+    - php-8.4-mysqlnd
+    - php-8.4-mysqli
+    - php-8.4-pdo
+    - php-8.4-pdo_sqlite
+    - php-8.4-pgsql
+    - php-8.4-gd
+    - php-8.4-apcu
+    - php-8.4-apcu-config
+    - ca-certificates-bundle
+    - tini
+
+accounts:
+  groups:
+    - groupname: mediawiki
+      gid: 65532
+  users:
+    - username: mediawiki
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+# PHP-FPM on :9000 behind your web server (nginx/caddy), as the drupal image.
+entrypoint:
+  command: /sbin/tini -- /usr/bin/php-fpm --nodaemonize
+
+work-dir: /usr/share/mediawiki
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /tmp
+  MW_CONFIG_FILE: /var/lib/mediawiki/LocalSettings.php
+
+paths:
+  - path: /var/lib/mediawiki
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /usr/share/mediawiki/images
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+    recursive: true
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-mediawiki"
+  org.opencontainers.image.description: "Hardened shell-less MediaWiki on PHP-FPM 8.4 with daily CVE rebuilds"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/mediawiki"
+  org.opencontainers.image.licenses: "GPL-2.0-or-later"
+
+archs:
+  - x86_64
+  - aarch64

@@ -1,0 +1,87 @@
+# YOURLS (Your Own URL Shortener), from the GitHub release source archive.
+#
+# Interpreted PHP; the repository commits its Composer vendor tree
+# (includes/vendor), so the release archive is complete with no dependency step.
+# Code stays read-only. user/config.php is generated here and reads every
+# setting from the environment (YOURLS_DB_*, YOURLS_SITE, YOURLS_COOKIEKEY,
+# YOURLS_USER/YOURLS_PASS), the same variables upstream's image uses, so no
+# shell entrypoint is needed.
+#
+# Wolfi does not package YOURLS.
+package:
+  name: yourls
+  version: 1.10.6
+  epoch: 0
+  description: "YOURLS URL shortener from the official release"
+  copyright:
+    - license: MIT
+
+vars:
+  sha256: 95549b8463c67a88eaa93f5dd8079599bc895f5ca047001ce385d1afdda26563
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://github.com/YOURLS/YOURLS/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/yourls.tar.gz
+      echo "${{vars.sha256}}  /home/build/yourls.tar.gz" | sha256sum -c -
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/share/yourls"
+      tar xzf /home/build/yourls.tar.gz -C "${{targets.destdir}}/usr/share/yourls" --strip-components=1
+      cd "${{targets.destdir}}/usr/share/yourls"
+      # Repository tooling and test scaffolding: nothing at runtime reads them.
+      rm -rf tests .github .gitattributes .gitignore phpunit.xml.dist phpcs.xml.dist .editorconfig
+
+  - runs: |
+      # NB: every line carries the block's 6-space indent, including the heredoc
+      # terminator; YAML strips it, so the file starts at `<?php`.
+      cat > "${{targets.destdir}}/usr/share/yourls/user/config.php" <<'PHP'
+      <?php
+      /**
+       * Environment-driven YOURLS configuration (minimal image).
+       * Same variable names as upstream's image; nothing is baked in.
+       */
+      $_yourls_env = static function (string $name, $default = '') {
+          $v = getenv($name);
+          return ($v === false || $v === '') ? $default : $v;
+      };
+      define('YOURLS_DB_USER',   $_yourls_env('YOURLS_DB_USER', 'yourls'));
+      define('YOURLS_DB_PASS',   $_yourls_env('YOURLS_DB_PASS'));
+      define('YOURLS_DB_NAME',   $_yourls_env('YOURLS_DB_NAME', 'yourls'));
+      define('YOURLS_DB_HOST',   $_yourls_env('YOURLS_DB_HOST', 'mysql'));
+      define('YOURLS_DB_PREFIX', $_yourls_env('YOURLS_DB_PREFIX', 'yourls_'));
+      define('YOURLS_SITE',      $_yourls_env('YOURLS_SITE', 'http://localhost'));
+      define('YOURLS_LANG',      $_yourls_env('YOURLS_LANG'));
+      define('YOURLS_UNIQUE_URLS', filter_var($_yourls_env('YOURLS_UNIQUE_URLS', 'true'), FILTER_VALIDATE_BOOLEAN));
+      define('YOURLS_PRIVATE',   filter_var($_yourls_env('YOURLS_PRIVATE', 'true'), FILTER_VALIDATE_BOOLEAN));
+      define('YOURLS_COOKIEKEY', $_yourls_env('YOURLS_COOKIEKEY'));
+      $yourls_user_passwords = [];
+      if ($_yourls_env('YOURLS_USER') !== '') {
+          $yourls_user_passwords[$_yourls_env('YOURLS_USER')] = $_yourls_env('YOURLS_PASS');
+      }
+      define('YOURLS_URL_CONVERT', (int) $_yourls_env('YOURLS_URL_CONVERT', '36'));
+      define('YOURLS_DEBUG', filter_var($_yourls_env('YOURLS_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN));
+      // Comma-separated keywords that may not be used as short URLs.
+      $yourls_reserved_URL = array_values(array_filter(array_map('trim', explode(',', $_yourls_env('YOURLS_RESERVED_URL')))));
+      PHP
+      chmod -R a+rX "${{targets.destdir}}/usr/share/yourls"
+
+  - runs: |
+      echo "Verifying YOURLS payload..."
+      y="${{targets.destdir}}/usr/share/yourls"
+      grep -q "YOURLS_VERSION', '${{package.version}}'" "$y/includes/version.php"
+      test -f "$y/yourls-loader.php"
+      test -f "$y/includes/vendor/autoload.php"
+      test -f "$y/user/config.php"

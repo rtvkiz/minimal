@@ -205,7 +205,10 @@ jobs:
             {"name":"tika","variants":["prod","dev"]},
             {"name":"wildfly","variants":["prod","dev"]},
             {"name":"activemq-artemis","variants":["prod","dev"]},
-            {"name":"helm-exporter","variants":["prod","dev"]}
+            {"name":"helm-exporter","variants":["prod","dev"]},
+            {"name":"joomla","variants":["prod","dev"]},
+            {"name":"mediawiki","variants":["prod","dev"]},
+            {"name":"yourls","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},
