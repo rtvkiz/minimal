@@ -130,6 +130,10 @@ declare -A MODROOTS=(
   [cadvisor]="/home/build/cadvisor-${D}{{package.version}}/cmd"
   [nginx-prometheus-exporter]="/home/build/nginx-prometheus-exporter-${D}{{package.version}}"
   [memcached-exporter]="/home/build/memcached-exporter-${D}{{package.version}}"
+  [hydra]="/home/build/hydra-${D}{{package.version}}"
+  [kratos]="/home/build/kratos-${D}{{package.version}}"
+  [oathkeeper]="/home/build/oathkeeper-${D}{{package.version}}"
+  [keto]="/home/build/keto-${D}{{package.version}}"
   [statsd-exporter]="/home/build/statsd-exporter-${D}{{package.version}}"
   [graphite-exporter]="/home/build/graphite-exporter-${D}{{package.version}}"
   [consul-exporter]="/home/build/consul-exporter-${D}{{package.version}}"
@@ -258,6 +262,10 @@ declare -A MAIN_MODULES=(
   [cadvisor]="github.com/google/cadvisor/cmd"
   [nginx-prometheus-exporter]="github.com/nginx/nginx-prometheus-exporter"
   [memcached-exporter]="github.com/prometheus/memcached_exporter"
+  [hydra]="github.com/ory/hydra/v2"
+  [kratos]="github.com/ory/kratos"
+  [oathkeeper]="github.com/ory/oathkeeper"
+  [keto]="github.com/ory/keto"
   [statsd-exporter]="github.com/prometheus/statsd_exporter"
   [graphite-exporter]="github.com/prometheus/graphite_exporter"
   [consul-exporter]="github.com/prometheus/consul_exporter"
@@ -385,6 +393,10 @@ declare -A BUILD_MARKERS=(
   [cadvisor]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [nginx-prometheus-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [memcached-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [hydra]='GOTOOLCHAIN=local CGO_ENABLED=1 go build'
+  [kratos]='GOTOOLCHAIN=local CGO_ENABLED=1 go build'
+  [oathkeeper]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [keto]='GOTOOLCHAIN=local CGO_ENABLED=1 go build'
   [statsd-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [graphite-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [consul-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'

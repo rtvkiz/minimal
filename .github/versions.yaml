@@ -2035,3 +2035,43 @@
   links:
     releases: "https://github.com/danielqsj/kafka_exporter/releases"
     notes: "https://github.com/danielqsj/kafka_exporter/releases/tag/v{version}"
+
+- name: hydra
+  # Ory releases the four servers together on one CalVer line (v26.x).
+  cron-enabled: true   # batch-9b (dispatch-validated on the onboarding branch)
+  files: [images/hydra/melange.yaml]
+  source: { type: github-releases-latest, repo: ory/hydra, strip-v: true }
+  tarball: { url: "https://github.com/ory/hydra/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/ory/hydra/releases"
+    notes: "https://github.com/ory/hydra/releases/tag/v{version}"
+
+- name: kratos
+  # Ory releases the four servers together on one CalVer line (v26.x).
+  cron-enabled: true   # batch-9b (dispatch-validated on the onboarding branch)
+  files: [images/kratos/melange.yaml]
+  source: { type: github-releases-latest, repo: ory/kratos, strip-v: true }
+  tarball: { url: "https://github.com/ory/kratos/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/ory/kratos/releases"
+    notes: "https://github.com/ory/kratos/releases/tag/v{version}"
+
+- name: oathkeeper
+  # Ory releases the four servers together on one CalVer line (v26.x).
+  cron-enabled: true   # batch-9b (dispatch-validated on the onboarding branch)
+  files: [images/oathkeeper/melange.yaml]
+  source: { type: github-releases-latest, repo: ory/oathkeeper, strip-v: true }
+  tarball: { url: "https://github.com/ory/oathkeeper/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/ory/oathkeeper/releases"
+    notes: "https://github.com/ory/oathkeeper/releases/tag/v{version}"
+
+- name: keto
+  # Ory releases the four servers together on one CalVer line (v26.x).
+  cron-enabled: true   # batch-9b (dispatch-validated on the onboarding branch)
+  files: [images/keto/melange.yaml]
+  source: { type: github-releases-latest, repo: ory/keto, strip-v: true }
+  tarball: { url: "https://github.com/ory/keto/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/ory/keto/releases"
+    notes: "https://github.com/ory/keto/releases/tag/v{version}"

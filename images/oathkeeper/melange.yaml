@@ -1,0 +1,63 @@
+# Melange build configuration for minimal oathkeeper
+# Ory Oathkeeper: Identity and access proxy / decision API that authenticates, authorizes and mutates requests; serves :4455 (proxy) and :4456 (api).
+# Pure Go, CGO off (static), as upstream's own release build.
+# License: Apache-2.0.
+#
+# Source-built: Wolfi does not package oathkeeper.
+
+package:
+  # Named exactly what upstream calls it, not `oathkeeper-minimal` — see
+  # docs/onboarding.md "Package naming and scanner visibility".
+  name: oathkeeper
+  version: 26.2.0
+  epoch: 0
+  description: "Minimal Ory Oathkeeper built from source"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 738946ead7a97316232d402f7bae9b3206ad9f252a86d69f487684d675953dcd
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/oathkeeper-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/ory/oathkeeper/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/oathkeeper.tar.gz
+      echo "${{vars.sha256}}  /home/build/oathkeeper.tar.gz" | sha256sum -c -
+      tar xzf /home/build/oathkeeper.tar.gz -C /home/build/oathkeeper-${{package.version}} --strip-components=1
+      rm /home/build/oathkeeper.tar.gz
+
+  - runs: |
+      cd /home/build/oathkeeper-${{package.version}}
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid= \
+          -X github.com/ory/oathkeeper/x.Version=v${{package.version}}" \
+        -o /home/build/oathkeeper-bin \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      cp /home/build/oathkeeper-bin "${{targets.destdir}}/usr/bin/oathkeeper"
+      chmod 0755 "${{targets.destdir}}/usr/bin/oathkeeper"
+
+  - runs: |
+      echo "Verifying oathkeeper binary and injected version..."
+      "${{targets.destdir}}/usr/bin/oathkeeper" version 2>&1 | grep -q "v${{package.version}}" \
+        || { echo "FAIL: version v${{package.version}} not reported - ldflag wrong?"; exit 1; }

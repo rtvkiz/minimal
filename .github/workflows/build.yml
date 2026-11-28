@@ -194,7 +194,11 @@ jobs:
             {"name":"graphite-exporter","variants":["prod","dev"]},
             {"name":"consul-exporter","variants":["prod","dev"]},
             {"name":"snmp-exporter","variants":["prod","dev"]},
-            {"name":"kafka-exporter","variants":["prod","dev"]}
+            {"name":"kafka-exporter","variants":["prod","dev"]},
+            {"name":"hydra","variants":["prod","dev"]},
+            {"name":"kratos","variants":["prod","dev"]},
+            {"name":"oathkeeper","variants":["prod","dev"]},
+            {"name":"keto","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},
