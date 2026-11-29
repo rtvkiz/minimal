@@ -1,0 +1,80 @@
+# Melange build configuration for minimal activemq-artemis
+# Apache ActiveMQ Artemis (now Apache Artemis), the multi-protocol message broker:
+# Core, AMQP, OpenWire, MQTT and STOMP on :61616 and the web console on :8161.
+# The official bin tarball on Wolfi's OpenJDK 25 JRE. No compile step.
+# License: Apache-2.0.
+#
+# Upstream's image creates the broker instance at container start with a shell
+# script. This build creates it ONCE, at its final path /usr/share/artemis-instance, with the
+# broker's own `create` command (run on the build JRE), so the image needs no
+# shell. Runtime state (journal, paging, logs) lives in /var/lib/artemis, created by apko.
+# Credentials follow upstream's image defaults (artemis / artemis); mount your own
+# etc/artemis-users.properties or change them before exposing the broker.
+#
+# The native libaio journal ships for x86_64 only; on aarch64 Artemis falls back
+# to its NIO journal automatically, as upstream's arm64 image does.
+# Wolfi does not package Artemis.
+
+package:
+  # Named for the Docker Hub image (apache/activemq-artemis) and the NVD product
+  # (cpe:2.3:a:apache:activemq_artemis) — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: activemq-artemis
+  version: 2.57.0
+  epoch: 0
+  description: "Minimal Apache ActiveMQ Artemis broker from the official release"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of the bin tarball - updated by update-versions.yml workflow
+  sha256: c2930af01e234c6bc3c824deacb119c31385f1611d7675b4e9740f38b9a960d3
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - openjdk-25-jre
+      - openjdk-25-default-jvm
+
+pipeline:
+  - runs: |
+      # Artemis became an Apache top-level project: releases moved from
+      # activemq/activemq-artemis/ to artemis/artemis/. dlcdn carries only the
+      # current release; archive.apache.org keeps them all.
+      for u in \
+        "https://dlcdn.apache.org/artemis/artemis/${{package.version}}/apache-artemis-${{package.version}}-bin.tar.gz" \
+        "https://archive.apache.org/dist/artemis/artemis/${{package.version}}/apache-artemis-${{package.version}}-bin.tar.gz"; do
+        curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors "$u" -o /home/build/artemis.tar.gz && break
+      done
+      echo "${{vars.sha256}}  /home/build/artemis.tar.gz" | sha256sum -c -
+
+  - runs: |
+      # Unpack and create the instance at their FINAL paths (the instance writes
+      # absolute paths into bootstrap.xml and artemis.profile), then stage both.
+      mkdir -p /usr/share/artemis
+      tar -xzf /home/build/artemis.tar.gz -C /usr/share/artemis --strip-components=1
+      rm -f /usr/share/artemis/bin/artemis.cmd
+      /usr/lib/jvm/java-25-openjdk/bin/java -classpath /usr/share/artemis/lib/artemis-boot.jar \
+        -Dartemis.home=/usr/share/artemis org.apache.activemq.artemis.boot.Artemis create /usr/share/artemis-instance \
+        --user artemis --password artemis --require-login \
+        --host 0.0.0.0 --http-host 0.0.0.0 --relax-jolokia \
+        --data /var/lib/artemis/data --no-autotune --silent
+      # The instance's shell launchers and its own log/tmp dirs are unused: the
+      # image runs java directly with artemis.instance=/var/lib/artemis.
+      rm -rf /usr/share/artemis-instance/bin /usr/share/artemis-instance/log /usr/share/artemis-instance/tmp
+      mkdir -p "${{targets.destdir}}/usr/share"
+      cp -a /usr/share/artemis /usr/share/artemis-instance "${{targets.destdir}}/usr/share/"
+      chmod -R a+rX "${{targets.destdir}}/usr/share/artemis" "${{targets.destdir}}/usr/share/artemis-instance"
+
+  - runs: |
+      echo "Verifying Artemis release and instance..."
+      test -f "${{targets.destdir}}/usr/share/artemis/lib/artemis-boot.jar"
+      grep -q 'file:/usr/share/artemis-instance/etc//broker.xml' "${{targets.destdir}}/usr/share/artemis-instance/etc/bootstrap.xml"
+      grep -q '/var/lib/artemis/data' "${{targets.destdir}}/usr/share/artemis-instance/etc/broker.xml"

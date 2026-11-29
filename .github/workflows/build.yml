@@ -201,7 +201,11 @@ jobs:
             {"name":"keto","variants":["prod","dev"]},
             {"name":"local-path-provisioner","variants":["prod","dev"]},
             {"name":"velero-plugin-for-aws","variants":["prod","dev"]},
-            {"name":"k8s-sidecar","variants":["prod","dev"]}
+            {"name":"k8s-sidecar","variants":["prod","dev"]},
+            {"name":"tika","variants":["prod","dev"]},
+            {"name":"wildfly","variants":["prod","dev"]},
+            {"name":"activemq-artemis","variants":["prod","dev"]},
+            {"name":"helm-exporter","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},
