@@ -198,7 +198,10 @@ jobs:
             {"name":"hydra","variants":["prod","dev"]},
             {"name":"kratos","variants":["prod","dev"]},
             {"name":"oathkeeper","variants":["prod","dev"]},
-            {"name":"keto","variants":["prod","dev"]}
+            {"name":"keto","variants":["prod","dev"]},
+            {"name":"local-path-provisioner","variants":["prod","dev"]},
+            {"name":"velero-plugin-for-aws","variants":["prod","dev"]},
+            {"name":"k8s-sidecar","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},

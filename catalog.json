@@ -2639,6 +2639,45 @@
       "seo_noun": "permission server",
       "summary": "Shell-less Ory Keto Zanzibar-style permission server, built from source.",
       "description": "Ory Keto, an open source implementation of Google Zanzibar for relationship-based access control checks at scale. Shell-less, non-root and signed."
+    },
+    {
+      "name": "local-path-provisioner",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "local-path-provisioner",
+      "upstream_url": "https://github.com/rancher/local-path-provisioner",
+      "seo_noun": "storage",
+      "summary": "Shell-less Rancher local-path-provisioner for Kubernetes, built from source.",
+      "description": "Rancher local-path-provisioner creating hostPath PersistentVolumes on node disks, the default StorageClass in k3s and kind. Shell-less, non-root, signed."
+    },
+    {
+      "name": "velero-plugin-for-aws",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "velero-plugin-for-aws",
+      "upstream_url": "https://github.com/velero-io/velero-plugin-for-aws",
+      "seo_noun": "backup",
+      "summary": "Shell-less Velero plugin for AWS S3 and EBS, built from source.",
+      "description": "Velero plugin for AWS: S3 object-store and EBS volume-snapshot support for Kubernetes backups, as a non-root init container. Shell-less and signed."
+    },
+    {
+      "name": "k8s-sidecar",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "k8s-sidecar",
+      "upstream_url": "https://github.com/kiwigrid/k8s-sidecar",
+      "seo_noun": "Kubernetes sidecar",
+      "summary": "Shell-less kiwigrid k8s-sidecar for ConfigMap and Secret syncing, from source.",
+      "description": "kiwigrid k8s-sidecar syncing labelled ConfigMaps and Secrets into a shared folder, the Grafana Helm chart's dashboard loader. Shell-less and non-root."
     }
   ]
 }
