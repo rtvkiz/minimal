@@ -576,9 +576,9 @@ since June 2026, so all 25 are source or release builds.
 | 9d | activemq-artemis | 8.5M | Apache-2.0 | `apache-artemis` bin tarball on our JRE; broker instance created at first start; not in Wolfi | batch 9d |
 | 9d | wildfly | 15M | Apache-2.0 | release tarball on our JRE; Wolfi frozen (40 vs 42) | batch 9d |
 | 9d | helm-exporter | 82M | Apache-2.0 | Go, CGO off (sstarcher); not in Wolfi. Added when the survey count came to 24 | batch 9d |
-| 9e | joomla | 89M | GPL-2.0-or-later | release tarball on our PHP-FPM (drupal pattern); config from env | next (was 8b) |
-| 9e | mediawiki | 50M | GPL-2.0-or-later | releases.wikimedia.org tarball on PHP-FPM; version from the GitHub mirror's tags | next (was 8b) |
-| 9e | yourls | 24M | MIT | GitHub source archive (vendor/ committed) on PHP-FPM; MySQL only | next (was 8b) |
+| 9e | joomla | 89M | GPL-2.0-or-later | release tarball on our PHP-FPM (drupal pattern); config from env | batch 9e |
+| 9e | mediawiki | 50M | GPL-2.0-or-later | releases.wikimedia.org tarball on PHP-FPM; version from the GitHub mirror's tags | batch 9e |
+| 9e | yourls | 24M | MIT | GitHub source archive (vendor/ committed) on PHP-FPM; MySQL only | batch 9e |
 | 9f | harbor-core, harbor-jobservice, harbor-registryctl, harbor-exporter | 6–32M each | Apache-2.0 | Go, one repo (`src/`); completes harbor-portal | next (was 7d) |
 | 9f | harbor-registry, harbor-trivy-adapter | 30M / 12M | Apache-2.0 | Go, goharbor's distribution and harbor-scanner-trivy forks | next (was 7d) |
 

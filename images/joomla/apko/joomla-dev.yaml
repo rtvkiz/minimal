@@ -1,0 +1,96 @@
+# Development variant of minimal-joomla.
+# Same app and PHP-FPM as prod, plus a shell and debugging tools. Not for production.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - joomla
+    - php-8.4-fpm
+    - php-8.4-fpm-config
+    - php-8.4-opcache
+    - php-8.4-ctype
+    - php-8.4-curl
+    - php-8.4-dom
+    - php-8.4-fileinfo
+    - php-8.4-iconv
+    - php-8.4-mbstring
+    - php-8.4-openssl
+    - php-8.4-simplexml
+    - php-8.4-xml
+    - php-8.4-xmlwriter
+    - php-8.4-gd
+    - php-8.4-intl
+    - php-8.4-mysqlnd
+    - php-8.4-mysqli
+    - php-8.4-pdo
+    - php-8.4-pdo_mysql
+    - php-8.4-pdo_pgsql
+    - php-8.4-pgsql
+    - php-8.4-sodium
+    - php-8.4-zip
+    - php-8.4-xmlreader
+    - ca-certificates-bundle
+    - tini
+
+    # --- Dev variant minimum (CONVENTIONS.md) ---
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+
+    # --- Debugging ---
+    - curl
+    - openssl
+    - bind-tools
+    - jq
+
+accounts:
+  groups:
+    - groupname: joomla
+      gid: 65532
+  users:
+    - username: joomla
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+# PHP-FPM on :9000 behind your web server (nginx/caddy), as the drupal image.
+entrypoint:
+  command: /sbin/tini -- /usr/bin/php-fpm --nodaemonize
+
+work-dir: /usr/share/joomla
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /tmp
+
+paths:
+  - path: /usr/share/joomla
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+    recursive: true
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-joomla-dev"
+  org.opencontainers.image.description: "Dev variant of minimal-joomla: same app + shell + debugging tools. Not for production."
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/joomla"
+  org.opencontainers.image.licenses: "GPL-2.0-or-later"
+  dev.minimal.variant: "dev"
+
+archs:
+  - x86_64
+  - aarch64

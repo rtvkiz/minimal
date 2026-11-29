@@ -1,0 +1,64 @@
+# MediaWiki, from the official releases.wikimedia.org tarball.
+#
+# Interpreted PHP with its Composer vendor/ tree and bundled extensions/skins
+# already in the tarball: no compile or dependency-install step. Code stays
+# read-only. The wiki's LocalSettings.php lives outside it, at
+# MW_CONFIG_FILE=/var/lib/mediawiki/LocalSettings.php (MediaWiki reads that
+# environment variable itself, BootstrapHelperFunctions.php), so the web
+# installer's generated file is mounted rather than written into the code.
+# Uploads default to /usr/share/mediawiki/images, owned by nonroot.
+#
+# Wolfi does not package MediaWiki.
+package:
+  name: mediawiki
+  version: 1.46.3
+  epoch: 0
+  description: "MediaWiki wiki engine from the official release"
+  copyright:
+    - license: GPL-2.0-or-later
+
+vars:
+  sha256: c74987cc2da7c88c3644c106a264cc558c3026f2f9ad632a3465925afb3a1395
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      v="${{package.version}}"
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://releases.wikimedia.org/mediawiki/${v%.*}/mediawiki-${v}.tar.gz" \
+        -o /home/build/mediawiki.tar.gz
+      echo "${{vars.sha256}}  /home/build/mediawiki.tar.gz" | sha256sum -c -
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/share/mediawiki"
+      tar xzf /home/build/mediawiki.tar.gz -C "${{targets.destdir}}/usr/share/mediawiki" --strip-components=1
+      cd "${{targets.destdir}}/usr/share/mediawiki"
+      # Upgrade/release notes state the exact version to anyone who requests them.
+      rm -f RELEASE-NOTES-* UPGRADE HISTORY INSTALL SECURITY CODE_OF_CONDUCT.md
+      # Scribunto bundles prebuilt Lua 5.1 interpreters for Linux i386/x86_64,
+      # macOS and Windows. They are unscanned binaries for an extension that is
+      # off by default, and the i386 one makes the package depend on a 32-bit
+      # loader nothing provides (so:ld-linux.so.2). Point
+      # $wgScribuntoEngineConf['luastandalone']['luaPath'] at a lua binary, or
+      # use LuaSandbox, if you enable Scribunto.
+      rm -rf extensions/Scribunto/includes/Engines/LuaStandalone/binaries
+      chmod -R a+rX .
+
+  - runs: |
+      echo "Verifying MediaWiki payload..."
+      m="${{targets.destdir}}/usr/share/mediawiki"
+      grep -q "MW_VERSION', '${{package.version}}'" "$m/includes/Defines.php"
+      test -f "$m/index.php"
+      test -f "$m/mw-config/index.php"
+      test -f "$m/vendor/autoload.php"
+      test ! -e "$m/extensions/Scribunto/includes/Engines/LuaStandalone/binaries"

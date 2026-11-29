@@ -1,0 +1,63 @@
+# Joomla!, from the official Full Package release tarball.
+#
+# Joomla is interpreted PHP and the release tarball already carries its
+# Composer-resolved libraries/vendor tree, so there is no compile or
+# dependency-install step: this recipe pins that release by digest and strips
+# server-specific sample files. It serves through PHP-FPM (drupal pattern).
+#
+# Unlike drupal/mediawiki, Joomla's own lifecycle rewrites its code tree: the web
+# installer writes configuration.php into the root (installation/includes/
+# defines.php hard-codes JPATH_CONFIGURATION = JPATH_ROOT) and removes
+# installation/, and the extension manager installs into components/, modules/,
+# plugins/ and media/. So the tree is owned by nonroot (apko `recursive: true`),
+# the same model as upstream's image; the image stays shell-less and non-root.
+#
+# Wolfi does not package Joomla.
+package:
+  name: joomla
+  version: 6.2.1
+  epoch: 0
+  description: "Joomla content management system from the official release"
+  copyright:
+    - license: GPL-2.0-or-later
+
+vars:
+  sha256: b8f0c920cfe5013a46f8b386720301290eb36f531d462d75bac99d75e4948d07
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://github.com/joomla/joomla-cms/releases/download/${{package.version}}/Joomla_${{package.version}}-Stable-Full_Package.tar.gz" \
+        -o /home/build/joomla.tar.gz
+      echo "${{vars.sha256}}  /home/build/joomla.tar.gz" | sha256sum -c -
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/share/joomla"
+      # The Full Package has no top-level directory.
+      tar xzf /home/build/joomla.tar.gz -C "${{targets.destdir}}/usr/share/joomla"
+      cd "${{targets.destdir}}/usr/share/joomla"
+      # Apache/IIS sample configs: this image serves through PHP-FPM behind a
+      # separate web server, which carries its own rules.
+      rm -f htaccess.txt web.config.txt
+      chmod -R a+rX .
+
+  - runs: |
+      echo "Verifying Joomla payload..."
+      j="${{targets.destdir}}/usr/share/joomla"
+      v="${{package.version}}"
+      grep -q "MAJOR_VERSION = ${v%%.*};" "$j/libraries/src/Version.php"
+      test -f "$j/index.php"
+      test -f "$j/installation/index.php"
+      test -f "$j/libraries/vendor/autoload.php"
+      test ! -e "$j/configuration.php"

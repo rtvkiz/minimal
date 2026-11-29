@@ -2730,6 +2730,45 @@
       "seo_noun": "Helm exporter",
       "summary": "Shell-less Prometheus exporter for Helm releases, built from source.",
       "description": "Prometheus exporter for Helm releases: chart and app versions, release status and outdated-chart detection per namespace on :9571. Shell-less, signed."
+    },
+    {
+      "name": "joomla",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "joomla",
+      "upstream_url": "https://www.joomla.org",
+      "seo_noun": "CMS",
+      "summary": "Shell-less Joomla CMS on PHP-FPM 8.4, from the official release.",
+      "description": "Joomla 6 content management system on PHP-FPM 8.4 with MySQL and PostgreSQL drivers, from the official Full Package release. Shell-less, non-root."
+    },
+    {
+      "name": "mediawiki",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "mediawiki",
+      "upstream_url": "https://www.mediawiki.org",
+      "seo_noun": "wiki",
+      "summary": "Shell-less MediaWiki on PHP-FPM 8.4 with read-only code, from the official release.",
+      "description": "MediaWiki, the wiki engine behind Wikipedia, on PHP-FPM 8.4 with read-only code and LocalSettings.php mounted from a volume. Shell-less, non-root."
+    },
+    {
+      "name": "yourls",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "yourls",
+      "upstream_url": "https://yourls.org",
+      "seo_noun": "URL shortener",
+      "summary": "Shell-less YOURLS URL shortener on PHP-FPM 8.4, configured from the environment.",
+      "description": "YOURLS self-hosted URL shortener with click stats and a plugin API, on PHP-FPM 8.4 configured entirely from YOURLS_* env vars. Shell-less, non-root."
     }
   ]
 }

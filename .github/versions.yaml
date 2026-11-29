@@ -2162,3 +2162,35 @@
   links:
     releases: "https://github.com/sstarcher/helm-exporter/releases"
     notes: "https://github.com/sstarcher/helm-exporter/releases/tag/{version}"
+
+- name: joomla
+  # Full Package asset (no top-level dir) from the GitHub release; tags are bare.
+  cron-enabled: true   # batch-9e (dispatch-validated on the onboarding branch)
+  files: [images/joomla/melange.yaml]
+  source: { type: github-releases-latest, repo: joomla/joomla-cms }
+  tarball: { url: "https://github.com/joomla/joomla-cms/releases/download/{version}/Joomla_{version}-Stable-Full_Package.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/joomla/joomla-cms/releases"
+    notes: "https://github.com/joomla/joomla-cms/releases/tag/{version}"
+
+- name: mediawiki
+  # Releases ship from releases.wikimedia.org, not GitHub releases; the GitHub
+  # mirror's tags are the version index (stable X.Y.Z only, semver-sorted).
+  # {minor} renders the 1.46 directory in the tarball path.
+  cron-enabled: true   # batch-9e (dispatch-validated on the onboarding branch)
+  files: [images/mediawiki/melange.yaml]
+  source: { type: json, url: "https://api.github.com/repos/wikimedia/mediawiki/tags?per_page=100", jq: '[.[].name | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))] | sort_by(split(".") | map(tonumber)) | last' }
+  tarball: { url: "https://releases.wikimedia.org/mediawiki/{minor}/mediawiki-{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://www.mediawiki.org/wiki/Download"
+    notes: "https://www.mediawiki.org/wiki/Release_notes/{minor}"
+
+- name: yourls
+  # Bare tags (1.10.6); the source archive is the release (vendor/ is committed).
+  cron-enabled: true   # batch-9e (dispatch-validated on the onboarding branch)
+  files: [images/yourls/melange.yaml]
+  source: { type: github-releases-latest, repo: YOURLS/YOURLS }
+  tarball: { url: "https://github.com/YOURLS/YOURLS/archive/refs/tags/{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/YOURLS/YOURLS/releases"
+    notes: "https://github.com/YOURLS/YOURLS/releases/tag/{version}"
