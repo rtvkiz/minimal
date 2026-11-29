@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:memcached:memcached:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: memcached
-  version: 1.6.45
+  version: 1.6.46
   epoch: 0
   description: "Minimal Memcached built from source"
   copyright:
@@ -28,7 +28,7 @@ package:
 
 vars:
   # SHA256 checksum of source tarball - updated by update-versions.yml workflow
-  sha256: d362c64e6d8d5287153501eabf7c85b4a761432fbf53f5d7b085d0bb1653c1dd
+  sha256: a2a91689bfef6b773d7c7d4ddeaf9ceaf6b765e496fe62126db04c5251d0c33e
 
 environment:
   contents:
