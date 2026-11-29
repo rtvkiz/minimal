@@ -2587,6 +2587,58 @@
       "seo_noun": "Kafka exporter",
       "summary": "Shell-less Prometheus Kafka exporter, built from source via melange.",
       "description": "Kafka exporter for Prometheus reporting broker, topic, partition offsets and consumer-group lag on :9308. Shell-less, non-root, signed and SBOM-attested."
+    },
+    {
+      "name": "hydra",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "hydra",
+      "upstream_url": "https://github.com/ory/hydra",
+      "seo_noun": "OAuth2 server",
+      "summary": "Shell-less Ory Hydra OAuth 2.0 / OpenID Connect server, built from source.",
+      "description": "Ory Hydra, the OpenID Certified OAuth 2.0 and OpenID Connect server, built with SQLite, Postgres and MySQL drivers. Shell-less, non-root and signed."
+    },
+    {
+      "name": "kratos",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "kratos",
+      "upstream_url": "https://github.com/ory/kratos",
+      "seo_noun": "identity server",
+      "summary": "Shell-less Ory Kratos identity and user management server, built from source.",
+      "description": "Ory Kratos headless identity server for login, registration, MFA, account recovery and profile management over an API. Shell-less, non-root, signed."
+    },
+    {
+      "name": "oathkeeper",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "oathkeeper",
+      "upstream_url": "https://github.com/ory/oathkeeper",
+      "seo_noun": "identity-aware proxy",
+      "summary": "Shell-less Ory Oathkeeper identity and access proxy, built from source.",
+      "description": "Ory Oathkeeper identity and access proxy that authenticates, authorizes and mutates HTTP requests, or answers as a decision API. Shell-less and non-root."
+    },
+    {
+      "name": "keto",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "keto",
+      "upstream_url": "https://github.com/ory/keto",
+      "seo_noun": "permission server",
+      "summary": "Shell-less Ory Keto Zanzibar-style permission server, built from source.",
+      "description": "Ory Keto, an open source implementation of Google Zanzibar for relationship-based access control checks at scale. Shell-less, non-root and signed."
     }
   ]
 }

@@ -565,10 +565,10 @@ since June 2026, so all 25 are source or release builds.
 | 9a | kafka-exporter | 59M | Apache-2.0 | Go, CGO off (danielqsj); not in Wolfi | batch 9a |
 | 9a | consul-exporter | 29M | Apache-2.0 | Go, CGO off; not in Wolfi | batch 9a |
 | 9a | snmp-exporter | 23M | Apache-2.0 | Go, CGO off, ships upstream's generated `snmp.yml`; not in Wolfi | batch 9a |
-| 9b | hydra | 432M | Apache-2.0 | Go, CGO + sqlite as upstream (gitea pattern); Wolfi frozen | next |
-| 9b | kratos | 118M | Apache-2.0 | Go, CGO + sqlite; Wolfi frozen (and pre-CalVer 2.9.2) | next |
-| 9b | oathkeeper | 92M | Apache-2.0 | Go, CGO off; not in Wolfi | next |
-| 9b | keto | 52M | Apache-2.0 | Go, CGO + sqlite; not in Wolfi | next |
+| 9b | hydra | 432M | Apache-2.0 | Go, CGO + sqlite as upstream (gitea pattern); Wolfi frozen | batch 9b |
+| 9b | kratos | 118M | Apache-2.0 | Go, CGO + sqlite; Wolfi frozen (and pre-CalVer 2.9.2) | batch 9b |
+| 9b | oathkeeper | 92M | Apache-2.0 | Go, CGO off; not in Wolfi | batch 9b |
+| 9b | keto | 52M | Apache-2.0 | Go, CGO + sqlite; not in Wolfi | batch 9b |
 | 9c | k8s-sidecar | 1.46B | MIT | Python venv (azure-cli pattern); Wolfi frozen (2.7.3 vs 2.14.3) | next |
 | 9c | local-path-provisioner | 247M | Apache-2.0 | Go, vendored; Wolfi frozen | next |
 | 9c | velero-plugin-for-aws | 55M | Apache-2.0 | Go plugin + `cp-plugin` init entrypoint; Wolfi frozen | next |
