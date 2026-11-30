@@ -43,6 +43,59 @@ pipeline:
       tar xzf /home/build/oathkeeper.tar.gz -C /home/build/oathkeeper-${{package.version}} --strip-components=1
       rm /home/build/oathkeeper.tar.gz
 
+  # patch-go-deps: auto-generated — do not edit manually (test-and-keep)
+  - runs: |
+      export GOWORK=off
+      _retry() { local i; for i in 5 15 30; do "$@" && return 0; echo "retry: $* failed, sleeping ${i}s"; sleep $i; done; "$@"; }
+      _pgd_workfix() {  # raise an enclosing go.work above every member's go directive
+        # A go.work whose `go` directive sits below a bumped member's requirement
+        # hard-fails every go command in the tree — even under GOWORK=off — before
+        # the build is reached. x/crypto v0.56.0 declares go 1.26.0, which stranded
+        # prometheus (go.work at 1.25.8) and etcd (1.26). Raise the workspace to the
+        # build toolchain first so a bump can never sit above it; the explicit
+        # go.work argument keeps `go work edit` working under GOWORK=off. No-op for
+        # the majority of images, which ship no workspace at all.
+        _d="$1"
+        while [ -n "$_d" ] && [ "$_d" != "/" ]; do
+          if [ -f "$_d/go.work" ]; then
+            _gv=$(go env GOVERSION | sed 's/^go//')
+            echo "pgd-work: raising $_d/go.work go directive to $_gv"
+            ( cd "$_d" && go work edit -go="$_gv" go.work ) || true
+            return 0
+          fi
+          _d=$(dirname "$_d")
+        done
+      }
+      for root in /home/build/oathkeeper-${{package.version}}; do
+        [ -f "$root/go.mod" ] || continue
+        _pgd_workfix "$root"
+        ( set -e
+          cd "$root"
+          cp go.mod .pgd-base.mod
+          [ -f go.sum ] && cp go.sum .pgd-base.sum || true
+          # Probe each candidate CVE fix against the real build; keep the ones
+          # that still compile, drop those that need upstream to update its
+          # vendored code first (logged, not silent). Patches everything safely
+          # patchable now instead of skipping the image wholesale.
+          KEPT=""
+          for fix in  github.com/go-jose/go-jose/v3@v3.0.5 github.com/go-jose/go-jose/v4@v4.1.4 go.mongodb.org/mongo-driver@v1.17.7 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp@v1.47.0 go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.47.0 go.opentelemetry.io/otel/exporters/zipkin@v1.47.0 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 go.opentelemetry.io/otel@v1.47.0 golang.org/x/crypto@v0.59.0 golang.org/x/net@v0.63.0 golang.org/x/sync@v0.25.0 golang.org/x/sys@v0.50.0 golang.org/x/term@v0.48.0 golang.org/x/text@v0.44.0 golang.org/x/time@v0.16.0 golang.org/x/tools@v0.53.0 google.golang.org/grpc@v1.83.2; do
+            cp .pgd-base.mod go.mod
+            [ -f .pgd-base.sum ] && cp .pgd-base.sum go.sum || true
+            if go get $KEPT "$fix" >/dev/null 2>&1 && GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod -o /dev/null . >/dev/null 2>&1; then
+              KEPT="$KEPT $fix"; echo "pgd-testkeep KEPT: $fix"
+            else
+              echo "pgd-testkeep dropped (needs upstream): $fix"
+            fi
+          done
+          cp .pgd-base.mod go.mod
+          [ -f .pgd-base.sum ] && cp .pgd-base.sum go.sum || true
+          if [ -n "$KEPT" ]; then _retry go get $KEPT; fi
+          go mod tidy -e
+          rm -f .pgd-base.mod .pgd-base.sum
+          [ ! -d vendor ] || go mod vendor
+        )
+      done
+  # end-patch-go-deps
   - runs: |
       cd /home/build/oathkeeper-${{package.version}}
       GOTOOLCHAIN=local CGO_ENABLED=0 go build \
