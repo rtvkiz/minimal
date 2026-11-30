@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:opentofu:opentofu:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: opentofu
-  version: 1.13.10
+  version: 1.13.11
   epoch: 0
   description: "Minimal OpenTofu (Terraform-compatible IaC) built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of opentofu source tarball - updated by update-versions.yml workflow
-  sha256: 2442f6bf9c18810cf3923dcbf7070a0023d2af8203661c24d857f0d156837dd9
+  sha256: 339a47d8f961b4ee4c9ff6c0b3371679419646fa8ecfebdbe4177ff994ba5bc1
 
 environment:
   contents:
