@@ -21,7 +21,7 @@ package:
   # Named exactly what upstream calls it, not `vector-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: vector
-  version: 0.62.0
+  version: 0.63.0
   epoch: 0
   description: "Minimal Vector observability data pipeline built from source"
   copyright:
@@ -35,7 +35,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 15f3b5d9e79ef9250c3007756f5bce72ee9ab2319ce9eab3b6cb37ce42bc34fb
+  sha256: 5982f798076e35bc60d5e1f086a61cf2e629018f4651080fb98af6ec88531a19
 
 environment:
   contents:
