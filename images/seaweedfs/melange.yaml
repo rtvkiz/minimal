@@ -14,7 +14,7 @@ package:
   # (cpe:2.3:a:seaweedfs:seaweedfs-minimal:*, ...). NVD indexes this product
   # bare, as cpe:2.3:a:seaweedfs:seaweedfs:*, so none of them matched.
   name: seaweedfs
-  version: 4.55
+  version: 4.56
   epoch: 0
   description: "Minimal SeaweedFS distributed object store and filesystem built from source"
   copyright:
@@ -31,7 +31,7 @@ package:
 
 vars:
   # SHA256 of seaweedfs source tarball - updated by update-versions.yml workflow
-  sha256: 725282228d39edc4327bbba4e4a31867660cafbec6adb5f43005ba3e3960d25c
+  sha256: 2734ec071ef74d99617d57454fdeb4549a6a98a5bf1cb874c6c299d0ba79a23f
 
 environment:
   contents:
