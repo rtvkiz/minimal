@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:kube-bench:kube-bench:*, so none of them
   # matched, and the Wolfi secdb missed it too.
   name: kube-bench
-  version: 0.16.0
+  version: 0.17.0
   epoch: 0
   description: "kube-bench CIS Kubernetes benchmark checker built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of kube-bench source tarball - updated by update-versions.yml workflow
-  sha256: 41fb9a5db1030439270a6a969da49cccb5149bd760fa478c0ca8757d0ef7bcce
+  sha256: 491afb651b02df49f640e22259b648036d7da5998d19620f765b75f4f22d0741
 
 environment:
   contents:
