@@ -11,14 +11,14 @@
 # Wolfi does not package MediaWiki.
 package:
   name: mediawiki
-  version: 1.46.3
+  version: 1.47.0
   epoch: 0
   description: "MediaWiki wiki engine from the official release"
   copyright:
     - license: GPL-2.0-or-later
 
 vars:
-  sha256: c74987cc2da7c88c3644c106a264cc558c3026f2f9ad632a3465925afb3a1395
+  sha256: 28b4b22324e3104bf066debcd59ca81c7d486644c9aa88e746936a7509722879
 
 environment:
   contents:
