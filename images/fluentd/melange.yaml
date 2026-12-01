@@ -93,7 +93,7 @@ pipeline:
   # patch-bundler-deps: auto-generated — do not edit manually
   - runs: |
       cd /home/build
-      gem install json -v 2.19.2 --no-document
+      gem install json -v 2.19.9 --no-document
   # end-patch-bundler-deps
   - runs: |
       cd /home/build
