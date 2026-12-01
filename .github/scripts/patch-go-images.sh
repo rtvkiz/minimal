@@ -437,6 +437,9 @@ declare -A TESTKEEP_BUILD=(
   # Every cloud provider's SDK is in one module graph (aws/azure/gcp/...),
   # the tangled-graph shape test-and-keep exists for.
   [cluster-autoscaler]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod -o /dev/null .'
+  # otel core v1.47 drags contrib otelhttp past the release that removed
+  # otelhttp.DefaultClient, which pipeline/mutate/mutator_hydrator.go still uses.
+  [oathkeeper]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod -o /dev/null .'
 )
 # Minimum dependency floor needed by a source compatibility backport
 # before independently probing the generated candidates. This is a
