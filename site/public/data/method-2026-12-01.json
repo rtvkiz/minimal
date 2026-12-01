@@ -1,0 +1,10 @@
+{
+  "version": "0.109.1",
+  "sbom_tool": "syft",
+  "sbom_version": "1.18.1",
+  "started_at": "2026-12-01T21:56:14Z",
+  "vex_applied": false,
+  "db_schema": "v6.1.10",
+  "db_built": "2026-12-01T06:28:10Z",
+  "db_checksum": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-01T00:28:55Z_1796106490.tar.zst?checksum=sha256%3A5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e"
+}
