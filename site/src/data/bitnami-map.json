@@ -1,307 +1,307 @@
 {
-  "generated": "2026-11-23",
+  "generated": "2026-11-30",
   "source": "github.com/bitnami/containers (image list) + Docker Hub API (pull counts)",
   "bitnamiImages": 379,
   "pairs": [
     {
       "bitnami": "kubectl",
       "minimal": "kubectl",
-      "pulls": 5394097854
+      "pulls": 5396622148
     },
     {
       "bitnami": "postgresql",
       "minimal": "postgres-slim",
-      "pulls": 3767945295
+      "pulls": 3768153241
     },
     {
       "bitnami": "redis",
       "minimal": "redis-slim",
-      "pulls": 3346919319
+      "pulls": 3347196996
     },
     {
       "bitnami": "sealed-secrets-controller",
       "minimal": "sealed-secrets",
-      "pulls": 3131229923
+      "pulls": 3131458729
     },
     {
       "bitnami": "external-dns",
       "minimal": "external-dns",
-      "pulls": 1081813847
+      "pulls": 1081814073
     },
     {
       "bitnami": "mariadb",
       "minimal": "mariadb",
-      "pulls": 837930370
+      "pulls": 837991991
     },
     {
       "bitnami": "rabbitmq",
       "minimal": "rabbitmq",
-      "pulls": 658529152
+      "pulls": 658538558
     },
     {
       "bitnami": "nginx",
       "minimal": "nginx",
-      "pulls": 439600296
+      "pulls": 439737107
     },
     {
       "bitnami": "zookeeper",
       "minimal": "zookeeper",
-      "pulls": 337372160
+      "pulls": 337377156
     },
     {
       "bitnami": "kafka",
       "minimal": "kafka",
-      "pulls": 331386049
+      "pulls": 331405683
     },
     {
       "bitnami": "mysql",
       "minimal": "mysql",
-      "pulls": 211671352
+      "pulls": 211673592
     },
     {
       "bitnami": "azure-cli",
       "minimal": "azure-cli",
-      "pulls": 207823663
+      "pulls": 207823838
     },
     {
       "bitnami": "redis-exporter",
       "minimal": "redis-exporter",
-      "pulls": 171409923
+      "pulls": 171514256
     },
     {
       "bitnami": "metrics-server",
       "minimal": "metrics-server",
-      "pulls": 146634463
+      "pulls": 146634535
     },
     {
       "bitnami": "etcd",
       "minimal": "etcd",
-      "pulls": 139753771
+      "pulls": 139755779
     },
     {
       "bitnami": "memcached",
       "minimal": "memcached",
-      "pulls": 131988675
+      "pulls": 131998509
     },
     {
       "bitnami": "ghost",
       "minimal": "ghost",
-      "pulls": 131034068
+      "pulls": 131034097
     },
     {
       "bitnami": "wordpress",
       "minimal": "wordpress",
-      "pulls": 110359069
+      "pulls": 110433123
     },
     {
       "bitnami": "oauth2-proxy",
       "minimal": "oauth2-proxy",
-      "pulls": 97341575
+      "pulls": 97346523
     },
     {
       "bitnami": "node-exporter",
       "minimal": "node-exporter",
-      "pulls": 95554988
+      "pulls": 95555514
     },
     {
       "bitnami": "phpmyadmin",
       "minimal": "phpmyadmin",
-      "pulls": 76556267
+      "pulls": 76559018
     },
     {
       "bitnami": "postgres-exporter",
       "minimal": "postgres-exporter",
-      "pulls": 74292908
+      "pulls": 74307543
     },
     {
       "bitnami": "mongodb-exporter",
       "minimal": "mongodb-exporter",
-      "pulls": 73560983
+      "pulls": 73565566
     },
     {
       "bitnami": "apache",
       "minimal": "httpd",
-      "pulls": 72704359
+      "pulls": 72708912
     },
     {
       "bitnami": "cassandra",
       "minimal": "cassandra",
-      "pulls": 70253020
+      "pulls": 70253564
     },
     {
       "bitnami": "kube-state-metrics",
       "minimal": "kube-state-metrics",
-      "pulls": 63906399
+      "pulls": 63906680
     },
     {
       "bitnami": "fluentd",
       "minimal": "fluentd",
-      "pulls": 62405674
+      "pulls": 62405716
     },
     {
       "bitnami": "prometheus",
       "minimal": "prometheus",
-      "pulls": 60220798
+      "pulls": 60222689
     },
     {
       "bitnami": "nats",
       "minimal": "nats",
-      "pulls": 48022260
+      "pulls": 48022278
     },
     {
       "bitnami": "alertmanager",
       "minimal": "alertmanager",
-      "pulls": 46955275
+      "pulls": 46955663
     },
     {
       "bitnami": "node",
       "minimal": "node-slim",
-      "pulls": 38926007
+      "pulls": 38929182
     },
     {
       "bitnami": "pgpool",
       "minimal": "pgpool",
-      "pulls": 38210114
+      "pulls": 38210586
     },
     {
       "bitnami": "jmx-exporter",
       "minimal": "jmx-exporter",
-      "pulls": 37357021
+      "pulls": 37386293
     },
     {
       "bitnami": "matomo",
       "minimal": "matomo",
-      "pulls": 34123422
+      "pulls": 34124225
     },
     {
       "bitnami": "prometheus-operator",
       "minimal": "prometheus-operator",
-      "pulls": 33095848
+      "pulls": 33095895
     },
     {
       "bitnami": "keycloak",
       "minimal": "keycloak",
-      "pulls": 32162668
+      "pulls": 32165147
     },
     {
       "bitnami": "openldap",
       "minimal": "openldap",
-      "pulls": 30962669
+      "pulls": 30965582
     },
     {
       "bitnami": "thanos",
       "minimal": "thanos",
-      "pulls": 29663149
+      "pulls": 29663874
     },
     {
       "bitnami": "ruby",
       "minimal": "ruby",
-      "pulls": 28404430
+      "pulls": 28405765
     },
     {
       "bitnami": "mysqld-exporter",
       "minimal": "mysqld-exporter",
-      "pulls": 24808783
+      "pulls": 24814984
     },
     {
       "bitnami": "envoy",
       "minimal": "envoy",
-      "pulls": 23911331
+      "pulls": 23911680
     },
     {
       "bitnami": "solr",
       "minimal": "solr",
-      "pulls": 23714093
+      "pulls": 23714707
     },
     {
       "bitnami": "pgbouncer",
       "minimal": "pgbouncer",
-      "pulls": 20474660
+      "pulls": 20476472
     },
     {
       "bitnami": "apache-exporter",
       "minimal": "apache-exporter",
-      "pulls": 18573738
+      "pulls": 18579345
     },
     {
       "bitnami": "elasticsearch-exporter",
       "minimal": "elasticsearch-exporter",
-      "pulls": 15895761
+      "pulls": 15895956
     },
     {
       "bitnami": "php-fpm",
       "minimal": "php",
-      "pulls": 14041173
+      "pulls": 14048289
     },
     {
       "bitnami": "neo4j",
       "minimal": "neo4j",
-      "pulls": 13902840
+      "pulls": 13902947
     },
     {
       "bitnami": "consul",
       "minimal": "consul",
-      "pulls": 13144450
+      "pulls": 13144671
     },
     {
       "bitnami": "contour",
       "minimal": "contour",
-      "pulls": 13004666
+      "pulls": 13004672
     },
     {
       "bitnami": "blackbox-exporter",
       "minimal": "blackbox-exporter",
-      "pulls": 11642739
+      "pulls": 11642798
     },
     {
       "bitnami": "memcached-exporter",
       "minimal": "memcached-exporter",
-      "pulls": 10882043
+      "pulls": 10884233
     },
     {
       "bitnami": "airflow",
       "minimal": "airflow",
-      "pulls": 10470159
+      "pulls": 10471200
     },
     {
       "bitnami": "tomcat",
       "minimal": "tomcat",
-      "pulls": 9581309
+      "pulls": 9585257
     },
     {
       "bitnami": "fluent-bit",
       "minimal": "fluent-bit",
-      "pulls": 9196830
+      "pulls": 9197172
     },
     {
       "bitnami": "jenkins",
       "minimal": "jenkins",
-      "pulls": 8915377
+      "pulls": 8916069
     },
     {
       "bitnami": "drupal",
       "minimal": "drupal",
-      "pulls": 8428314
+      "pulls": 8428755
     },
     {
       "bitnami": "configmap-reload",
       "minimal": "configmap-reload",
-      "pulls": 7755997
+      "pulls": 7756013
     },
     {
       "bitnami": "harbor-portal",
       "minimal": "harbor-portal",
-      "pulls": 6511434
+      "pulls": 6511449
     },
     {
       "bitnami": "python",
       "minimal": "python",
-      "pulls": 6195697
+      "pulls": 6199769
     },
     {
       "bitnami": "kube-rbac-proxy",
       "minimal": "kube-rbac-proxy",
-      "pulls": 4279422
+      "pulls": 4334041
     },
     {
       "bitnami": "rclone",
@@ -311,17 +311,17 @@
     {
       "bitnami": "valkey",
       "minimal": "valkey",
-      "pulls": 3215090
+      "pulls": 3296878
     },
     {
       "bitnami": "aws-cli",
       "minimal": "aws-cli",
-      "pulls": 2937986
+      "pulls": 2938062
     },
     {
       "bitnami": "java",
       "minimal": "java",
-      "pulls": 2909279
+      "pulls": 2911208
     },
     {
       "bitnami": "oras",
@@ -331,32 +331,42 @@
     {
       "bitnami": "kong",
       "minimal": "kong",
-      "pulls": 1889521
+      "pulls": 1889691
     },
     {
       "bitnami": "grafana-loki",
       "minimal": "loki",
-      "pulls": 1713954
+      "pulls": 1713964
+    },
+    {
+      "bitnami": "consul-exporter",
+      "minimal": "consul-exporter",
+      "pulls": 1657595
     },
     {
       "bitnami": "cosign",
       "minimal": "cosign",
-      "pulls": 1612723
+      "pulls": 1616145
     },
     {
       "bitnami": "argo-cd",
       "minimal": "argo-cd",
-      "pulls": 1593351
+      "pulls": 1597755
     },
     {
       "bitnami": "golang",
       "minimal": "go",
-      "pulls": 1398785
+      "pulls": 1399737
+    },
+    {
+      "bitnami": "wildfly",
+      "minimal": "wildfly",
+      "pulls": 1394649
     },
     {
       "bitnami": "trivy",
       "minimal": "trivy",
-      "pulls": 1325477
+      "pulls": 1325831
     },
     {
       "bitnami": "kong-ingress-controller",
@@ -366,42 +376,42 @@
     {
       "bitnami": "grafana-tempo",
       "minimal": "tempo",
-      "pulls": 1169700
+      "pulls": 1169705
     },
     {
       "bitnami": "cluster-autoscaler",
       "minimal": "cluster-autoscaler",
-      "pulls": 1027549
+      "pulls": 1027559
     },
     {
       "bitnami": "pushgateway",
       "minimal": "pushgateway",
-      "pulls": 990939
+      "pulls": 990950
     },
     {
       "bitnami": "haproxy",
       "minimal": "haproxy",
-      "pulls": 983229
+      "pulls": 984711
     },
     {
       "bitnami": "couchdb",
       "minimal": "couchdb",
-      "pulls": 982014
+      "pulls": 982019
     },
     {
       "bitnami": "kaniko",
       "minimal": "kaniko",
-      "pulls": 798762
+      "pulls": 798787
     },
     {
       "bitnami": "opensearch",
       "minimal": "opensearch",
-      "pulls": 657373
+      "pulls": 657424
     },
     {
       "bitnami": "sealed-secrets-kubeseal",
       "minimal": "kubeseal",
-      "pulls": 396950
+      "pulls": 400576
     },
     {
       "bitnami": "dex",
@@ -416,12 +426,12 @@
     {
       "bitnami": "gitlab-runner",
       "minimal": "gitlab-runner",
-      "pulls": 296861
+      "pulls": 297202
     },
     {
       "bitnami": "gitea",
       "minimal": "gitea",
-      "pulls": 260263
+      "pulls": 260271
     },
     {
       "bitnami": "dotnet",
@@ -431,37 +441,42 @@
     {
       "bitnami": "jaeger",
       "minimal": "jaeger",
-      "pulls": 204166
+      "pulls": 204341
     },
     {
       "bitnami": "telegraf",
       "minimal": "telegraf",
-      "pulls": 197455
+      "pulls": 197467
     },
     {
       "bitnami": "gradle",
       "minimal": "gradle",
-      "pulls": 161333
+      "pulls": 161799
     },
     {
       "bitnami": "cadvisor",
       "minimal": "cadvisor",
-      "pulls": 135329
+      "pulls": 135332
     },
     {
       "bitnami": "seaweedfs",
       "minimal": "seaweedfs",
-      "pulls": 64799
+      "pulls": 64806
+    },
+    {
+      "bitnami": "statsd-exporter",
+      "minimal": "statsd-exporter",
+      "pulls": 39674
     },
     {
       "bitnami": "rust",
       "minimal": "rust",
-      "pulls": 33814
+      "pulls": 34599
     },
     {
       "bitnami": "zipkin",
       "minimal": "zipkin",
-      "pulls": 17274
+      "pulls": 17278
     },
     {
       "bitnami": "notation",
@@ -491,6 +506,7 @@
     "flux",
     "helm",
     "keda",
+    "local-path-provisioner",
     "maven",
     "openbao",
     "reloader",
@@ -501,52 +517,52 @@
   "topGaps": [
     {
       "bitnami": "mongodb",
-      "pulls": 1737070156
+      "pulls": 1737131837
     },
     {
       "bitnami": "redis-cluster",
-      "pulls": 274139426
+      "pulls": 274141626
     },
     {
       "bitnami": "redis-sentinel",
-      "pulls": 183980011
+      "pulls": 184032231
     },
     {
       "bitnami": "elasticsearch",
-      "pulls": 117136142
+      "pulls": 117136718
     },
     {
       "bitnami": "grafana",
-      "pulls": 72438985
+      "pulls": 72439397
     },
     {
       "bitnami": "postgresql-repmgr",
-      "pulls": 65496786
+      "pulls": 65497475
     },
     {
       "bitnami": "git",
-      "pulls": 46720447
+      "pulls": 46751994
     },
     {
       "bitnami": "mariadb-galera",
-      "pulls": 35763709
+      "pulls": 35763747
     },
     {
       "bitnami": "kibana",
-      "pulls": 30309535
+      "pulls": 30309753
     },
     {
       "bitnami": "moodle",
-      "pulls": 28597847
+      "pulls": 28601235
     },
     {
       "bitnami": "nginx-exporter",
-      "pulls": 18325007
+      "pulls": 18331622
     },
     {
       "bitnami": "spark",
-      "pulls": 15845213
+      "pulls": 15845574
     }
   ],
-  "gapCount": 271
+  "gapCount": 267
 }
