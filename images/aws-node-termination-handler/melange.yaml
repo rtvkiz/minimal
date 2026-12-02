@@ -10,7 +10,7 @@ package:
   # Named exactly what upstream calls it, not `aws-node-termination-handler-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: aws-node-termination-handler
-  version: 1.25.6
+  version: 1.25.7
   epoch: 0
   description: "Minimal aws-node-termination-handler built from source"
   copyright:
@@ -22,7 +22,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 101fba79c174fe275c06ca6aaf92d8a3b62098b1ec52b4adb238167eb8acbfc8
+  sha256: 6e43f6b9e0d549ff3140d6556c16b5d935d2124262fda799dcb8b4ba7ccd8156
 
 environment:
   contents:
