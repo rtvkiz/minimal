@@ -11,7 +11,7 @@ package:
   # bare, as cpe:2.3:a:mailpit:mailpit:*, so none of them matched, and the
   # Wolfi secdb missed it too.
   name: mailpit
-  version: 1.34.0
+  version: 1.34.1
   epoch: 0
   description: "Minimal Mailpit — email & SMTP testing tool built from source"
   copyright:
@@ -28,7 +28,7 @@ package:
 
 vars:
   # SHA256 of mailpit source tarball - updated by update-versions.yml workflow
-  sha256: 82e31ccc0069685f8794ea0d781cbf147f717633d3bd0f442883ab36ee6308c3
+  sha256: 216eeda7878a1f1a68036c443b7f8b6448315e7bdf538677e8197f5e416d6ae4
 
 environment:
   contents:
