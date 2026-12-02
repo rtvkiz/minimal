@@ -12,7 +12,7 @@
 # receiving 3.14.x patch releases, which the daily rebuild picks up.
 package:
   name: azure-cli
-  version: 2.93.0
+  version: 2.94.0
   epoch: 0
   description: "Azure command-line interface"
   copyright:
@@ -26,8 +26,8 @@ package:
       - python-3.14
 
 vars:
-  sha256: 96c8b6c0ccad4576d8628641ec8beaf49872107fb30c9cad9feb82ff7b84ed2d
-  requirements-sha256: 11d0f42401c801a7bf53b7fe62593af8871875292ed606715ff2afedba4212a9
+  sha256: 658ede471c896eb977dfc70c4269c3e0540abca0fbcab8540a1fb57f6204f774
+  requirements-sha256: 2bc1048bb11fa07b4f6ce89167acdac55cc104a5607b221fc6df46004fbd1d9a
   python: "3.14"
 
 environment:
