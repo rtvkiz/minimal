@@ -15,7 +15,7 @@ package:
   # bare, as cpe:2.3:a:consul:consul:*, so none of them matched, and the Wolfi
   # secdb missed it too.
   name: consul
-  version: 2.1.0
+  version: 2.1.1
   epoch: 0
   description: "Minimal HashiCorp Consul (service discovery + KV) built from source"
   copyright:
@@ -33,7 +33,7 @@ package:
 
 vars:
   # SHA256 of consul source tarball - updated by update-versions.yml workflow
-  sha256: 208087b8f4d546cd186849ebfa162b5a34703dbdc5ee75f96d061177690f7b8d
+  sha256: cf40a4b893428714e75992adcdf30a85d41afd5d20ab547a7b90cc6e43e7f79e
 
 environment:
   contents:
