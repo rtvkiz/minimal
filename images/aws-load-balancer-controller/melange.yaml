@@ -10,7 +10,7 @@ package:
   # Named exactly what upstream calls it, not `aws-load-balancer-controller-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: aws-load-balancer-controller
-  version: 3.7.0
+  version: 3.7.1
   epoch: 0
   description: "Minimal aws-load-balancer-controller built from source"
   copyright:
@@ -22,7 +22,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 321fb32a86ff379e0ce997dbb4d27479f135dcf69499a76089a2d0dd6cf3935a
+  sha256: 762957905b01be399b3b55020d769d53d7531398bf3b0ee806f0d75714a9b055
 
 environment:
   contents:
