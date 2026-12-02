@@ -21,7 +21,7 @@ package:
   # `argo-cd-repo-server-minimal` — see docs/onboarding.md "Package naming
   # and scanner visibility".
   name: argo-cd-repo-server
-  version: 3.6.3
+  version: 3.6.4
   epoch: 0
   description: "Minimal Argo CD repo-server (argocd binary, no web UI) built from source"
   copyright:
@@ -34,7 +34,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 59a82400c0bce4404ff0026a61350d772cebd8af4633987f1a09c412fa876e78
+  sha256: c76a32729f112276a5a6b0b8a8a3a665bb4101a244d911e5f2eaa24394efc771
 
 environment:
   contents:
