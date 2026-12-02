@@ -10,7 +10,7 @@ package:
   # Named exactly what upstream calls it, not `aws-ebs-csi-driver-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: aws-ebs-csi-driver
-  version: 1.68.1
+  version: 1.69.0
   epoch: 0
   description: "Minimal aws-ebs-csi-driver built from source"
   copyright:
@@ -22,7 +22,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 50f3c6ad40d5885d5e796803d6c6d2c7694ed792cd6451fecd65a379ca7c9593
+  sha256: 508c0d849a5688ed4b52a10037d21db946868f694ace40ecf8df35f5ab315faa
 
 environment:
   contents:
