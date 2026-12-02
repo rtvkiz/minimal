@@ -15,14 +15,14 @@
 # Wolfi does not package Joomla.
 package:
   name: joomla
-  version: 6.2.1
+  version: 6.2.2
   epoch: 0
   description: "Joomla content management system from the official release"
   copyright:
     - license: GPL-2.0-or-later
 
 vars:
-  sha256: b8f0c920cfe5013a46f8b386720301290eb36f531d462d75bac99d75e4948d07
+  sha256: b8987dfdef77427af23f5133670d847411f922fceefac24154a191905fb32283
 
 environment:
   contents:
