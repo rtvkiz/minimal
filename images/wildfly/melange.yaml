@@ -15,7 +15,7 @@ package:
   # Named exactly what upstream calls it — see docs/onboarding.md
   # "Package naming and scanner visibility".
   name: wildfly
-  version: 42.0.0
+  version: 42.0.1
   epoch: 0
   description: "Minimal WildFly application server from the official release"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 of the release tarball - updated by update-versions.yml workflow
-  sha256: 6c2e50b8f3e2c0c3ad8f5241e18276f12bfd3e6e37b750e3fe1d6ce1dd2800ce
+  sha256: c481c58b9e090fa34e3e06ebe5fea56b8dd2793fc7afc76757818b5e01a6cdc5
 
 environment:
   contents:
