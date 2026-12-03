@@ -166,6 +166,7 @@ pipeline:
         done
         rm -f /tmp/_bj.jar
       }
+      _swap guava com/google/guava 33.2.1-jre 33.7.2-android b949fe975a32421c1a2633c07a4f1578b462f2f467668aa0a4023c5ff7c4a808 rename -
       _swap httpclient5 org/apache/httpcomponents/client5 5.6.1 5.6.3 80712ff129210d7c73d9fcc1195cbee5c3c34744965c7a05ea107b3648922f18 rename -
       _swap httpcore5-h2 org/apache/httpcomponents/core5 5.4 5.4.3 c7db7026b8e2dea39132b04a6069f6671e2858309b20a146ec5c7dd6ed73a0b6 rename -
       _swap httpcore5-reactive org/apache/httpcomponents/core5 5.4 5.4.3 f3b7c80d6021fee8ad42628d41eb826905fb3b595c211f001fdffa7fa1ecec3d rename -
@@ -206,6 +207,7 @@ pipeline:
         done
       }
       _strag=/tmp/_bj_stragglers; : > "$_strag"
+      find "${{targets.destdir}}/usr/share/opensearch" \( -name "guava*-33.2.*.jar" -o -name "guava*-33.2.jar" \) ! -name "*-33.7.2-android.jar" ! -name "*-33.7.2-android-*.jar" 2>/dev/null | _bj_older "33[.]2" "33.7.2-android" >> "$_strag" || true
       find "${{targets.destdir}}/usr/share/opensearch" \( -name "httpclient5*-5.6.*.jar" -o -name "httpclient5*-5.6.jar" \) ! -name "*-5.6.3.jar" ! -name "*-5.6.3-*.jar" 2>/dev/null | _bj_older "5[.]6" "5.6.3" >> "$_strag" || true
       find "${{targets.destdir}}/usr/share/opensearch" \( -name "httpcore5*-5.4.*.jar" -o -name "httpcore5*-5.4.jar" \) ! -name "*-5.4.3.jar" ! -name "*-5.4.3-*.jar" 2>/dev/null | _bj_older "5[.]4" "5.4.3" >> "$_strag" || true
       find "${{targets.destdir}}/usr/share/opensearch" \( -name "jackson*-2.22.*.jar" -o -name "jackson*-2.22.jar" \) ! -name "*-2.22.3.jar" ! -name "*-2.22.3-*.jar" ! -name "jackson-annotations-2.22.jar" 2>/dev/null | _bj_older "2[.]22" "2.22.3" >> "$_strag" || true
