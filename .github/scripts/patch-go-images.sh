@@ -440,6 +440,10 @@ declare -A TESTKEEP_BUILD=(
   # otel core v1.47 drags contrib otelhttp past the release that removed
   # otelhttp.DefaultClient, which pipeline/mutate/mutator_hydrator.go still uses.
   [oathkeeper]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod -o /dev/null .'
+  # Pins forks of otel collector/contrib at one release; a lone collector bump
+  # (exporterhelper v0.164 vs ottl/xexporterhelper v0.150) breaks the compile.
+  # No -o: building several mains compiles all four and discards the output.
+  [amazon-cloudwatch-agent]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod ./cmd/amazon-cloudwatch-agent ./cmd/start-amazon-cloudwatch-agent ./cmd/config-translator ./cmd/workload-discovery'
 )
 # Minimum dependency floor needed by a source compatibility backport
 # before independently probing the generated candidates. This is a
