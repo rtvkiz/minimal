@@ -148,6 +148,16 @@ pipeline:
         done
         echo "bundled-jar: all Maven mirrors refused $1" >&2; return 1
       }
+      _vge() {  # is $1 >= $2 ?
+        [ -n "$1" ] || return 1
+        awk -v a="$1" -v b="$2" 'BEGIN{
+          na=split(a,A,/[._-]/); nb=split(b,B,/[._-]/); n=(na>nb?na:nb);
+          for(i=1;i<=n;i++){
+            if(A[i]~/^[0-9]+$/ && B[i]~/^[0-9]+$/){
+              if(A[i]+0!=B[i]+0) exit !((A[i]+0)>(B[i]+0));
+            } else if(A[i]!=B[i]) exit !(A[i]>B[i]); }
+          exit 0}'
+      }
       _swap() {  # $1=artifact $2=group-path $3=oldver $4=newver $5=sha256 $6=mode $7=classifier|-
         # $7 is a per-platform classifier (linux-x86_64, ...) or "-" for the plain
         # jar. Native artifacts ship one jar per platform and the plain match skips
@@ -199,6 +209,7 @@ pipeline:
       _swap async-http-client-netty-utils org/asynchttpclient 2.15.0 2.16.1 5dc30eb034ec1daea2578e3ecf861ee3212f8693170f7da53cc3503a9ff44971 rename -
       _swap async-http-client org/asynchttpclient 2.15.0 2.16.1 9e76dd36d4ef6e13e81e2478f4e18723cabda0fe2e3b7ad6a4f41990969a7c90 rename -
       _swap bcprov-jdk18on org/bouncycastle 1.84 1.85 20af26bf6060bb8005cc2389916812c1e0e998dc48d2ced7131b89461b54cff7 rename -
+      _swap guava com/google/guava 33.7.1-jre 33.7.2-android b949fe975a32421c1a2633c07a4f1578b462f2f467668aa0a4023c5ff7c4a808 rename -
       _swap jackson-annotations com/fasterxml/jackson/core 2.18.9 2.18.11 9eab0d36da981645392427eedcb087e13be542488e37f935723dc0be50d18a53 rename -
       _swap jackson-core com/fasterxml/jackson/core 2.18.9 2.18.11 825fa72dfb9e2f8a642322f1390dbac22c30d15ebd6dc6b3772158821ee124eb rename -
       _swap jackson-databind com/fasterxml/jackson/core 2.18.9 2.18.11 075ad94a76c3edf83e1972dc26f476361eb6b9d0e260d93fc11105509bc79cab rename -
@@ -249,14 +260,21 @@ pipeline:
       _swap netty-transport-native-epoll io/netty 4.1.136.Final 4.1.137.Final b2eb04dbb6ec6cc8fc00aed37bb86b7aed1ccb87722eda44c90652a7d41fbdfe rename -
       _swap netty-transport-native-unix-common io/netty 4.1.136.Final 4.1.137.Final 8056e7637f9948f953314894cf995ab664711b66c73c4cd5b593ae84f0b1048c rename -
       _swap netty-transport io/netty 4.1.136.Final 4.1.137.Final 6251adc2a2921572382732a2db188d4f4f2251fd6ebb49c5d44bbf33d6bfb1a7 rename -
+      _bj_older() {  # $1=series ERE $2=fixv; pass through jars older than $2
+        while IFS= read -r _f; do
+          _v=$(basename "$_f" .jar | grep -oE -- "-$1([.][0-9A-Za-z]+)*" | head -1); _v=${_v#-}
+          _vge "$_v" "$2" || printf "%s\n" "$_f"
+        done
+      }
       _strag=/tmp/_bj_stragglers; : > "$_strag"
-      find "${{targets.destdir}}/opt/pulsar" \( -name "async*-2.15.*.jar" -o -name "async*-2.15.jar" \) ! -name "*-2.16.1.jar" ! -name "*-2.16.1-*.jar" >> "$_strag" 2>/dev/null || true
-      find "${{targets.destdir}}/opt/pulsar" \( -name "bcprov*-1.84.*.jar" -o -name "bcprov*-1.84.jar" \) ! -name "*-1.85.jar" ! -name "*-1.85-*.jar" >> "$_strag" 2>/dev/null || true
-      find "${{targets.destdir}}/opt/pulsar" \( -name "jackson*-2.18.*.jar" -o -name "jackson*-2.18.jar" \) ! -name "*-2.18.11.jar" ! -name "*-2.18.11-*.jar" >> "$_strag" 2>/dev/null || true
-      find "${{targets.destdir}}/opt/pulsar" \( -name "jline*-4.2.*.jar" -o -name "jline*-4.2.jar" \) ! -name "*-4.3.1.jar" ! -name "*-4.3.1-*.jar" >> "$_strag" 2>/dev/null || true
-      find "${{targets.destdir}}/opt/pulsar" \( -name "log4j*-2.25.*.jar" -o -name "log4j*-2.25.jar" \) ! -name "*-2.25.5.jar" ! -name "*-2.25.5-*.jar" >> "$_strag" 2>/dev/null || true
-      find "${{targets.destdir}}/opt/pulsar" \( -name "lz4*-1.10.*.jar" -o -name "lz4*-1.10.jar" \) ! -name "*-1.11.4.jar" ! -name "*-1.11.4-*.jar" >> "$_strag" 2>/dev/null || true
-      find "${{targets.destdir}}/opt/pulsar" \( -name "netty*-4.1.*.jar" -o -name "netty*-4.1.jar" \) ! -name "*-4.1.137.Final.jar" ! -name "*-4.1.137.Final-*.jar" >> "$_strag" 2>/dev/null || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "async*-2.15.*.jar" -o -name "async*-2.15.jar" \) ! -name "*-2.16.1.jar" ! -name "*-2.16.1-*.jar" 2>/dev/null | _bj_older "2[.]15" "2.16.1" >> "$_strag" || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "bcprov*-1.84.*.jar" -o -name "bcprov*-1.84.jar" \) ! -name "*-1.85.jar" ! -name "*-1.85-*.jar" 2>/dev/null | _bj_older "1[.]84" "1.85" >> "$_strag" || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "guava*-33.7.*.jar" -o -name "guava*-33.7.jar" \) ! -name "*-33.7.2-android.jar" ! -name "*-33.7.2-android-*.jar" 2>/dev/null | _bj_older "33[.]7" "33.7.2-android" >> "$_strag" || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "jackson*-2.18.*.jar" -o -name "jackson*-2.18.jar" \) ! -name "*-2.18.11.jar" ! -name "*-2.18.11-*.jar" 2>/dev/null | _bj_older "2[.]18" "2.18.11" >> "$_strag" || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "jline*-4.2.*.jar" -o -name "jline*-4.2.jar" \) ! -name "*-4.3.1.jar" ! -name "*-4.3.1-*.jar" 2>/dev/null | _bj_older "4[.]2" "4.3.1" >> "$_strag" || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "log4j*-2.25.*.jar" -o -name "log4j*-2.25.jar" \) ! -name "*-2.25.5.jar" ! -name "*-2.25.5-*.jar" 2>/dev/null | _bj_older "2[.]25" "2.25.5" >> "$_strag" || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "lz4*-1.10.*.jar" -o -name "lz4*-1.10.jar" \) ! -name "*-1.11.4.jar" ! -name "*-1.11.4-*.jar" 2>/dev/null | _bj_older "1[.]10" "1.11.4" >> "$_strag" || true
+      find "${{targets.destdir}}/opt/pulsar" \( -name "netty*-4.1.*.jar" -o -name "netty*-4.1.jar" \) ! -name "*-4.1.137.Final.jar" ! -name "*-4.1.137.Final-*.jar" 2>/dev/null | _bj_older "4[.]1" "4.1.137.Final" >> "$_strag" || true
       if [ -s "$_strag" ]; then
         echo "patch-bundled-jars: jars left on a superseded version:" >&2
         sort -u "$_strag" >&2
