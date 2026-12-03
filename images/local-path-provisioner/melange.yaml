@@ -10,7 +10,7 @@ package:
   # Named exactly what upstream calls it — see docs/onboarding.md
   # "Package naming and scanner visibility".
   name: local-path-provisioner
-  version: 0.0.37
+  version: 0.0.38
   epoch: 0
   description: "Minimal Local Path Provisioner built from source"
   copyright:
@@ -22,7 +22,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 3602edf85bb1513d463073917adc930752177d034e1f944fb8f7610c779a34f6
+  sha256: e1bc375fd68e3072e89dc3cbaff03bcb3bfa2fd21345120b25f3f00c0e619f2c
 
 environment:
   contents:
