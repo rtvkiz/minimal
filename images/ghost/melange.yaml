@@ -15,7 +15,7 @@
 # with no special case anywhere.
 package:
   name: ghost
-  version: 6.80.0
+  version: 6.81.0
   epoch: 0
   description: "Ghost publishing platform"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # npm dist.integrity (sha512) of ghost-<version>.tgz, hex-encoded
-  sha512: d8f31db57655038b83cfe77bfd6eb5b5d8c5ffa5ea2b4c6f1ae869d83ea6ec5a1c1e9e9d6d47e93f29c9885abf42dec43e4d92a04de4bb18abe9d3249149fcf6
+  sha512: 6b62170500ec15ad062e3117ac43d3fd6b5a387766892b821350d64e96feb0d2da7b16855a8cafb89152743c1ea7ed54198c1fb2dc39509f1b9a1044252484a0
 
 environment:
   contents:
