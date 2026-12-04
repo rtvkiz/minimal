@@ -20,6 +20,8 @@ prod-shell couchdb              /usr/bin/couchdb is a #!/bin/sh launcher
 prod-shell erlang               erl is a #!/bin/sh wrapper around erlexec
 prod-shell flink                launchers are #!/usr/bin/env bash scripts
 prod-shell gitea                git hooks run through sh
+prod-shell git                  git runs local-transport upload-pack, GIT_SSH_COMMAND and credential helpers via /bin/sh; busybox only
+prod-shell gitlab-runner-helper the executor runs gitlab-runner-build, a bash script, and sends job steps as shell scripts
 prod-shell gradle               /usr/bin/gradle is a #!/bin/sh launcher
 prod-shell kafka                KRaft initialisation entrypoint is a shell script
 prod-shell keycloak             entrypoint /opt/keycloak/bin/kc.sh is a bash script

@@ -1,0 +1,65 @@
+# Minimal yq image - using Wolfi's pre-built packages
+# CVE patching via the daily rebuild (Wolfi's `yq` package is unversioned and
+# rolls forward to each upstream release).
+#
+# Drop-in for mikefarah/yq: yq is the entrypoint and /workdir the work dir, so
+# `docker run -v "$PWD:/workdir" IMAGE '.a' file.yaml` works unchanged.
+# Shell-less: pipelines that need `sh -c 'yq ... | ...'` should use -dev.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  packages:
+    # yq from Wolfi (listed first: build.yml takes the primary package's
+    # version from the first package line matching `yq`)
+    - yq
+
+    # Base filesystem
+    - wolfi-baselayout
+
+    # Certificates (yq has no network use; kept for the base contract)
+    - ca-certificates-bundle
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/bin/yq
+
+work-dir: /workdir
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /tmp
+
+paths:
+  - path: /workdir
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-yq"
+  org.opencontainers.image.description: "Hardened shell-less yq image built on Wolfi with daily CVE patches"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/yq"
+  org.opencontainers.image.licenses: "MIT"
+
+archs:
+  - x86_64
+  - aarch64

@@ -1,0 +1,81 @@
+# Minimal wiremock image - built from source via melange
+# WireMock standalone: HTTP API mocking on :8080, admin API under /__admin.
+#
+# Same contract as wiremock/wiremock: root dir /home/wiremock (mappings/ and
+# __files/), extension jars from /var/wiremock/extensions, any arguments
+# (e.g. --verbose, --global-response-templating) passed straight to WireMock.
+# java is launched directly; no shell.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - wiremock
+    - ca-certificates-bundle
+    - openjdk-25-jre
+    - openjdk-25-default-jvm
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+# The java launcher expands the trailing `*` classpath entry itself.
+entrypoint:
+  command: /usr/lib/jvm/java-25-openjdk/bin/java -Djava.io.tmpdir=/tmp -cp /usr/share/wiremock/wiremock-standalone.jar:/var/wiremock/extensions/* wiremock.Run
+
+work-dir: /home/wiremock
+
+environment:
+  HOME: /home/wiremock
+  PATH: /usr/lib/jvm/java-25-openjdk/bin:/usr/bin:/bin
+  JAVA_HOME: /usr/lib/jvm/java-25-openjdk
+  LANG: C.UTF-8
+
+paths:
+  - path: /home/wiremock
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /home/wiremock/mappings
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /home/wiremock/__files
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /var/wiremock/extensions
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-wiremock"
+  org.opencontainers.image.description: "Hardened shell-less WireMock standalone built from the official release with CVE patches on every rebuild"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/wiremock"
+  org.opencontainers.image.licenses: "Apache-2.0"
+
+archs:
+  - x86_64
+  - aarch64

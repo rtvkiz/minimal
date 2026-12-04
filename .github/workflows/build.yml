@@ -208,7 +208,11 @@ jobs:
             {"name":"helm-exporter","variants":["prod","dev"]},
             {"name":"joomla","variants":["prod","dev"]},
             {"name":"mediawiki","variants":["prod","dev"]},
-            {"name":"yourls","variants":["prod","dev"]}
+            {"name":"yourls","variants":["prod","dev"]},
+            {"name":"gitlab-runner-helper","variants":["prod","dev"]},
+            {"name":"socat","variants":["prod","dev"]},
+            {"name":"openresty","variants":["prod","dev"]},
+            {"name":"wiremock","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},
@@ -239,7 +243,10 @@ jobs:
             {"name":"postgis","grep":"postgis-[0-9]|postgresql-[0-9]","variants":["prod","dev"]},
             {"name":"curl","grep":"curl","variants":["prod","dev"]},
             {"name":"ollama","grep":"ollama","variants":["prod","dev"]},
-            {"name":"composer","grep":"composer","variants":["prod","dev"]}
+            {"name":"composer","grep":"composer","variants":["prod","dev"]},
+            {"name":"git","grep":"git","variants":["prod","dev"]},
+            {"name":"yq","grep":"yq","variants":["prod","dev"]},
+            {"name":"sftpgo","grep":"sftpgo","variants":["prod","dev"]}
           ]'
 
           # Determine if full rebuild is needed
