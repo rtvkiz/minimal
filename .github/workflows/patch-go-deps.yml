@@ -127,7 +127,7 @@ jobs:
           # candidate independently, so the unsatisfiable pin is dropped and the
           # other ~14 CVE fixes still land.
           SKIP_IMAGES=" "
-          TESTKEEP_IMAGES=" caddy trivy kaniko skopeo opentofu thanos cluster-autoscaler oathkeeper amazon-cloudwatch-agent "
+          TESTKEEP_IMAGES=" caddy trivy kaniko skopeo opentofu thanos cluster-autoscaler oathkeeper amazon-cloudwatch-agent tempo "
           for IMAGE in "${!MODROOTS[@]}"; do
             if [[ "$SKIP_IMAGES" == *" $IMAGE "* ]]; then
               echo "=== Skipping $IMAGE (excluded from auto transitive dep-patching; tracked via update-versions + base rebuild) ==="
