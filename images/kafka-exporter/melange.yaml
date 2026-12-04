@@ -10,7 +10,7 @@ package:
   # Named exactly what upstream calls it, not `kafka-exporter-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: kafka-exporter
-  version: 1.11.0
+  version: 1.12.0
   epoch: 0
   description: "Minimal Kafka Exporter built from source"
   copyright:
@@ -18,7 +18,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: e3366dba6da40559c36f9becc45075c594265815b96da181710bc00c0b0f29a9
+  sha256: 33f9317081c3c7db4f7054cc7e56a2d5a531e457454313593c3b6da416d04e90
 
 environment:
   contents:
