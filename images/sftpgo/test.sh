@@ -9,7 +9,9 @@ echo "$v" | grep -qE '^SFTPGo [0-9]+\.[0-9]+\.[0-9]+' || { echo "FAIL: unexpecte
 echo "✓ $(echo "$v" | head -1)"
 
 echo "Starting sftpgo serve with a bootstrap admin..."
-pw="smoke-$$-pw"
+# Throwaway credentials, generated per run for an ephemeral container.
+pw=$(openssl rand -hex 16)
+upw=$(openssl rand -hex 16)
 cid=$(docker run -d -p 127.0.0.1:18080:8080 -p 127.0.0.1:12022:2022 \
   -e SFTPGO_DATA_PROVIDER__CREATE_DEFAULT_ADMIN=true \
   -e SFTPGO_DEFAULT_ADMIN_USERNAME=admin \
@@ -41,9 +43,9 @@ echo "Testing the REST API: admin token, create a user, upload and read back a f
 atok=$(curl -fsS --max-time 10 -u "admin:$pw" http://127.0.0.1:18080/api/v2/token | jq -r .access_token)
 [ -n "$atok" ] && [ "$atok" != null ] || { echo "FAIL: no admin token"; exit 1; }
 curl -fsS --max-time 10 -H "Authorization: Bearer $atok" -H 'Content-Type: application/json' \
-  -d '{"username":"smoke","password":"smoke-user-pw","status":1,"permissions":{"/":["*"]}}' \
+  -d "{\"username\":\"smoke\",\"password\":\"$upw\",\"status\":1,\"permissions\":{\"/\":[\"*\"]}}" \
   http://127.0.0.1:18080/api/v2/users >/dev/null || { echo "FAIL: create user"; docker logs "$cid" 2>&1 | tail -20; exit 1; }
-utok=$(curl -fsS --max-time 10 -u "smoke:smoke-user-pw" http://127.0.0.1:18080/api/v2/user/token | jq -r .access_token)
+utok=$(curl -fsS --max-time 10 -u "smoke:$upw" http://127.0.0.1:18080/api/v2/user/token | jq -r .access_token)
 [ -n "$utok" ] && [ "$utok" != null ] || { echo "FAIL: no user token"; exit 1; }
 printf 'hello from minimal sftpgo' > /tmp/sftpgo-smoke-$$.txt
 curl -fsS --max-time 10 -H "Authorization: Bearer $utok" \
