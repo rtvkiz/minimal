@@ -590,6 +590,49 @@ follow), consul-template (BUSL 🔴), drone (non-OSS enterprise split), gotenber
 connector-set decision before it fits a minimal image, own effort), superset/alloy/filebrowser/semaphore (frontend
 builds, own effort each).
 
+## Wave 8 — 31 images, CI/dev tooling and JVM/Python gaps (2026-12-03)
+
+Source: live Docker Hub pull counts (2026-12-03) across ~140 candidates, minus
+what we ship, the non-OSS set and earlier deferrals. Upstream license, archive
+state and last release from the GitHub API; Wolfi freshness from the live
+APKINDEX. Harbor (9f) is still open from Wave 7 and is its own effort.
+
+| Batch | Image | Pulls | License | Build | Status |
+|---|---|---:|---|---|---|
+| 10a | git | 525M | GPL-2.0 | Wolfi `git` + openssh-client; busybox sh (git's run-command needs it) | batch 10a |
+| 10a | gitlab-runner-helper | 298M | MIT | Go, from gitlab-runner's own tarball; shares its versions row (lockstep) | batch 10a |
+| 10a | yq | 152M | MIT | Wolfi `yq` (rolling) | batch 10a |
+| 10a | socat | 95M | GPL-2.0 | C from source: Wolfi's package depends on bash for helper scripts | batch 10a |
+| 10a | openresty | 85M | BSD-2-Clause | C from source: Wolfi's package pulls perl, gd, libxslt | batch 10a |
+| 10a | wiremock | 81M | Apache-2.0 | release jar on our JRE: Wolfi's pins openjdk-11 | batch 10a |
+| 10a | sftpgo | 42M | AGPL-3.0 | Wolfi `sftpgo` (rolling) | batch 10a |
+| 10b | testcontainers-ryuk | 878M | MIT | Go, CGO off; not in Wolfi | next |
+| 10b | cloudflared | 275M | Apache-2.0 | Go; Wolfi frozen since June | |
+| 10b | gatus | 63M | Apache-2.0 | Go; Wolfi frozen since June | |
+| 10b | fake-gcs-server | 62M | BSD-2-Clause | Go; not in Wolfi | |
+| 10b | toxiproxy | 59M | MIT | Go; not in Wolfi | |
+| 10b | crossplane | 52M | Apache-2.0 | Go; Wolfi frozen since June | |
+| 10b | k6 | 37M | AGPL-3.0 | Go; Wolfi stuck at 2.0.0 (upstream 2.4) | |
+| 10c | vmagent, vmalert, vmauth | 133M / 32M / 6M | Apache-2.0 | Go, same tarball as victoria-metrics (single-node build only today) | |
+| 10c | vminsert, vmselect, vmstorage | 23M / 23M / 26M | Apache-2.0 | Go, the `-cluster` tag of the same repo | |
+| 10d | jenkins-inbound-agent | 524M | MIT | `agent.jar` + launcher on our JRE | |
+| 10d | kafka-ui (kafbat) | 450M* | Apache-2.0 | release jar with the UI built in; *pulls are the abandoned provectus original | |
+| 10d | metabase | 282M | AGPL-3.0 | OSS jar with the UI built in | |
+| 10d | mockserver | 133M | Apache-2.0 | release jar | |
+| 10d | nacos | 37M | Apache-2.0 | release tarball | |
+| 10e | certbot | 339M | Apache-2.0 | Python venv (azure-cli pattern) | |
+| 10e | locust | 285M | MIT | Python venv; web UI ships in the wheel | |
+| 10e | swagger-ui | 104M | Apache-2.0 | prebuilt `swagger-ui-dist` on our nginx | |
+| 10e | element-web | 15M | AGPL-3.0 | prebuilt release tarball on nginx | |
+| 10e | roundcube | 24M | GPL-3.0 | "complete" release tarball on PHP-FPM (drupal pattern) | |
+
+Each needs its own decision, so not in this wave: atmoz/sftp (1B; OpenSSH
+chroot needs root — sftpgo covers the use case), nginx-proxy (553M; needs the
+Docker socket and a shell-script supervisor), clickhouse (378M; huge C++ build,
+Wolfi frozen), postgrest (70M; Haskell, no from-source precedent), redmine
+(76M; Rails), synapse (70M; Rust extension), hazelcast and weaviate (license
+metadata unresolved), percona-server (Wolfi frozen a year; mysql/mariadb cover it).
+
 ## Execution model
 
 - **One PR per tier group (~6–8 images).** Each image: 10 registration points

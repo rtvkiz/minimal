@@ -69,6 +69,7 @@ declare -A MODROOTS=(
   [syncthing]="/home/build/syncthing-${D}{{package.version}}"
   [nsq]="/home/build/nsq-${D}{{package.version}}"
   [gitlab-runner]="/home/build/gitlab-runner-v${D}{{package.version}}"
+  [gitlab-runner-helper]="/home/build/gitlab-runner-v${D}{{package.version}}"
   [buildkit]="/home/build/buildkit-${D}{{package.version}}"
   [syft]="/home/build/syft-${D}{{package.version}}"
   [grype]="/home/build/grype-${D}{{package.version}}"
@@ -204,6 +205,7 @@ declare -A MAIN_MODULES=(
   [syncthing]="github.com/syncthing/syncthing"
   [nsq]="github.com/nsqio/nsq"
   [gitlab-runner]="gitlab.com/gitlab-org/gitlab-runner"
+  [gitlab-runner-helper]="gitlab.com/gitlab-org/gitlab-runner"
   [buildkit]="github.com/moby/buildkit"
   [syft]="github.com/anchore/syft"
   [grype]="github.com/anchore/grype"
@@ -338,6 +340,7 @@ declare -A BUILD_MARKERS=(
   [syncthing]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [nsq]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [gitlab-runner]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [gitlab-runner-helper]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [buildkit]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [syft]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [grype]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'

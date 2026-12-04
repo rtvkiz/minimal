@@ -1,0 +1,51 @@
+# Melange build configuration for minimal wiremock
+# WireMock: HTTP API mocking/stubbing server. The official wiremock-standalone
+# release jar from Maven Central (the same artifact upstream's image ships),
+# run on Wolfi's OpenJDK 25 JRE. No compile step. License: Apache-2.0.
+#
+# Not Wolfi's `wiremock` package: it hard-depends on openjdk-11-default-jvm,
+# and this image runs on the same current JRE as the other JVM images.
+
+package:
+  # Named `wiremock`, as upstream does (see docs/onboarding.md "Package naming
+  # and scanner visibility").
+  name: wiremock
+  version: 3.13.2
+  epoch: 0
+  description: "Minimal WireMock standalone server from the official release jar"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi ships a bare `wiremock`; without this apko could pick it over ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of wiremock-standalone-{version}.jar - updated by update-versions.yml
+  sha256: d097b19bd483c5038479b13a5c71e9faf8f2f5106584f0c120a7770ab0bdb367
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/${{package.version}}/wiremock-standalone-${{package.version}}.jar" \
+        -o /home/build/wiremock-standalone.jar
+      echo "${{vars.sha256}}  /home/build/wiremock-standalone.jar" | sha256sum -c -
+
+  - runs: |
+      W="${{targets.destdir}}/usr/share/wiremock"
+      mkdir -p "$W"
+      install -m 0644 /home/build/wiremock-standalone.jar "$W/wiremock-standalone.jar"
+
+  - runs: |
+      echo "Verifying WireMock jar..."
+      unzip -p "${{targets.destdir}}/usr/share/wiremock/wiremock-standalone.jar" META-INF/MANIFEST.MF | grep -q 'wiremock.Run'
