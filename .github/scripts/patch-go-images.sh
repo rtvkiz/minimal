@@ -447,6 +447,10 @@ declare -A TESTKEEP_BUILD=(
   # (exporterhelper v0.164 vs ottl/xexporterhelper v0.150) breaks the compile.
   # No -o: building several mains compiles all four and discards the output.
   [amazon-cloudwatch-agent]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod ./cmd/amazon-cloudwatch-agent ./cmd/start-amazon-cloudwatch-agent ./cmd/config-translator ./cmd/workload-discovery'
+  # Vendors otel collector + collector-contrib at one release; a lone
+  # config/configgrpc or confighttp bump splits the collector family and
+  # confmap/xconfmap and ottl stop compiling (PR #1313).
+  [tempo]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod -o /dev/null ./cmd/tempo'
 )
 # Minimum dependency floor needed by a source compatibility backport
 # before independently probing the generated candidates. This is a
