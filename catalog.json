@@ -2769,6 +2769,97 @@
       "seo_noun": "URL shortener",
       "summary": "Shell-less YOURLS URL shortener on PHP-FPM 8.4, configured from the environment.",
       "description": "YOURLS self-hosted URL shortener with click stats and a plugin API, on PHP-FPM 8.4 configured entirely from YOURLS_* env vars. Shell-less, non-root."
+    },
+    {
+      "name": "git",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "git",
+      "upstream_url": "https://git-scm.com",
+      "seo_noun": "git CLI",
+      "summary": "Minimal git with OpenSSH and HTTPS remotes, busybox sh only, built on Wolfi.",
+      "description": "Git version control CLI with OpenSSH and HTTPS transports, a drop-in for alpine/git in CI clone and mirror steps. Busybox sh only, no bash or apk, non-root."
+    },
+    {
+      "name": "gitlab-runner-helper",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "gitlab-runner-helper",
+      "upstream_url": "https://gitlab.com/gitlab-org/gitlab-runner",
+      "seo_noun": "GitLab Runner helper",
+      "summary": "GitLab Runner helper built from source, version-locked to the runner, nonroot.",
+      "description": "GitLab Runner helper that clones, caches and uploads artifacts beside every CI job, built from the runner's own source at its exact version. Non-root, no apk."
+    },
+    {
+      "name": "yq",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "yq",
+      "upstream_url": "https://github.com/mikefarah/yq",
+      "seo_noun": "YAML processor",
+      "summary": "Shell-less yq YAML/JSON/XML processor, built on Wolfi.",
+      "description": "yq YAML, JSON, XML and TOML processor with jq-like syntax and in-place edits, a drop-in for mikefarah/yq in pipelines and init steps. Shell-less, non-root."
+    },
+    {
+      "name": "sftpgo",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "sftpgo",
+      "upstream_url": "https://sftpgo.com",
+      "seo_noun": "SFTP server",
+      "summary": "Shell-less SFTPGo SFTP/FTP/WebDAV server with web admin, built on Wolfi.",
+      "description": "SFTPGo SFTP, FTP and WebDAV server with a web admin, web client, REST API and S3/GCS/Azure backends, configured by SFTPGO_* env vars. Shell-less, non-root."
+    },
+    {
+      "name": "socat",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "socat",
+      "upstream_url": "http://www.dest-unreach.org/socat/",
+      "seo_noun": "socat relay",
+      "summary": "Shell-less socat relay built from source with OpenSSL, without readline.",
+      "description": "socat bidirectional relay for TCP, UDP, UNIX sockets and TLS, built from source without readline or helper scripts, for port forwards and sidecars. Shell-less."
+    },
+    {
+      "name": "openresty",
+      "category": "Web Servers & Proxies",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "openresty",
+      "upstream_url": "https://openresty.org",
+      "seo_noun": "OpenResty web server",
+      "summary": "Shell-less OpenResty (nginx + LuaJIT) built from source, core modules only.",
+      "description": "OpenResty web platform: nginx with LuaJIT, ngx_lua and the lua-resty libraries, built from source without Perl tooling or image modules. Shell-less, non-root."
+    },
+    {
+      "name": "wiremock",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "wiremock",
+      "upstream_url": "https://wiremock.org",
+      "seo_noun": "API mock server",
+      "summary": "Shell-less WireMock standalone on OpenJDK 25, from the official release jar.",
+      "description": "WireMock HTTP API mock server for stubbing and recording service dependencies in tests, the official standalone jar on OpenJDK 25. Shell-less, non-root."
     }
   ]
 }

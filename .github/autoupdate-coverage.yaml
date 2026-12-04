@@ -49,6 +49,9 @@ wolfi-rolling:
   - ollama          # ollama + ollama-cpu (unversioned)
   - otelcol-contrib # opentelemetry-collector-contrib (+ -compat), unversioned
   - composer        # composer (unversioned); PHP pinned to php-8.5 (line bumped by hand, like the JDK pins)
+  - git             # git + openssh-client + busybox (unversioned)
+  - yq              # yq (unversioned)
+  - sftpgo          # sftpgo (unversioned)
 
 # bespoke: SOURCE-BUILT images auto-updated by a dedicated workflow instead of
 # the shared .github/versions.yaml pipeline. Each MUST name the workflow and a

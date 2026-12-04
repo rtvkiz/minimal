@@ -1,0 +1,56 @@
+# Minimal socat image - built from source via melange
+# Multipurpose bidirectional relay (TCP/UDP/UNIX/TLS/pipes).
+#
+# Drop-in for alpine/socat: socat is the entrypoint, so
+# `docker run IMAGE TCP-LISTEN:8080,fork TCP:backend:80` works unchanged.
+# Shell-less: the SYSTEM: and EXEC: addresses need programs inside the image,
+# so use the -dev variant (which has a shell) for those.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - socat
+    - ca-certificates-bundle
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/bin/socat
+
+work-dir: /tmp
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /tmp
+
+paths:
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-socat"
+  org.opencontainers.image.description: "Hardened shell-less socat built from source via melange with CVE patches on every rebuild"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/socat"
+  org.opencontainers.image.licenses: "GPL-2.0-only"
+
+archs:
+  - x86_64
+  - aarch64

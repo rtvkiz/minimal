@@ -1,0 +1,94 @@
+# Development variant of minimal-sftpgo.
+# Same SFTPGo and runtime contract as prod, plus a shell, apk-tools and
+# debugging tools (sftp/ssh client for poking the server from inside).
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  packages:
+    # sftpgo from Wolfi (listed first: build.yml takes the primary package's
+    # version from the first package line matching `sftpgo`)
+    - sftpgo
+
+    # Base filesystem
+    - wolfi-baselayout
+
+    # Certificates (S3/GCS/Azure backends, OIDC, outgoing hooks)
+    - ca-certificates-bundle
+
+    # --- Dev variant minimum (CONVENTIONS.md) ---
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+
+    # --- Debugging ---
+    - curl
+    - jq
+    - openssh-client
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/bin/sftpgo
+
+cmd: serve
+
+work-dir: /var/lib/sftpgo
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /var/lib/sftpgo
+  # serve's flags read these: config dir is writable, config file is packaged
+  SFTPGO_CONFIG_DIR: /var/lib/sftpgo
+  SFTPGO_CONFIG_FILE: /etc/sftpgo/sftpgo.json
+  # Log to stdout instead of a file in the config dir
+  SFTPGO_LOG_FILE_PATH: ""
+  # The packaged config names these relative to the config dir
+  SFTPGO_HTTPD__TEMPLATES_PATH: /usr/share/sftpgo/templates
+  SFTPGO_HTTPD__STATIC_FILES_PATH: /usr/share/sftpgo/static
+  SFTPGO_HTTPD__OPENAPI_PATH: /usr/share/sftpgo/openapi
+
+paths:
+  - path: /var/lib/sftpgo
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o750
+  - path: /srv/sftpgo/data
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o750
+  - path: /srv/sftpgo/backups
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o750
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-sftpgo-dev"
+  org.opencontainers.image.description: "Dev variant of minimal-sftpgo: same SFTPGo + shell + debugging tools. Not for production."
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/sftpgo"
+  org.opencontainers.image.licenses: "AGPL-3.0-only"
+  dev.minimal.variant: "dev"
+
+archs:
+  - x86_64
+  - aarch64

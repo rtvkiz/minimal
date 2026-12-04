@@ -450,7 +450,9 @@
 
 - name: gitlab-runner
   cron-enabled: true   # validated 2026-09-06 (see PR)
-  files: [images/gitlab-runner/melange.yaml]
+  # gitlab-runner-helper is built from the same tarball and must match the
+  # runner's version, so one bump rewrites both recipes in lockstep.
+  files: [images/gitlab-runner/melange.yaml, images/gitlab-runner-helper/melange.yaml]
   # Upstream is gitlab.com, not GitHub, so neither github-* type applies. The
   # GitLab tags API is plain JSON, which the `json` source type already handles.
   # The jq filter keeps only bare vN.N.N tags — that drops the -rc/-beta tags
@@ -2194,3 +2196,49 @@
   links:
     releases: "https://github.com/YOURLS/YOURLS/releases"
     notes: "https://github.com/YOURLS/YOURLS/releases/tag/{version}"
+
+- name: socat
+  # No GitHub repo; the download index lists every release tarball. Versions
+  # are four-part (1.8.1.3); the pattern skips 2.0.0-bN betas.
+  cron-enabled: true   # batch-10a (dispatch-validated on the onboarding branch)
+  files: [images/socat/melange.yaml]
+  source:
+    type: scrape
+    urls:
+      - "http://www.dest-unreach.org/socat/download/"
+    pattern: 'socat-[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz'
+  tarball: { url: "http://www.dest-unreach.org/socat/download/socat-{version}.tar.gz", field: sha256 }
+  links:
+    releases: "http://www.dest-unreach.org/socat/"
+    notes: "http://www.dest-unreach.org/socat/doc/CHANGES"
+
+- name: openresty
+  # Four-part versions (1.31.9.1). The download page lists stable tarballs; the
+  # pattern's \.tar\.gz anchor skips the NNNrcN release candidates.
+  cron-enabled: true   # batch-10a (dispatch-validated on the onboarding branch)
+  files: [images/openresty/melange.yaml]
+  source:
+    type: scrape
+    urls:
+      - "https://openresty.org/en/download.html"
+    pattern: 'openresty-[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz'
+  tarball: { url: "https://openresty.org/download/openresty-{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://openresty.org/en/download.html"
+    notes: "https://openresty.org/en/download.html"
+
+- name: wiremock
+  # Pinned to the 3.x line (the pattern names it), like jetty: WireMock 4 is in
+  # beta and changes the Java baseline and extension APIs, so it should arrive
+  # as a reviewed change. The </version> anchor excludes the 4.0.0-beta.N tags.
+  cron-enabled: true   # batch-10a (dispatch-validated on the onboarding branch)
+  files: [images/wiremock/melange.yaml]
+  source:
+    type: scrape
+    urls:
+      - "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/maven-metadata.xml"
+    pattern: '<version>3\.[0-9]+\.[0-9]+</version>'
+  tarball: { url: "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/{version}/wiremock-standalone-{version}.jar", field: sha256 }
+  links:
+    releases: "https://github.com/wiremock/wiremock/releases"
+    notes: "https://github.com/wiremock/wiremock/releases/tag/{version}"

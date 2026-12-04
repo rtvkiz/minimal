@@ -113,7 +113,7 @@ fetch_github_tags() {
   if [ -n "$from" ]; then
     tags=$(printf '%s\n' "$tags" | tr "$from" "$to")
   fi
-  tags=$(printf '%s\n' "$tags" | sort -t. -k1,1n -k2,2n -k3,3n)
+  tags=$(printf '%s\n' "$tags" | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n)
   [ -n "$tags" ] || { echo "::error::no tags matching /$pattern/ in $repo" >&2; return 1; }
 
   # Tags can be created before the release assets are published (keycloak cuts
@@ -190,6 +190,8 @@ url_list() {
 
 # Generic scrape: fetch URL(s), grep -oE the pattern, semver-sort, take last.
 # Pattern's capture group 1 is the version; if no group, the full match is used.
+# Versions keep up to four components (socat 1.8.1.3, openresty 1.31.9.1); every
+# three-component pattern extracts exactly as before.
 fetch_scrape() {
   local pattern; pattern=$(j '.source.pattern')
   [ -n "$pattern" ] || { echo "::error::source.pattern required for scrape" >&2; return 1; }
@@ -197,8 +199,8 @@ fetch_scrape() {
   local body; body=$(fetch_first_url "${urls[@]}") || { echo "::error::all scrape URLs failed" >&2; return 1; }
   # grep -oE returns full matches; if the pattern has a capture, post-process.
   printf '%s' "$body" | grep -oE "$pattern" \
-    | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' \
-    | sort -t. -k1,1n -k2,2n -k3,3n | tail -1
+    | grep -oE '[0-9]+(\.[0-9]+){2,3}' \
+    | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1
 }
 
 # Fetch URL returning JSON, run the supplied jq expression, return its output.

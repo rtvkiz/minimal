@@ -1,0 +1,179 @@
+# Melange build configuration for minimal OpenResty
+# nginx + LuaJIT + ngx_lua and the bundled lua-resty-* libraries, compiled from
+# the official release tarball (which bundles nginx, LuaJIT and every module).
+# License: BSD-2-Clause.
+#
+# Built from source rather than Wolfi's `openresty` package, which depends on
+# perl (for the resty/opm/restydoc CLIs) plus gd and libxslt (image_filter and
+# xslt modules). This build keeps the server and its Lua runtime only: no Perl
+# tooling, no image/XSLT/GeoIP modules, no resty.shell (it needs /bin/sh).
+#
+# Layout matches openresty/openresty: prefix /usr/local/openresty, server
+# config at /usr/local/openresty/nginx/conf/nginx.conf, which includes
+# /etc/nginx/conf.d/*.conf. Runtime state lives in /var/run/openresty (created
+# by apko, not here: see docs/onboarding.md on /var in the melange destdir).
+
+package:
+  # Named `openresty`, as upstream does (see docs/onboarding.md "Package naming
+  # and scanner visibility").
+  name: openresty
+  version: 1.31.9.1
+  epoch: 0
+  description: "Minimal OpenResty (nginx + LuaJIT) built from source"
+  copyright:
+    - license: BSD-2-Clause
+  dependencies:
+    # Wolfi ships a bare `openresty`; without this apko could pick it over ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of openresty-{version}.tar.gz - updated by update-versions.yml
+  sha256: 71d49935bdc186dafc1f4b0a8ba44dba1bf4abc8ca52d4621f2039ec8fdcc95f
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - linux-headers
+      # OpenResty's ./configure is a Perl script (build time only)
+      - perl
+      - openssl-dev
+      - pcre2-dev
+      - zlib-dev
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://openresty.org/download/openresty-${{package.version}}.tar.gz" \
+        -o /home/build/openresty.tar.gz
+      echo "${{vars.sha256}}  /home/build/openresty.tar.gz" | sha256sum -c -
+      cd /home/build
+      tar xzf openresty.tar.gz
+      rm openresty.tar.gz
+
+  # Module set follows openresty/openresty's own image build minus the modules
+  # that pull extra shared libraries (image_filter, xslt, geoip) and mail.
+  # Temp/pid/log defaults point at writable or stdio paths so the server runs
+  # as nonroot even with a user-supplied nginx.conf that omits them.
+  - runs: |
+      cd /home/build/openresty-${{package.version}}
+      ./configure \
+        --prefix=/usr/local/openresty \
+        --pid-path=/var/run/openresty/nginx.pid \
+        --error-log-path=/dev/stderr \
+        --http-log-path=/dev/stdout \
+        --http-client-body-temp-path=/var/run/openresty/nginx-client-body \
+        --http-proxy-temp-path=/var/run/openresty/nginx-proxy \
+        --http-fastcgi-temp-path=/var/run/openresty/nginx-fastcgi \
+        --http-uwsgi-temp-path=/var/run/openresty/nginx-uwsgi \
+        --http-scgi-temp-path=/var/run/openresty/nginx-scgi \
+        --with-compat \
+        --with-pcre-jit \
+        --with-threads \
+        --with-file-aio \
+        --with-http_ssl_module \
+        --with-http_v2_module \
+        --with-http_realip_module \
+        --with-http_stub_status_module \
+        --with-http_gzip_static_module \
+        --with-http_gunzip_module \
+        --with-http_auth_request_module \
+        --with-http_sub_module \
+        --with-http_secure_link_module \
+        --with-http_slice_module \
+        --with-stream \
+        --with-stream_ssl_module \
+        --with-stream_ssl_preread_module \
+        --with-stream_realip_module \
+        --without-lua_resty_shell \
+        -j"$(nproc)"
+      make -j"$(nproc)"
+
+  - runs: |
+      cd /home/build/openresty-${{package.version}}
+      make install DESTDIR="${{targets.destdir}}"
+
+      P="${{targets.destdir}}/usr/local/openresty"
+      # nginx's installer creates the pid/log dirs it was configured with;
+      # /var must not exist in the destdir (SBOM step), apko creates it.
+      rm -rf "${{targets.destdir}}/var" "$P/nginx/logs"
+      # Perl CLIs (resty, opm, restydoc, md2pod, nginx-xml2pod), docs, headers
+      # and the standalone LuaJIT interpreter: none are used by the server.
+      rm -rf "$P/bin" "$P/pod" "$P/site/pod" "$P/site/manifest" \
+             "$P/luajit/bin" "$P/luajit/include" "$P/luajit/share/man" \
+             "$P/luajit/lib/pkgconfig" "$P/luajit/lib"/*.a
+      rm -f "$P/nginx/conf"/*.default
+      # upstream's bin/openresty -> nginx link, relative (absolute links dangle
+      # in the verify step).
+      mkdir -p "$P/bin"
+      ln -s ../nginx/sbin/nginx "$P/bin/openresty"
+      strip --strip-unneeded "$P/nginx/sbin/nginx"
+
+      # Server config: same shape as openresty/openresty's nginx.conf, adapted
+      # for nonroot (temp paths in /var/run/openresty, logs to stdio). Sites go
+      # in /etc/nginx/conf.d/*.conf; the default site listens on 8080.
+      cat > "$P/nginx/conf/nginx.conf" <<'CONF'
+      worker_processes auto;
+      pid /var/run/openresty/nginx.pid;
+      error_log /dev/stderr warn;
+
+      events {
+          worker_connections 1024;
+      }
+
+      http {
+          include       mime.types;
+          default_type  application/octet-stream;
+
+          client_body_temp_path /var/run/openresty/nginx-client-body;
+          proxy_temp_path       /var/run/openresty/nginx-proxy;
+          fastcgi_temp_path     /var/run/openresty/nginx-fastcgi;
+          uwsgi_temp_path       /var/run/openresty/nginx-uwsgi;
+          scgi_temp_path        /var/run/openresty/nginx-scgi;
+
+          log_format main '$remote_addr - $remote_user [$time_local] "$request" '
+                          '$status $body_bytes_sent "$http_referer" '
+                          '"$http_user_agent" "$http_x_forwarded_for"';
+          access_log /dev/stdout main;
+
+          sendfile on;
+          keepalive_timeout 65;
+
+          include /etc/nginx/conf.d/*.conf;
+      }
+      CONF
+      mkdir -p "${{targets.destdir}}/etc/nginx/conf.d"
+      cat > "${{targets.destdir}}/etc/nginx/conf.d/default.conf" <<'CONF'
+      server {
+          listen 8080;
+          server_name localhost;
+
+          location / {
+              root /usr/local/openresty/nginx/html;
+              index index.html;
+          }
+
+          location = /healthz {
+              access_log off;
+              default_type text/plain;
+              return 200 "ok\n";
+          }
+      }
+      CONF
+
+  - runs: |
+      echo "Verifying OpenResty build..."
+      P="${{targets.destdir}}/usr/local/openresty"
+      LD_LIBRARY_PATH="$P/luajit/lib" "$P/nginx/sbin/nginx" -V 2>&1 | head -3
+      LD_LIBRARY_PATH="$P/luajit/lib" "$P/nginx/sbin/nginx" -V 2>&1 | grep -q 'openresty/${{package.version}}'
+      test -f "$P/lualib/resty/core.lua"
+      test -f "$P/lualib/cjson.so"
+      ! test -e "$P/lualib/resty/shell.lua"
