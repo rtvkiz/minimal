@@ -68,6 +68,15 @@ jobs:
 
       - name: Detect changes and generate matrices
         id: filter
+        # No ${{ }} inside run: GitHub evaluates a run: that contains an
+        # expression as one string capped at 21000 chars, and this script (the
+        # image lists) outgrew it — every event then fails as "Invalid workflow
+        # file" with no jobs. Pass event data through env instead.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
           # Image configuration
           MELANGE_IMAGES='[
@@ -243,7 +252,7 @@ jobs:
           ]'
 
           # Determine if full rebuild is needed
-          EVENT="${{ github.event_name }}"
+          EVENT="${EVENT_NAME}"
           FULL_REBUILD=false
           BUILD_YML_IMAGES=""   # image names extracted from build.yml diff
 
@@ -251,14 +260,14 @@ jobs:
             FULL_REBUILD=true
           else
             if [[ "$EVENT" == "pull_request" ]]; then
-              DIFF_BASE="${{ github.event.pull_request.base.sha }}"
+              DIFF_BASE="${PR_BASE_SHA}"
             else
-              DIFF_BASE="${{ github.event.before }}"
+              DIFF_BASE="${PUSH_BEFORE_SHA}"
             fi
             if [[ "$DIFF_BASE" == "0000000000000000000000000000000000000000" ]]; then
               FULL_REBUILD=true
             else
-              CHANGED_FILES=$(git diff --name-only "$DIFF_BASE" "${{ github.sha }}" 2>/dev/null || echo ".github/workflows/build.yml")
+              CHANGED_FILES=$(git diff --name-only "$DIFF_BASE" "${HEAD_SHA}" 2>/dev/null || echo ".github/workflows/build.yml")
               if echo "$CHANGED_FILES" | grep -q "^\.github/workflows/melange-images\.yml$"; then
                 # The shard workflow IS the melange build: any edit to it can
                 # affect every source-built image, so validate all of them.
@@ -273,7 +282,7 @@ jobs:
                 # Why: a 128-job full rebuild for a one-line variants:["prod","dev"]
                 # addition triggers GitHub Actions token throttling on the
                 # concurrent ARM runner checkouts ("could not read Username").
-                BUILD_DIFF=$(git diff "$DIFF_BASE" "${{ github.sha }}" -- .github/workflows/build.yml 2>/dev/null || echo "")
+                BUILD_DIFF=$(git diff "$DIFF_BASE" "${HEAD_SHA}" -- .github/workflows/build.yml 2>/dev/null || echo "")
                 # Strip diff headers; keep only added/removed content lines.
                 BUILD_DIFF_BODY=$(echo "$BUILD_DIFF" | grep -E '^[+-]' | grep -vE '^[+-]{3}')
                 # Lines that look like an image entry (one we can route surgically).
