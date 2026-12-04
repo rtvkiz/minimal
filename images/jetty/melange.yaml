@@ -8,7 +8,7 @@
 
 package:
   name: jetty
-  version: 12.1.15
+  version: 12.1.16
   epoch: 0
   description: "Eclipse Jetty web server and servlet container from the official jetty-home distribution"
   copyright:
@@ -20,7 +20,7 @@ package:
 
 vars:
   # SHA256 of the jetty-home tarball - updated by update-versions.yml workflow
-  sha256: dc2054089aab9495cca548ee67be491cd710023dacf9365870c93a88933c2a62
+  sha256: e45d92f3fde69e9f049641c5d2684a780bfdbc7f6782802b425d12c1a3e16037
 
 environment:
   contents:
