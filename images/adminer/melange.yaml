@@ -6,7 +6,7 @@
 
 package:
   name: adminer
-  version: 6.3.1
+  version: 6.3.2
   epoch: 0
   description: "Adminer database management in a single PHP file, from the official release"
   copyright:
@@ -18,7 +18,7 @@ package:
 
 vars:
   # SHA256 of the release asset - updated by update-versions.yml workflow
-  sha256: a9aed04e4e68c4e46283804a69ee70cad4fbf23203b46470b760868b2fd9bd76
+  sha256: ce483970a327d069b1e07e979b1e5fe201f5ba831a6f133b16edb8e404fc8ee3
 
 environment:
   contents:
