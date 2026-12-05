@@ -1,0 +1,60 @@
+# Melange build configuration for minimal vmstorage
+# VictoriaMetrics cluster vmstorage: stores raw time-series data for vminsert (:8400) and vmselect (:8401).
+# Built from the `-cluster` tag (cluster sources differ from the single-node tag).
+
+package:
+  # Upstream binary name, so syft derives a CPE NVD can match.
+  name: vmstorage
+  version: 1.157.0
+  epoch: 0
+  description: "Minimal VictoriaMetrics vmstorage built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi has no bare `vmstorage` package today (it ships victoriametrics-*); pin
+    # resolution to our build in case it ever adds one at a higher version.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 3333ab1d40f5be1fee6d45726827582a718e3739d1bebc19a5dd47e69d924b8b
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/vmstorage-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors "https://github.com/VictoriaMetrics/VictoriaMetrics/archive/refs/tags/v${{package.version}}-cluster.tar.gz" \
+        -o /home/build/src.tar.gz
+      echo "${{vars.sha256}}  /home/build/src.tar.gz" | sha256sum -c -
+      tar xzf /home/build/src.tar.gz -C /home/build/vmstorage-${{package.version}} --strip-components=1
+      rm /home/build/src.tar.gz
+
+  - runs: |
+      cd /home/build/vmstorage-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w \
+          -X github.com/VictoriaMetrics/VictoriaMetrics/lib/buildinfo.Version=vmstorage-v${{package.version}}-cluster" \
+        -o /home/build/out/vmstorage \
+        ./app/vmstorage
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/vmstorage "${{targets.destdir}}/usr/bin/vmstorage"
+
+  - runs: |
+      echo "Verifying vmstorage build..."
+      "${{targets.destdir}}/usr/bin/vmstorage" --version

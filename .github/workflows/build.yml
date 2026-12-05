@@ -228,7 +228,13 @@ jobs:
             {"name":"fake-gcs-server","variants":["prod","dev"]},
             {"name":"toxiproxy","variants":["prod","dev"]},
             {"name":"crossplane","variants":["prod","dev"]},
-            {"name":"k6","variants":["prod","dev"]}
+            {"name":"k6","variants":["prod","dev"]},
+            {"name":"vmagent","variants":["prod","dev"]},
+            {"name":"vmalert","variants":["prod","dev"]},
+            {"name":"vmauth","variants":["prod","dev"]},
+            {"name":"vminsert","variants":["prod","dev"]},
+            {"name":"vmselect","variants":["prod","dev"]},
+            {"name":"vmstorage","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},
