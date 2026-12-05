@@ -2238,7 +2238,11 @@
     urls:
       - "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/maven-metadata.xml"
     pattern: '<version>3\.[0-9]+\.[0-9]+</version>'
-  tarball: { url: "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/{version}/wiremock-standalone-{version}.jar", field: sha256 }
+  tarball:
+    urls:
+      - "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/{version}/wiremock-standalone-{version}.jar"
+      - "https://maven-central.storage-download.googleapis.com/maven2/org/wiremock/wiremock-standalone/{version}/wiremock-standalone-{version}.jar"
+    field: sha256
   links:
     releases: "https://github.com/wiremock/wiremock/releases"
     notes: "https://github.com/wiremock/wiremock/releases/tag/{version}"
