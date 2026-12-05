@@ -606,13 +606,13 @@ APKINDEX. Harbor (9f) is still open from Wave 7 and is its own effort.
 | 10a | openresty | 85M | BSD-2-Clause | C from source: Wolfi's package pulls perl, gd, libxslt | merged #1314 |
 | 10a | wiremock | 81M | Apache-2.0 | release jar on our JRE: Wolfi's pins openjdk-11 | merged #1314 |
 | 10a | sftpgo | 42M | AGPL-3.0 | Wolfi `sftpgo` (rolling) | merged #1314 |
-| 10b | ryuk (testcontainers/ryuk) | 878M | MIT | Go, CGO off; not in Wolfi; root (Docker socket) | batch 10b |
-| 10b | cloudflared | 275M | Apache-2.0 | Go; Wolfi frozen since June | batch 10b |
-| 10b | gatus | 63M | Apache-2.0 | Go; Wolfi frozen since June | batch 10b |
-| 10b | fake-gcs-server | 62M | BSD-2-Clause | Go; not in Wolfi | batch 10b |
-| 10b | toxiproxy | 59M | MIT | Go; not in Wolfi | batch 10b |
-| 10b | crossplane | 52M | Apache-2.0 | Go; Wolfi frozen since June | batch 10b |
-| 10b | k6 | 37M | AGPL-3.0 | Go; Wolfi stuck at 2.0.0 (upstream 2.4) | batch 10b |
+| 10b | ryuk (testcontainers/ryuk) | 878M | MIT | Go, CGO off; not in Wolfi; root (Docker socket) | merged #1326 |
+| 10b | cloudflared | 275M | Apache-2.0 | Go; Wolfi frozen since June | merged #1326 |
+| 10b | gatus | 63M | Apache-2.0 | Go; Wolfi frozen since June | merged #1326 |
+| 10b | fake-gcs-server | 62M | BSD-2-Clause | Go; not in Wolfi | merged #1326 |
+| 10b | toxiproxy | 59M | MIT | Go; not in Wolfi | merged #1326 |
+| 10b | crossplane | 52M | Apache-2.0 | Go; Wolfi frozen since June | merged #1326 |
+| 10b | k6 | 37M | AGPL-3.0 | Go; Wolfi stuck at 2.0.0 (upstream 2.4) | merged #1326 |
 | 10c | vmagent, vmalert, vmauth | 133M / 32M / 6M | Apache-2.0 | Go, same tarball as victoria-metrics (single-node build only today) | |
 | 10c | vminsert, vmselect, vmstorage | 23M / 23M / 26M | Apache-2.0 | Go, the `-cluster` tag of the same repo | |
 | 10d | jenkins-inbound-agent | 524M | MIT | `agent.jar` + launcher on our JRE | |
