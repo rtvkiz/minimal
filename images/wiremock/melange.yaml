@@ -35,10 +35,14 @@ environment:
       - curl
 
 pipeline:
+  # Maven Central rate-limits shared CI runner IPs (HTTP 429, PR #1326), so
+  # fall back to Google's Maven Central mirror; the sha256 pins the bytes.
   - runs: |
-      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+      for u in \
         "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/${{package.version}}/wiremock-standalone-${{package.version}}.jar" \
-        -o /home/build/wiremock-standalone.jar
+        "https://maven-central.storage-download.googleapis.com/maven2/org/wiremock/wiremock-standalone/${{package.version}}/wiremock-standalone-${{package.version}}.jar"; do
+        curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors "$u" -o /home/build/wiremock-standalone.jar && break
+      done
       echo "${{vars.sha256}}  /home/build/wiremock-standalone.jar" | sha256sum -c -
 
   - runs: |

@@ -1,0 +1,70 @@
+# Melange build configuration for minimal gatus
+# Gatus: health-check dashboard and status page (HTTP, TCP, DNS, ICMP, SSH...)
+# with alerting. Pure Go, CGO off; the web UI is committed under web/static
+# and embedded at build time, so no frontend build. License: Apache-2.0.
+#
+# Source-built: Wolfi's `gatus` stopped updating in June 2026.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: gatus
+  version: 5.38.0
+  epoch: 0
+  description: "Minimal Gatus built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi ships a package providing `gatus`; apko picks the highest version
+    # across all repositories unless provider-priority pins resolution to ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 31f14f397188e3d1ffcc8917f0d249572ae5fffb99fe7121d122a90adfb65931
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/gatus-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/TwiN/gatus/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/gatus.tar.gz
+      echo "${{vars.sha256}}  /home/build/gatus.tar.gz" | sha256sum -c -
+      tar xzf /home/build/gatus.tar.gz -C /home/build/gatus-${{package.version}} --strip-components=1
+      rm /home/build/gatus.tar.gz
+
+  - runs: |
+      cd /home/build/gatus-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w" \
+        -o /home/build/out/gatus \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/gatus "${{targets.destdir}}/usr/bin/gatus"
+      # Upstream's image ships the repository's example config.yaml at
+      # /config/config.yaml; mount your own over it.
+      mkdir -p "${{targets.destdir}}/config"
+      install -m 0644 /home/build/gatus-${{package.version}}/config.yaml "${{targets.destdir}}/config/config.yaml"
+
+  - runs: |
+      echo "Verifying gatus build..."
+      test -x "${{targets.destdir}}/usr/bin/gatus"
+      test -s "${{targets.destdir}}/config/config.yaml"

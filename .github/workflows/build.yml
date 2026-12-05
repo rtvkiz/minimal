@@ -221,7 +221,14 @@ jobs:
             {"name":"gitlab-runner-helper","variants":["prod","dev"]},
             {"name":"socat","variants":["prod","dev"]},
             {"name":"openresty","variants":["prod","dev"]},
-            {"name":"wiremock","variants":["prod","dev"]}
+            {"name":"wiremock","variants":["prod","dev"]},
+            {"name":"ryuk","variants":["prod","dev"]},
+            {"name":"cloudflared","variants":["prod","dev"]},
+            {"name":"gatus","variants":["prod","dev"]},
+            {"name":"fake-gcs-server","variants":["prod","dev"]},
+            {"name":"toxiproxy","variants":["prod","dev"]},
+            {"name":"crossplane","variants":["prod","dev"]},
+            {"name":"k6","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},

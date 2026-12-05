@@ -2238,7 +2238,85 @@
     urls:
       - "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/maven-metadata.xml"
     pattern: '<version>3\.[0-9]+\.[0-9]+</version>'
-  tarball: { url: "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/{version}/wiremock-standalone-{version}.jar", field: sha256 }
+  tarball:
+    urls:
+      - "https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/{version}/wiremock-standalone-{version}.jar"
+      - "https://maven-central.storage-download.googleapis.com/maven2/org/wiremock/wiremock-standalone/{version}/wiremock-standalone-{version}.jar"
+    field: sha256
   links:
     releases: "https://github.com/wiremock/wiremock/releases"
     notes: "https://github.com/wiremock/wiremock/releases/tag/{version}"
+
+- name: ryuk
+  # Bare tags (0.14.0). Still 0.x, so pin-major 0 keeps minors flowing while a
+  # 1.0 (likely protocol/env changes) opens an issue instead.
+  cron-enabled: true   # batch-10b (dispatch-validated on the onboarding branch)
+  files: [images/ryuk/melange.yaml]
+  source: { type: github-releases-latest, repo: testcontainers/moby-ryuk, pin-major: 0 }
+  tarball: { url: "https://github.com/testcontainers/moby-ryuk/archive/refs/tags/{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/testcontainers/moby-ryuk/releases"
+    notes: "https://github.com/testcontainers/moby-ryuk/releases/tag/{version}"
+
+- name: cloudflared
+  # CalVer bare tags (2026.12.0): the "major" is the year, so no pin-major.
+  cron-enabled: true   # batch-10b (dispatch-validated on the onboarding branch)
+  files: [images/cloudflared/melange.yaml]
+  source: { type: github-releases-latest, repo: cloudflare/cloudflared }
+  tarball: { url: "https://github.com/cloudflare/cloudflared/archive/refs/tags/{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/cloudflare/cloudflared/releases"
+    notes: "https://github.com/cloudflare/cloudflared/releases/tag/{version}"
+
+- name: gatus
+  cron-enabled: true   # batch-10b (dispatch-validated on the onboarding branch)
+  files: [images/gatus/melange.yaml]
+  source: { type: github-releases-latest, repo: TwiN/gatus, strip-v: true, pin-major: 5 }
+  tarball: { url: "https://github.com/TwiN/gatus/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/TwiN/gatus/releases"
+    notes: "https://github.com/TwiN/gatus/releases/tag/v{version}"
+
+- name: fake-gcs-server
+  cron-enabled: true   # batch-10b (dispatch-validated on the onboarding branch)
+  files: [images/fake-gcs-server/melange.yaml]
+  source: { type: github-releases-latest, repo: fsouza/fake-gcs-server, strip-v: true, pin-major: 1 }
+  tarball: { url: "https://github.com/fsouza/fake-gcs-server/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/fsouza/fake-gcs-server/releases"
+    notes: "https://github.com/fsouza/fake-gcs-server/releases/tag/v{version}"
+
+- name: toxiproxy
+  cron-enabled: true   # batch-10b (dispatch-validated on the onboarding branch)
+  files: [images/toxiproxy/melange.yaml]
+  source: { type: github-releases-latest, repo: Shopify/toxiproxy, strip-v: true, pin-major: 2 }
+  tarball: { url: "https://github.com/Shopify/toxiproxy/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/Shopify/toxiproxy/releases"
+    notes: "https://github.com/Shopify/toxiproxy/releases/tag/v{version}"
+
+- name: crossplane
+  cron-enabled: true   # batch-10b (dispatch-validated on the onboarding branch)
+  files: [images/crossplane/melange.yaml]
+  source: { type: github-releases-latest, repo: crossplane/crossplane, strip-v: true, pin-major: 2 }
+  tarball: { url: "https://github.com/crossplane/crossplane/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/crossplane/crossplane/releases"
+    notes: "https://github.com/crossplane/crossplane/releases/tag/v{version}"
+
+- name: k6
+  # Module path is go.k6.io/k6/v2: a k6 v3 is a new module and a new CLI
+  # contract, so it opens an issue instead of bumping.
+  cron-enabled: true   # batch-10b (dispatch-validated on the onboarding branch)
+  files: [images/k6/melange.yaml]
+  source: { type: github-releases-latest, repo: grafana/k6, strip-v: true, pin-major: 2 }
+  tarball: { url: "https://github.com/grafana/k6/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/grafana/k6/releases"
+    notes: "https://github.com/grafana/k6/releases/tag/v{version}"

@@ -2860,6 +2860,97 @@
       "seo_noun": "API mock server",
       "summary": "Shell-less WireMock standalone on OpenJDK 25, from the official release jar.",
       "description": "WireMock HTTP API mock server for stubbing and recording service dependencies in tests, the official standalone jar on OpenJDK 25. Shell-less, non-root."
+    },
+    {
+      "name": "ryuk",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "ryuk",
+      "upstream_url": "https://github.com/testcontainers/moby-ryuk",
+      "seo_noun": "Testcontainers reaper",
+      "summary": "Shell-less Testcontainers Ryuk resource reaper built from source.",
+      "description": "Testcontainers Ryuk resource reaper that removes a test session's labelled containers, networks and volumes via the Docker socket. Shell-less, from source."
+    },
+    {
+      "name": "cloudflared",
+      "category": "Web Servers & Proxies",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "cloudflared",
+      "upstream_url": "https://github.com/cloudflare/cloudflared",
+      "seo_noun": "Cloudflare Tunnel client",
+      "summary": "Shell-less cloudflared Cloudflare Tunnel client built from source, auto-update off.",
+      "description": "Cloudflare Tunnel client that connects private services to Cloudflare's edge without inbound ports, built from source, auto-update off. Shell-less, non-root."
+    },
+    {
+      "name": "gatus",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "gatus",
+      "upstream_url": "https://gatus.io",
+      "seo_noun": "status page",
+      "summary": "Shell-less Gatus health dashboard and status page built from source.",
+      "description": "Gatus health dashboard and status page that checks HTTP, TCP, DNS and ICMP endpoints against conditions and alerts on failures. Shell-less, non-root."
+    },
+    {
+      "name": "fake-gcs-server",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "fake-gcs-server",
+      "upstream_url": "https://github.com/fsouza/fake-gcs-server",
+      "seo_noun": "GCS emulator",
+      "summary": "Shell-less fake-gcs-server Google Cloud Storage emulator built from source.",
+      "description": "Google Cloud Storage API emulator for integration tests, serving the JSON, XML and resumable upload APIs the official clients use. Shell-less, non-root."
+    },
+    {
+      "name": "toxiproxy",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "toxiproxy",
+      "upstream_url": "https://github.com/Shopify/toxiproxy",
+      "seo_noun": "chaos proxy",
+      "summary": "Shell-less Toxiproxy server and CLI built from source.",
+      "description": "Toxiproxy TCP proxy for resilience testing that injects latency, bandwidth limits, timeouts and resets via a REST API and CLI. Shell-less, non-root."
+    },
+    {
+      "name": "crossplane",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "crossplane",
+      "upstream_url": "https://crossplane.io",
+      "seo_noun": "Kubernetes control plane",
+      "summary": "Shell-less Crossplane core built from source, with CRDs laid out for the chart.",
+      "description": "Crossplane control-plane framework that manages cloud infrastructure as Kubernetes resources, a drop-in for the upstream Helm chart. Shell-less, non-root."
+    },
+    {
+      "name": "k6",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "k6",
+      "upstream_url": "https://k6.io",
+      "seo_noun": "load testing tool",
+      "summary": "Shell-less Grafana k6 load-testing tool built from source.",
+      "description": "Grafana k6 load-testing tool that runs JavaScript scenarios with checks and thresholds for HTTP, gRPC and WebSocket APIs. Shell-less, non-root, from source."
     }
   ]
 }

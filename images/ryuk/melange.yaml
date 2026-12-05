@@ -1,0 +1,63 @@
+# Melange build configuration for minimal ryuk
+# Testcontainers Ryuk: the resource reaper. Testcontainers starts it beside a
+# test session; it watches the Docker API and removes the session's labelled
+# containers, networks and volumes once the client disconnects. Pure Go,
+# CGO off, as upstream's own image. License: MIT.
+#
+# Source-built: Wolfi does not package ryuk.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: ryuk
+  version: 0.14.0
+  epoch: 0
+  description: "Minimal Ryuk built from source"
+  copyright:
+    - license: MIT
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 8753af202acbfbd9c4f14b2fb85e2171c4cf053b836ccab8d78faa1a45d77fbb
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/ryuk-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/testcontainers/moby-ryuk/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/ryuk.tar.gz
+      echo "${{vars.sha256}}  /home/build/ryuk.tar.gz" | sha256sum -c -
+      tar xzf /home/build/ryuk.tar.gz -C /home/build/ryuk-${{package.version}} --strip-components=1
+      rm /home/build/ryuk.tar.gz
+
+  - runs: |
+      cd /home/build/ryuk-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w" \
+        -o /home/build/out/ryuk \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/ryuk "${{targets.destdir}}/usr/bin/ryuk"
+
+  - runs: |
+      echo "Verifying ryuk build..."
+      "${{targets.destdir}}/usr/bin/ryuk" -h 2>&1 | head -5 || true
+      test -x "${{targets.destdir}}/usr/bin/ryuk"
