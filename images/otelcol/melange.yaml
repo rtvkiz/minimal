@@ -55,6 +55,13 @@ pipeline:
   - runs: |
       export GOWORK=off
       _retry() { local i; for i in 5 15 30; do "$@" && return 0; echo "retry: $* failed, sleeping ${i}s"; sleep $i; done; "$@"; }
+      _pgd_hi() {  # semver max of two versions: sort -V ranks v1.2.0-pre ABOVE v1.2.0
+        if [ "${1%%-*}" = "${2%%-*}" ]; then
+          case "$1" in *-*) ;; *) echo "$1"; return ;; esac
+          case "$2" in *-*) ;; *) echo "$2"; return ;; esac
+        fi
+        { echo "$1"; echo "$2"; } | sort -V | tail -1
+      }
       _pgd_reqs() { awk '$1=="require" && $2=="(" {b=1;next} b && $1==")" {b=0;next} b && index($1,"/")>0 && substr($2,1,1)=="v" {print $1,$2;next} $1=="require" && NF>=3 && index($2,"/")>0 && substr($3,1,1)=="v" {print $2,$3}' "$1"; }
       _pgd_filter() {  # drop pins the module graph already satisfies at >= the pin
         # grype reports the FIRST fixed version, which for a backported fix sits on
@@ -69,7 +76,7 @@ pipeline:
           _m="${_mv%@*}"; _v="${_mv##*@}"
           _cur=$(go list -m "$_m" 2>/dev/null | awk '{print $2}')
           if [ -n "$_cur" ] && [ "$_cur" != "$_v" ]; then
-            _hi=$( { echo "$_cur"; echo "$_v"; } | sort -V | tail -1 )
+            _hi=$(_pgd_hi "$_cur" "$_v")
             if [ "$_hi" = "$_cur" ]; then
               echo "pgd-graph: skipping ${_mv} — graph already at ${_cur}" >&2
               continue
@@ -110,7 +117,7 @@ pipeline:
           _hi=${_hp##*@}
           _lo=${_lp##*@}
           [ -n "$_m" ] && [ -n "$_hi" ] || return 1
-          _top=$( { echo "$_lo"; echo "$_hi"; } | sort -V | tail -1 )
+          _top=$(_pgd_hi "$_lo" "$_hi")
           if [ "$_top" != "$_hi" ]; then
             echo "pgd-conflict: $_m needs $_hi but our CVE pin is $_lo - refusing to downgrade" >&2
             return 1
@@ -155,7 +162,7 @@ pipeline:
         ( set -e
           cd "$root"
           cp go.mod .pgd-orig.mod
-          _PGDA=$(_pgd_filter google.golang.org/grpc@v1.83.1 golang.org/x/crypto@v0.59.0 golang.org/x/net@v0.63.0 golang.org/x/sys@v0.50.0 golang.org/x/text@v0.44.0 golang.org/x/term@v0.48.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.53.0)
+          _PGDA=$(_pgd_filter google.golang.org/grpc@v1.83.1 golang.org/x/crypto@v0.60.0 golang.org/x/net@v0.63.0 golang.org/x/sys@v0.50.0 golang.org/x/text@v0.44.0 golang.org/x/term@v0.48.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.53.0)
           if [ -n "$_PGDA" ]; then _pgd_get $_PGDA; fi
           go mod tidy -e
           # go mod tidy can downgrade a source-pinned require below what the
@@ -167,7 +174,7 @@ pipeline:
           _pgd_reqs .pgd-orig.mod > .pgd-o.txt
           _pgd_reqs go.mod > .pgd-n.txt
           awk 'NR==FNR{o[$1]=$2;next} ($1 in o) && o[$1]!=$2 {print $1,o[$1],$2}' .pgd-o.txt .pgd-n.txt | while read -r p ov cv; do
-            hi=$( { echo "$ov"; echo "$cv"; } | sort -V | tail -1 )
+            hi=$(_pgd_hi "$ov" "$cv")
             if [ "$hi" = "$ov" ]; then
               echo "pgd-guard: restoring $p: $cv -> $ov (tidy downgraded below source pin)"
               _retry go get "$p@$ov"
