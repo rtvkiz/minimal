@@ -1,0 +1,66 @@
+# Melange build configuration for minimal k6
+# Grafana k6: load-testing tool that runs JavaScript test scripts. Pure Go,
+# CGO off, with upstream's release ldflag (BuildOrigin=release); the vendored
+# modules in the tarball are used as-is. Not the browser build (that variant
+# adds Chromium). License: AGPL-3.0-only.
+#
+# Source-built: Wolfi's `k6` is stuck at 2.0.0.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: k6
+  version: 2.4.0
+  epoch: 0
+  description: "Minimal k6 built from source"
+  copyright:
+    - license: AGPL-3.0-only
+  dependencies:
+    # Wolfi ships a package providing `k6`; apko picks the highest version
+    # across all repositories unless provider-priority pins resolution to ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 0eb3c64b3debee94d46a19ae895c10de6385b5f4b2a2c24956d49aabc1808bd1
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/k6-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/grafana/k6/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/k6.tar.gz
+      echo "${{vars.sha256}}  /home/build/k6.tar.gz" | sha256sum -c -
+      tar xzf /home/build/k6.tar.gz -C /home/build/k6-${{package.version}} --strip-components=1
+      rm /home/build/k6.tar.gz
+
+  - runs: |
+      cd /home/build/k6-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -X go.k6.io/k6/v2/internal/build.BuildOrigin=release" \
+        -o /home/build/out/k6 \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/k6 "${{targets.destdir}}/usr/bin/k6"
+
+  - runs: |
+      echo "Verifying k6 build..."
+      "${{targets.destdir}}/usr/bin/k6" version

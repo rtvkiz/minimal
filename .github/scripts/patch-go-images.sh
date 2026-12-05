@@ -70,6 +70,13 @@ declare -A MODROOTS=(
   [nsq]="/home/build/nsq-${D}{{package.version}}"
   [gitlab-runner]="/home/build/gitlab-runner-v${D}{{package.version}}"
   [gitlab-runner-helper]="/home/build/gitlab-runner-v${D}{{package.version}}"
+  [ryuk]="/home/build/ryuk-${D}{{package.version}}"
+  [cloudflared]="/home/build/cloudflared-${D}{{package.version}}"
+  [gatus]="/home/build/gatus-${D}{{package.version}}"
+  [fake-gcs-server]="/home/build/fake-gcs-server-${D}{{package.version}}"
+  [toxiproxy]="/home/build/toxiproxy-${D}{{package.version}}"
+  [crossplane]="/home/build/crossplane-${D}{{package.version}}"
+  [k6]="/home/build/k6-${D}{{package.version}}"
   [buildkit]="/home/build/buildkit-${D}{{package.version}}"
   [syft]="/home/build/syft-${D}{{package.version}}"
   [grype]="/home/build/grype-${D}{{package.version}}"
@@ -206,6 +213,13 @@ declare -A MAIN_MODULES=(
   [nsq]="github.com/nsqio/nsq"
   [gitlab-runner]="gitlab.com/gitlab-org/gitlab-runner"
   [gitlab-runner-helper]="gitlab.com/gitlab-org/gitlab-runner"
+  [ryuk]="github.com/testcontainers/moby-ryuk"
+  [cloudflared]="github.com/cloudflare/cloudflared"
+  [gatus]="github.com/TwiN/gatus/v5"
+  [fake-gcs-server]="github.com/fsouza/fake-gcs-server"
+  [toxiproxy]="github.com/Shopify/toxiproxy/v2"
+  [crossplane]="github.com/crossplane/crossplane/v2"
+  [k6]="go.k6.io/k6/v2"
   [buildkit]="github.com/moby/buildkit"
   [syft]="github.com/anchore/syft"
   [grype]="github.com/anchore/grype"
@@ -341,6 +355,13 @@ declare -A BUILD_MARKERS=(
   [nsq]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [gitlab-runner]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [gitlab-runner-helper]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [ryuk]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [cloudflared]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [gatus]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [fake-gcs-server]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [toxiproxy]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [crossplane]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [k6]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [buildkit]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [syft]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [grype]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'

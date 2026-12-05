@@ -1,0 +1,69 @@
+# Melange build configuration for minimal cloudflared
+# Cloudflare Tunnel client: connects origin services to Cloudflare's edge
+# without inbound ports. Pure Go, CGO off, with the same version flags
+# upstream's Makefile sets for its container build (metrics.Runtime=virtual).
+# License: Apache-2.0.
+#
+# Source-built: Wolfi's `cloudflared` stopped updating in June 2026.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: cloudflared
+  version: 2026.12.0
+  epoch: 0
+  description: "Minimal cloudflared built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi ships a package providing `cloudflared`; apko picks the highest version
+    # across all repositories unless provider-priority pins resolution to ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 9fc06845ea8ca992ecdfb08874253a38020bb978693b4446822f8f004d19547f
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/cloudflared-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/cloudflare/cloudflared/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/cloudflared.tar.gz
+      echo "${{vars.sha256}}  /home/build/cloudflared.tar.gz" | sha256sum -c -
+      tar xzf /home/build/cloudflared.tar.gz -C /home/build/cloudflared-${{package.version}} --strip-components=1
+      rm /home/build/cloudflared.tar.gz
+
+  - runs: |
+      cd /home/build/cloudflared-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -mod=readonly \
+        -trimpath \
+        -ldflags="-s -w \
+          -X main.Version=${{package.version}} \
+          -X github.com/cloudflare/cloudflared/metrics.Runtime=virtual" \
+        -o /home/build/out/cloudflared \
+        ./cmd/cloudflared
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/cloudflared "${{targets.destdir}}/usr/bin/cloudflared"
+
+  - runs: |
+      echo "Verifying cloudflared build..."
+      "${{targets.destdir}}/usr/bin/cloudflared" --version
