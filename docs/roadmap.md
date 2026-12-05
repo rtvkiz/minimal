@@ -613,8 +613,8 @@ APKINDEX. Harbor (9f) is still open from Wave 7 and is its own effort.
 | 10b | toxiproxy | 59M | MIT | Go; not in Wolfi | merged #1326 |
 | 10b | crossplane | 52M | Apache-2.0 | Go; Wolfi frozen since June | merged #1326 |
 | 10b | k6 | 37M | AGPL-3.0 | Go; Wolfi stuck at 2.0.0 (upstream 2.4) | merged #1326 |
-| 10c | vmagent, vmalert, vmauth | 133M / 32M / 6M | Apache-2.0 | Go, same tarball as victoria-metrics (single-node build only today) | |
-| 10c | vminsert, vmselect, vmstorage | 23M / 23M / 26M | Apache-2.0 | Go, the `-cluster` tag of the same repo | |
+| 10c | vmagent, vmalert, vmauth | 133M / 32M / 6M | Apache-2.0 | Go, same tarball as victoria-metrics (single-node build only today) | batch 10c |
+| 10c | vminsert, vmselect, vmstorage | 23M / 23M / 26M | Apache-2.0 | Go, the `-cluster` tag of the same repo | batch 10c |
 | 10d | jenkins-inbound-agent | 524M | MIT | `agent.jar` + launcher on our JRE | |
 | 10d | kafka-ui (kafbat) | 450M* | Apache-2.0 | release jar with the UI built in; *pulls are the abandoned provectus original | |
 | 10d | metabase | 282M | AGPL-3.0 | OSS jar with the UI built in | |

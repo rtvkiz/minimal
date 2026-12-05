@@ -2951,6 +2951,84 @@
       "seo_noun": "load testing tool",
       "summary": "Shell-less Grafana k6 load-testing tool built from source.",
       "description": "Grafana k6 load-testing tool that runs JavaScript scenarios with checks and thresholds for HTTP, gRPC and WebSocket APIs. Shell-less, non-root, from source."
+    },
+    {
+      "name": "vmagent",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "vmagent",
+      "upstream_url": "https://docs.victoriametrics.com/vmagent/",
+      "seo_noun": "metrics collector",
+      "summary": "Shell-less VictoriaMetrics vmagent metrics collector built from source.",
+      "description": "VictoriaMetrics vmagent scrapes Prometheus targets and relays metrics via remote-write with an on-disk buffer during outages. Shell-less, non-root, from source."
+    },
+    {
+      "name": "vmalert",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "vmalert",
+      "upstream_url": "https://docs.victoriametrics.com/vmalert/",
+      "seo_noun": "alerting engine",
+      "summary": "Shell-less VictoriaMetrics vmalert rule engine built from source.",
+      "description": "VictoriaMetrics vmalert evaluates Prometheus-compatible alerting and recording rules against any MetricsQL or PromQL datasource. Shell-less, non-root image."
+    },
+    {
+      "name": "vmauth",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "vmauth",
+      "upstream_url": "https://docs.victoriametrics.com/vmauth/",
+      "seo_noun": "auth proxy",
+      "summary": "Shell-less VictoriaMetrics vmauth auth proxy built from source.",
+      "description": "VictoriaMetrics vmauth is an authenticating proxy that routes and load-balances requests across VictoriaMetrics backends by user and path. Shell-less, non-root."
+    },
+    {
+      "name": "vminsert",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "vminsert",
+      "upstream_url": "https://docs.victoriametrics.com/cluster-victoriametrics/",
+      "seo_noun": "time-series database",
+      "summary": "Shell-less VictoriaMetrics cluster vminsert built from source.",
+      "description": "VictoriaMetrics cluster vminsert accepts Prometheus remote-write, InfluxDB and other ingestion and shards it across vmstorage nodes. Shell-less and non-root."
+    },
+    {
+      "name": "vmselect",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "vmselect",
+      "upstream_url": "https://docs.victoriametrics.com/cluster-victoriametrics/",
+      "seo_noun": "time-series database",
+      "summary": "Shell-less VictoriaMetrics cluster vmselect built from source.",
+      "description": "VictoriaMetrics cluster vmselect answers PromQL and MetricsQL queries by fanning out to vmstorage nodes, with the vmui explorer built in. Shell-less, non-root."
+    },
+    {
+      "name": "vmstorage",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "vmstorage",
+      "upstream_url": "https://docs.victoriametrics.com/cluster-victoriametrics/",
+      "seo_noun": "time-series database",
+      "summary": "Shell-less VictoriaMetrics cluster vmstorage built from source.",
+      "description": "VictoriaMetrics cluster vmstorage is the stateful node that stores raw samples for vminsert and serves them to vmselect, with snapshots. Shell-less, non-root."
     }
   ]
 }

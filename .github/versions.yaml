@@ -162,9 +162,24 @@
 
 - name: victoria-metrics
   cron-enabled: true   # wave 1
-  files: [images/victoria-metrics/melange.yaml]
+  # vmagent/vmalert/vmauth build from the same single-node tarball; one bump
+  # rewrites all four recipes in lockstep (batch-10c).
+  files: [images/victoria-metrics/melange.yaml, images/vmagent/melange.yaml, images/vmalert/melange.yaml, images/vmauth/melange.yaml]
   source: { type: github-releases-latest, repo: VictoriaMetrics/VictoriaMetrics, strip-v: true }
   tarball: { url: "https://github.com/VictoriaMetrics/VictoriaMetrics/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/VictoriaMetrics/VictoriaMetrics/releases"
+    notes: "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/v{version}"
+
+- name: victoria-metrics-cluster
+  cron-enabled: true   # batch-10c (dispatch-validated on the onboarding branch)
+  # The cluster components ship from the `v{version}-cluster` tag of the same
+  # repo (different sources from the single-node tag), released alongside it.
+  # GitHub's "latest" release is the single-node tag, so the version comes
+  # from there and only the tarball URL differs.
+  files: [images/vminsert/melange.yaml, images/vmselect/melange.yaml, images/vmstorage/melange.yaml]
+  source: { type: github-releases-latest, repo: VictoriaMetrics/VictoriaMetrics, strip-v: true }
+  tarball: { url: "https://github.com/VictoriaMetrics/VictoriaMetrics/archive/refs/tags/v{version}-cluster.tar.gz", field: sha256 }
   links:
     releases: "https://github.com/VictoriaMetrics/VictoriaMetrics/releases"
     notes: "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/v{version}"

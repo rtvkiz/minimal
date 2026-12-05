@@ -1,0 +1,60 @@
+# Melange build configuration for minimal vmalert
+# VictoriaMetrics vmalert: evaluates Prometheus-compatible alerting and recording rules against a MetricsQL datasource.
+# Built from the single-node tag, same tarball as victoria-metrics (one versions.yaml row bumps all of them).
+
+package:
+  # Upstream binary name, so syft derives a CPE NVD can match.
+  name: vmalert
+  version: 1.157.0
+  epoch: 0
+  description: "Minimal VictoriaMetrics vmalert built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi has no bare `vmalert` package today (it ships victoriametrics-*); pin
+    # resolution to our build in case it ever adds one at a higher version.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 6d07d13a2ffce44e49fb6ddce61f04aa304c7b3d5b8128b098a9e6e04e3e9ef0
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/vmalert-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors "https://github.com/VictoriaMetrics/VictoriaMetrics/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/src.tar.gz
+      echo "${{vars.sha256}}  /home/build/src.tar.gz" | sha256sum -c -
+      tar xzf /home/build/src.tar.gz -C /home/build/vmalert-${{package.version}} --strip-components=1
+      rm /home/build/src.tar.gz
+
+  - runs: |
+      cd /home/build/vmalert-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w \
+          -X github.com/VictoriaMetrics/VictoriaMetrics/lib/buildinfo.Version=vmalert-v${{package.version}}" \
+        -o /home/build/out/vmalert \
+        ./app/vmalert
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/vmalert "${{targets.destdir}}/usr/bin/vmalert"
+
+  - runs: |
+      echo "Verifying vmalert build..."
+      "${{targets.destdir}}/usr/bin/vmalert" --version

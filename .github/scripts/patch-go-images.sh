@@ -77,6 +77,12 @@ declare -A MODROOTS=(
   [toxiproxy]="/home/build/toxiproxy-${D}{{package.version}}"
   [crossplane]="/home/build/crossplane-${D}{{package.version}}"
   [k6]="/home/build/k6-${D}{{package.version}}"
+  [vmagent]="/home/build/vmagent-${D}{{package.version}}"
+  [vmalert]="/home/build/vmalert-${D}{{package.version}}"
+  [vmauth]="/home/build/vmauth-${D}{{package.version}}"
+  [vminsert]="/home/build/vminsert-${D}{{package.version}}"
+  [vmselect]="/home/build/vmselect-${D}{{package.version}}"
+  [vmstorage]="/home/build/vmstorage-${D}{{package.version}}"
   [buildkit]="/home/build/buildkit-${D}{{package.version}}"
   [syft]="/home/build/syft-${D}{{package.version}}"
   [grype]="/home/build/grype-${D}{{package.version}}"
@@ -220,6 +226,12 @@ declare -A MAIN_MODULES=(
   [toxiproxy]="github.com/Shopify/toxiproxy/v2"
   [crossplane]="github.com/crossplane/crossplane/v2"
   [k6]="go.k6.io/k6/v2"
+  [vmagent]="github.com/VictoriaMetrics/VictoriaMetrics"
+  [vmalert]="github.com/VictoriaMetrics/VictoriaMetrics"
+  [vmauth]="github.com/VictoriaMetrics/VictoriaMetrics"
+  [vminsert]="github.com/VictoriaMetrics/VictoriaMetrics"
+  [vmselect]="github.com/VictoriaMetrics/VictoriaMetrics"
+  [vmstorage]="github.com/VictoriaMetrics/VictoriaMetrics"
   [buildkit]="github.com/moby/buildkit"
   [syft]="github.com/anchore/syft"
   [grype]="github.com/anchore/grype"
@@ -362,6 +374,12 @@ declare -A BUILD_MARKERS=(
   [toxiproxy]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [crossplane]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [k6]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [vmagent]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [vmalert]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [vmauth]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [vminsert]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [vmselect]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [vmstorage]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [buildkit]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [syft]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [grype]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
