@@ -490,6 +490,12 @@ declare -A TESTKEEP_BUILD=(
   # config/configgrpc or confighttp bump splits the collector family and
   # confmap/xconfmap and ottl stop compiling (PR #1313).
   [tempo]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod -o /dev/null ./cmd/tempo'
+  # Pins go.yaml.in/yaml/v4 at v4.0.0-rc.6 for a vendored pb33f/libopenapi
+  # v0.38.7 that uses yaml.Dumper.SetIndent (gone in v4.0.0). A grpc/otel bump
+  # pulls grpc-gateway v2.34.0, which requires yaml/v4 v4.0.0, and libopenapi
+  # stops compiling (#1328). Newer libopenapi moved to its own yaml fork, so
+  # there is no drop-in bump; probe and keep only what compiles.
+  [mimir]='GOTOOLCHAIN=local CGO_ENABLED=0 go build -mod=mod ./cmd/mimir ./cmd/mimirtool'
 )
 # Minimum dependency floor needed by a source compatibility backport
 # before independently probing the generated candidates. This is a
