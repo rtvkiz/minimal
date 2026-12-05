@@ -44,3 +44,4 @@ prod-shell zookeeper            entrypoint is a shell script
 prod-root buildkit              buildkitd needs root for rootful builds
 prod-root kaniko                kaniko executor must run as root to build images
 prod-root kube-vip              manages VIPs; needs root for NET_ADMIN/NET_RAW
+prod-root ryuk                  reaps containers through the host Docker socket Testcontainers mounts in (root:docker 0660)

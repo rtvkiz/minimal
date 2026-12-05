@@ -1,0 +1,71 @@
+# Melange build configuration for minimal toxiproxy
+# Toxiproxy: a TCP proxy that injects latency, bandwidth limits, timeouts and
+# resets on demand (REST API on :8474) for resilience testing. Both binaries
+# from upstream's .goreleaser.yml: toxiproxy-server and toxiproxy-cli, CGO off,
+# same -X Version flag. License: MIT.
+#
+# Source-built: Wolfi does not package toxiproxy.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: toxiproxy
+  version: 2.13.0
+  epoch: 0
+  description: "Minimal Toxiproxy built from source"
+  copyright:
+    - license: MIT
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 6fe013a718a2d3595b26cd51536dfe3f32a1e346df7a7692e85c65c2cb1b680a
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/toxiproxy-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/Shopify/toxiproxy/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/toxiproxy.tar.gz
+      echo "${{vars.sha256}}  /home/build/toxiproxy.tar.gz" | sha256sum -c -
+      tar xzf /home/build/toxiproxy.tar.gz -C /home/build/toxiproxy-${{package.version}} --strip-components=1
+      rm /home/build/toxiproxy.tar.gz
+
+  - runs: |
+      cd /home/build/toxiproxy-${{package.version}}
+      mkdir -p /home/build/out
+      for cmd in server cli; do
+        GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+          -trimpath \
+          -ldflags="-s -w -X github.com/Shopify/toxiproxy/v2.Version=${{package.version}}" \
+          -o /home/build/out/toxiproxy-$cmd \
+          ./cmd/$cmd
+      done
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/toxiproxy-server "${{targets.destdir}}/usr/bin/toxiproxy-server"
+      install -m 0755 /home/build/out/toxiproxy-cli "${{targets.destdir}}/usr/bin/toxiproxy-cli"
+      # Upstream's image puts the binaries at /toxiproxy and /toxiproxy-cli, and
+      # `docker exec <c> /toxiproxy-cli ...` is the documented usage. Relative
+      # links keep those paths working.
+      ln -s usr/bin/toxiproxy-server "${{targets.destdir}}/toxiproxy"
+      ln -s usr/bin/toxiproxy-cli "${{targets.destdir}}/toxiproxy-cli"
+
+  - runs: |
+      echo "Verifying toxiproxy build..."
+      "${{targets.destdir}}/usr/bin/toxiproxy-server" -version
+      "${{targets.destdir}}/usr/bin/toxiproxy-cli" --version

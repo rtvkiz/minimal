@@ -1,0 +1,72 @@
+# Melange build configuration for minimal crossplane
+# Crossplane: Kubernetes control-plane framework (core controller + RBAC
+# manager, one binary). Pure Go, CGO off, with upstream's nix build flags; the
+# CRDs and webhook configurations the `core init` step installs are copied to
+# /crds and /webhookconfigurations exactly as upstream's image lays them out.
+# License: Apache-2.0.
+#
+# Source-built: Wolfi's `crossplane-2.2` stopped updating in June 2026.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: crossplane
+  version: 2.5.0
+  epoch: 0
+  description: "Minimal Crossplane built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi ships a package providing `crossplane`; apko picks the highest version
+    # across all repositories unless provider-priority pins resolution to ours.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 31628f7d9bd36c355a1b0f02f66da60ada235cdb9b25c318e48e1d2bf010283c
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/crossplane-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/crossplane/crossplane/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/crossplane.tar.gz
+      echo "${{vars.sha256}}  /home/build/crossplane.tar.gz" | sha256sum -c -
+      tar xzf /home/build/crossplane.tar.gz -C /home/build/crossplane-${{package.version}} --strip-components=1
+      rm /home/build/crossplane.tar.gz
+
+  - runs: |
+      cd /home/build/crossplane-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -X github.com/crossplane/crossplane-runtime/v2/pkg/version.version=v${{package.version}}" \
+        -o /home/build/out/crossplane \
+        ./cmd/crossplane
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/crossplane "${{targets.destdir}}/usr/bin/crossplane"
+      mkdir -p "${{targets.destdir}}/crds" "${{targets.destdir}}/webhookconfigurations"
+      cp -r /home/build/crossplane-${{package.version}}/cluster/crds/. "${{targets.destdir}}/crds/"
+      cp -r /home/build/crossplane-${{package.version}}/cluster/webhookconfigurations/. "${{targets.destdir}}/webhookconfigurations/"
+      chmod -R a+rX "${{targets.destdir}}/crds" "${{targets.destdir}}/webhookconfigurations"
+
+  - runs: |
+      echo "Verifying crossplane build..."
+      "${{targets.destdir}}/usr/bin/crossplane" --version
+      ls "${{targets.destdir}}/crds" | grep -q apiextensions.crossplane.io_compositions.yaml

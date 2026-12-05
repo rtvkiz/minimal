@@ -1,0 +1,61 @@
+# Melange build configuration for minimal fake-gcs-server
+# fake-gcs-server: a Google Cloud Storage API emulator for tests, speaking the
+# JSON, XML and resumable-upload APIs the official client libraries use. Pure
+# Go, CGO off, as upstream's own image. License: BSD-2-Clause.
+#
+# Source-built: Wolfi does not package fake-gcs-server.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: fake-gcs-server
+  version: 1.56.1
+  epoch: 0
+  description: "Minimal fake-gcs-server built from source"
+  copyright:
+    - license: BSD-2-Clause
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: a322297f949d5339a8e521eb15a35b80c8023f970b0f6511a7bb84e72932ca2c
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/fake-gcs-server-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/fsouza/fake-gcs-server/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/fake-gcs-server.tar.gz
+      echo "${{vars.sha256}}  /home/build/fake-gcs-server.tar.gz" | sha256sum -c -
+      tar xzf /home/build/fake-gcs-server.tar.gz -C /home/build/fake-gcs-server-${{package.version}} --strip-components=1
+      rm /home/build/fake-gcs-server.tar.gz
+
+  - runs: |
+      cd /home/build/fake-gcs-server-${{package.version}}
+      mkdir -p /home/build/out
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w" \
+        -o /home/build/out/fake-gcs-server \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      install -m 0755 /home/build/out/fake-gcs-server "${{targets.destdir}}/usr/bin/fake-gcs-server"
+
+  - runs: |
+      echo "Verifying fake-gcs-server build..."
+      "${{targets.destdir}}/usr/bin/fake-gcs-server" -h 2>&1 | grep -q -- -scheme

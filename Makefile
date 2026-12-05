@@ -189,6 +189,13 @@ GITLAB_RUNNER_HELPER_VERSION ?= $(call melange_version,images/gitlab-runner-help
 SOCAT_VERSION ?= $(call melange_version,images/socat/melange.yaml)
 OPENRESTY_VERSION ?= $(call melange_version,images/openresty/melange.yaml)
 WIREMOCK_VERSION ?= $(call melange_version,images/wiremock/melange.yaml)
+RYUK_VERSION ?= $(call melange_version,images/ryuk/melange.yaml)
+CLOUDFLARED_VERSION ?= $(call melange_version,images/cloudflared/melange.yaml)
+GATUS_VERSION ?= $(call melange_version,images/gatus/melange.yaml)
+FAKE_GCS_SERVER_VERSION ?= $(call melange_version,images/fake-gcs-server/melange.yaml)
+TOXIPROXY_VERSION ?= $(call melange_version,images/toxiproxy/melange.yaml)
+CROSSPLANE_VERSION ?= $(call melange_version,images/crossplane/melange.yaml)
+K6_VERSION ?= $(call melange_version,images/k6/melange.yaml)
 TOMEE_VERSION ?= $(call melange_version,images/tomee/melange.yaml)
 JETTY_VERSION ?= $(call melange_version,images/jetty/melange.yaml)
 ADMINER_VERSION ?= $(call melange_version,images/adminer/melange.yaml)
@@ -407,6 +414,13 @@ endef
 .PHONY: socat socat-melange socat-dev test-socat test-socat-dev
 .PHONY: openresty openresty-melange openresty-dev test-openresty test-openresty-dev
 .PHONY: wiremock wiremock-melange wiremock-dev test-wiremock test-wiremock-dev
+.PHONY: ryuk ryuk-melange ryuk-dev test-ryuk test-ryuk-dev
+.PHONY: cloudflared cloudflared-melange cloudflared-dev test-cloudflared test-cloudflared-dev
+.PHONY: gatus gatus-melange gatus-dev test-gatus test-gatus-dev
+.PHONY: fake-gcs-server fake-gcs-server-melange fake-gcs-server-dev test-fake-gcs-server test-fake-gcs-server-dev
+.PHONY: toxiproxy toxiproxy-melange toxiproxy-dev test-toxiproxy test-toxiproxy-dev
+.PHONY: crossplane crossplane-melange crossplane-dev test-crossplane test-crossplane-dev
+.PHONY: k6 k6-melange k6-dev test-k6 test-k6-dev
 .PHONY: tomee tomee-melange test-tomee
 .PHONY: jetty jetty-melange test-jetty
 .PHONY: adminer adminer-melange test-adminer
@@ -449,7 +463,7 @@ endef
 all: build scan
 
 # Build all images
-build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate statsd-exporter graphite-exporter consul-exporter snmp-exporter kafka-exporter hydra kratos oathkeeper keto local-path-provisioner velero-plugin-for-aws k8s-sidecar tika wildfly activemq-artemis helm-exporter joomla mediawiki yourls git gitlab-runner-helper yq sftpgo socat openresty wiremock
+build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate statsd-exporter graphite-exporter consul-exporter snmp-exporter kafka-exporter hydra kratos oathkeeper keto local-path-provisioner velero-plugin-for-aws k8s-sidecar tika wildfly activemq-artemis helm-exporter joomla mediawiki yourls git gitlab-runner-helper yq sftpgo socat openresty wiremock ryuk cloudflared gatus fake-gcs-server toxiproxy crossplane k6
 
 #------------------------------------------------------------------------------
 # SIGNING KEY (required for melange packages)
@@ -661,6 +675,13 @@ $(eval $(call DEV_IMAGE_RULE,sftpgo))
 $(eval $(call DEV_IMAGE_RULE,socat,socat-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,openresty,openresty-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,wiremock,wiremock-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,ryuk,ryuk-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,cloudflared,cloudflared-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,gatus,gatus-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,fake-gcs-server,fake-gcs-server-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,toxiproxy,toxiproxy-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,crossplane,crossplane-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,k6,k6-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,tomee,tomee-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,jetty,jetty-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,adminer,adminer-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
@@ -3759,6 +3780,55 @@ wiremock-melange: keygen
 		--signing-key melange.rsa
 	@echo "✓ wiremock package built from source"
 
+ryuk-melange: keygen
+	@echo "Building ryuk $(RYUK_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/ryuk/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ ryuk package built from source"
+
+cloudflared-melange: keygen
+	@echo "Building cloudflared $(CLOUDFLARED_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/cloudflared/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ cloudflared package built from source"
+
+gatus-melange: keygen
+	@echo "Building gatus $(GATUS_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/gatus/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ gatus package built from source"
+
+fake-gcs-server-melange: keygen
+	@echo "Building fake-gcs-server $(FAKE_GCS_SERVER_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/fake-gcs-server/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ fake-gcs-server package built from source"
+
+toxiproxy-melange: keygen
+	@echo "Building toxiproxy $(TOXIPROXY_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/toxiproxy/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ toxiproxy package built from source"
+
+crossplane-melange: keygen
+	@echo "Building crossplane $(CROSSPLANE_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/crossplane/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ crossplane package built from source"
+
+k6-melange: keygen
+	@echo "Building k6 $(K6_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/k6/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ k6 package built from source"
+
 tomee-melange: keygen
 	@echo "Building tomee $(TOMEE_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
 	melange build images/tomee/melange.yaml \
@@ -4301,6 +4371,118 @@ wiremock: wiremock-melange
 		$(REGISTRY)/$(OWNER)/minimal-wiremock:latest
 	@rm -f wiremock.tar sbom-*.spdx.json
 	@echo "✓ minimal-wiremock built (WireMock standalone release jar, OpenJDK 25 JRE)"
+
+ryuk: ryuk-melange
+	@echo "Assembling minimal-ryuk image with apko..."
+	apko build images/ryuk/apko/ryuk.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-ryuk:$(VERSION) \
+		ryuk.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < ryuk.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-ryuk:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-ryuk:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-ryuk:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-ryuk:latest
+	@rm -f ryuk.tar sbom-*.spdx.json
+	@echo "✓ minimal-ryuk built (Testcontainers Ryuk from source)"
+
+cloudflared: cloudflared-melange
+	@echo "Assembling minimal-cloudflared image with apko..."
+	apko build images/cloudflared/apko/cloudflared.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-cloudflared:$(VERSION) \
+		cloudflared.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < cloudflared.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-cloudflared:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-cloudflared:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-cloudflared:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-cloudflared:latest
+	@rm -f cloudflared.tar sbom-*.spdx.json
+	@echo "✓ minimal-cloudflared built (Cloudflare Tunnel client from source)"
+
+gatus: gatus-melange
+	@echo "Assembling minimal-gatus image with apko..."
+	apko build images/gatus/apko/gatus.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-gatus:$(VERSION) \
+		gatus.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < gatus.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-gatus:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-gatus:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-gatus:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-gatus:latest
+	@rm -f gatus.tar sbom-*.spdx.json
+	@echo "✓ minimal-gatus built (Gatus from source)"
+
+fake-gcs-server: fake-gcs-server-melange
+	@echo "Assembling minimal-fake-gcs-server image with apko..."
+	apko build images/fake-gcs-server/apko/fake-gcs-server.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-fake-gcs-server:$(VERSION) \
+		fake-gcs-server.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < fake-gcs-server.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-fake-gcs-server:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-fake-gcs-server:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-fake-gcs-server:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-fake-gcs-server:latest
+	@rm -f fake-gcs-server.tar sbom-*.spdx.json
+	@echo "✓ minimal-fake-gcs-server built (fake-gcs-server from source)"
+
+toxiproxy: toxiproxy-melange
+	@echo "Assembling minimal-toxiproxy image with apko..."
+	apko build images/toxiproxy/apko/toxiproxy.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-toxiproxy:$(VERSION) \
+		toxiproxy.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < toxiproxy.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-toxiproxy:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-toxiproxy:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-toxiproxy:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-toxiproxy:latest
+	@rm -f toxiproxy.tar sbom-*.spdx.json
+	@echo "✓ minimal-toxiproxy built (Toxiproxy server + CLI from source)"
+
+crossplane: crossplane-melange
+	@echo "Assembling minimal-crossplane image with apko..."
+	apko build images/crossplane/apko/crossplane.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-crossplane:$(VERSION) \
+		crossplane.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < crossplane.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-crossplane:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-crossplane:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-crossplane:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-crossplane:latest
+	@rm -f crossplane.tar sbom-*.spdx.json
+	@echo "✓ minimal-crossplane built (Crossplane from source)"
+
+k6: k6-melange
+	@echo "Assembling minimal-k6 image with apko..."
+	apko build images/k6/apko/k6.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-k6:$(VERSION) \
+		k6.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < k6.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-k6:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-k6:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-k6:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-k6:latest
+	@rm -f k6.tar sbom-*.spdx.json
+	@echo "✓ minimal-k6 built (k6 from source)"
 
 tomee: tomee-melange
 	@echo "Assembling minimal-tomee image with apko..."
@@ -6124,7 +6306,7 @@ size:
 #------------------------------------------------------------------------------
 # TESTING
 #------------------------------------------------------------------------------
-test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate test-statsd-exporter test-graphite-exporter test-consul-exporter test-snmp-exporter test-kafka-exporter test-hydra test-kratos test-oathkeeper test-keto test-local-path-provisioner test-velero-plugin-for-aws test-k8s-sidecar test-tika test-wildfly test-activemq-artemis test-helm-exporter test-joomla test-mediawiki test-yourls test-git test-gitlab-runner-helper test-yq test-sftpgo test-socat test-openresty test-wiremock
+test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate test-statsd-exporter test-graphite-exporter test-consul-exporter test-snmp-exporter test-kafka-exporter test-hydra test-kratos test-oathkeeper test-keto test-local-path-provisioner test-velero-plugin-for-aws test-k8s-sidecar test-tika test-wildfly test-activemq-artemis test-helm-exporter test-joomla test-mediawiki test-yourls test-git test-gitlab-runner-helper test-yq test-sftpgo test-socat test-openresty test-wiremock test-ryuk test-cloudflared test-gatus test-fake-gcs-server test-toxiproxy test-crossplane test-k6
 
 $(eval $(call DEV_TEST_RULE,python))
 $(eval $(call DEV_TEST_RULE,node-slim))
@@ -6303,6 +6485,13 @@ $(eval $(call DEV_TEST_RULE,sftpgo))
 $(eval $(call DEV_TEST_RULE,socat))
 $(eval $(call DEV_TEST_RULE,openresty))
 $(eval $(call DEV_TEST_RULE,wiremock))
+$(eval $(call DEV_TEST_RULE,ryuk))
+$(eval $(call DEV_TEST_RULE,cloudflared))
+$(eval $(call DEV_TEST_RULE,gatus))
+$(eval $(call DEV_TEST_RULE,fake-gcs-server))
+$(eval $(call DEV_TEST_RULE,toxiproxy))
+$(eval $(call DEV_TEST_RULE,crossplane))
+$(eval $(call DEV_TEST_RULE,k6))
 $(eval $(call DEV_TEST_RULE,tomee))
 $(eval $(call DEV_TEST_RULE,jetty))
 $(eval $(call DEV_TEST_RULE,adminer))
@@ -7125,6 +7314,48 @@ test-wiremock:
 	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-wiremock:latest" && \
 		images/wiremock/test.sh
 	@echo "✓ wiremock tests passed"
+
+test-ryuk:
+	@echo "Testing ryuk image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-ryuk:latest" && \
+		images/ryuk/test.sh
+	@echo "✓ ryuk tests passed"
+
+test-cloudflared:
+	@echo "Testing cloudflared image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-cloudflared:latest" && \
+		images/cloudflared/test.sh
+	@echo "✓ cloudflared tests passed"
+
+test-gatus:
+	@echo "Testing gatus image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-gatus:latest" && \
+		images/gatus/test.sh
+	@echo "✓ gatus tests passed"
+
+test-fake-gcs-server:
+	@echo "Testing fake-gcs-server image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-fake-gcs-server:latest" && \
+		images/fake-gcs-server/test.sh
+	@echo "✓ fake-gcs-server tests passed"
+
+test-toxiproxy:
+	@echo "Testing toxiproxy image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-toxiproxy:latest" && \
+		images/toxiproxy/test.sh
+	@echo "✓ toxiproxy tests passed"
+
+test-crossplane:
+	@echo "Testing crossplane image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-crossplane:latest" && \
+		images/crossplane/test.sh
+	@echo "✓ crossplane tests passed"
+
+test-k6:
+	@echo "Testing k6 image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-k6:latest" && \
+		images/k6/test.sh
+	@echo "✓ k6 tests passed"
 
 test-tomee:
 	@echo "Testing tomee image..."

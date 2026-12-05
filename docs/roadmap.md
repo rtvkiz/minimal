@@ -599,20 +599,20 @@ APKINDEX. Harbor (9f) is still open from Wave 7 and is its own effort.
 
 | Batch | Image | Pulls | License | Build | Status |
 |---|---|---:|---|---|---|
-| 10a | git | 525M | GPL-2.0 | Wolfi `git` + openssh-client; busybox sh (git's run-command needs it) | batch 10a |
-| 10a | gitlab-runner-helper | 298M | MIT | Go, from gitlab-runner's own tarball; shares its versions row (lockstep) | batch 10a |
-| 10a | yq | 152M | MIT | Wolfi `yq` (rolling) | batch 10a |
-| 10a | socat | 95M | GPL-2.0 | C from source: Wolfi's package depends on bash for helper scripts | batch 10a |
-| 10a | openresty | 85M | BSD-2-Clause | C from source: Wolfi's package pulls perl, gd, libxslt | batch 10a |
-| 10a | wiremock | 81M | Apache-2.0 | release jar on our JRE: Wolfi's pins openjdk-11 | batch 10a |
-| 10a | sftpgo | 42M | AGPL-3.0 | Wolfi `sftpgo` (rolling) | batch 10a |
-| 10b | testcontainers-ryuk | 878M | MIT | Go, CGO off; not in Wolfi | next |
-| 10b | cloudflared | 275M | Apache-2.0 | Go; Wolfi frozen since June | |
-| 10b | gatus | 63M | Apache-2.0 | Go; Wolfi frozen since June | |
-| 10b | fake-gcs-server | 62M | BSD-2-Clause | Go; not in Wolfi | |
-| 10b | toxiproxy | 59M | MIT | Go; not in Wolfi | |
-| 10b | crossplane | 52M | Apache-2.0 | Go; Wolfi frozen since June | |
-| 10b | k6 | 37M | AGPL-3.0 | Go; Wolfi stuck at 2.0.0 (upstream 2.4) | |
+| 10a | git | 525M | GPL-2.0 | Wolfi `git` + openssh-client; busybox sh (git's run-command needs it) | merged #1314 |
+| 10a | gitlab-runner-helper | 298M | MIT | Go, from gitlab-runner's own tarball; shares its versions row (lockstep) | merged #1314 |
+| 10a | yq | 152M | MIT | Wolfi `yq` (rolling) | merged #1314 |
+| 10a | socat | 95M | GPL-2.0 | C from source: Wolfi's package depends on bash for helper scripts | merged #1314 |
+| 10a | openresty | 85M | BSD-2-Clause | C from source: Wolfi's package pulls perl, gd, libxslt | merged #1314 |
+| 10a | wiremock | 81M | Apache-2.0 | release jar on our JRE: Wolfi's pins openjdk-11 | merged #1314 |
+| 10a | sftpgo | 42M | AGPL-3.0 | Wolfi `sftpgo` (rolling) | merged #1314 |
+| 10b | ryuk (testcontainers/ryuk) | 878M | MIT | Go, CGO off; not in Wolfi; root (Docker socket) | batch 10b |
+| 10b | cloudflared | 275M | Apache-2.0 | Go; Wolfi frozen since June | batch 10b |
+| 10b | gatus | 63M | Apache-2.0 | Go; Wolfi frozen since June | batch 10b |
+| 10b | fake-gcs-server | 62M | BSD-2-Clause | Go; not in Wolfi | batch 10b |
+| 10b | toxiproxy | 59M | MIT | Go; not in Wolfi | batch 10b |
+| 10b | crossplane | 52M | Apache-2.0 | Go; Wolfi frozen since June | batch 10b |
+| 10b | k6 | 37M | AGPL-3.0 | Go; Wolfi stuck at 2.0.0 (upstream 2.4) | batch 10b |
 | 10c | vmagent, vmalert, vmauth | 133M / 32M / 6M | Apache-2.0 | Go, same tarball as victoria-metrics (single-node build only today) | |
 | 10c | vminsert, vmselect, vmstorage | 23M / 23M / 26M | Apache-2.0 | Go, the `-cluster` tag of the same repo | |
 | 10d | jenkins-inbound-agent | 524M | MIT | `agent.jar` + launcher on our JRE | |
