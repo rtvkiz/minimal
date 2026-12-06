@@ -13,7 +13,7 @@ package:
   # cpe:2.3:a:blackbox-exporter:blackbox-exporter:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: blackbox-exporter
-  version: 0.29.1
+  version: 0.30.0
   epoch: 0
   description: "Minimal Prometheus blackbox_exporter (endpoint probing) built from source"
   copyright:
@@ -31,7 +31,7 @@ package:
 
 vars:
   # SHA256 of blackbox_exporter source tarball - updated by update-versions.yml workflow
-  sha256: 2d7ab72d6dbb4ec8bc6a4f875fe0c8f8792685cc1e5b9209bd999b174b20774f
+  sha256: 3e565335727f534d2fa43d86348fec2eb23c7ef5433c39b089071520e2d4f8d7
 
 environment:
   contents:
