@@ -10,7 +10,7 @@ package:
   # product bare, as cpe:2.3:a:helmfile:helmfile:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: helmfile
-  version: 1.8.6
+  version: 1.8.7
   epoch: 0
   description: "Minimal Helmfile declarative Helm manager built from source"
   copyright:
@@ -28,7 +28,7 @@ package:
 
 vars:
   # SHA256 of helmfile source tarball - updated by update-versions.yml workflow
-  sha256: b0aaa99fff72cae82517355a9bf49223ee58f962612825de87034ae04f708109
+  sha256: 8aa4c73f64b791857fa41070627eba520439d4708128590acc43b472cad5957a
 
 environment:
   contents:
