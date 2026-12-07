@@ -5,7 +5,7 @@
 package:
   # Upstream binary name, so syft derives a CPE NVD can match.
   name: vmagent
-  version: 1.157.0
+  version: 1.158.0
   epoch: 0
   description: "Minimal VictoriaMetrics vmagent built from source"
   copyright:
@@ -17,7 +17,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 6d07d13a2ffce44e49fb6ddce61f04aa304c7b3d5b8128b098a9e6e04e3e9ef0
+  sha256: 92be3f8f08b3ac98345cfe3af4bec9e884a6155260c3f239479f3cd1097de0fe
 
 environment:
   contents:
