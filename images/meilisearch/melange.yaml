@@ -1,7 +1,7 @@
 # Meilisearch community edition, built from the upstream Rust source.
 package:
   name: meilisearch
-  version: 1.59.0
+  version: 1.60.0
   epoch: 0
   description: "Fast, developer-friendly search engine built from source"
   copyright:
@@ -12,7 +12,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 633cd85f5148ab23fa69f4855db23a20c2f7e810f11a821543636ec85231773f
+  sha256: 52b76a01559f6fb518c6c7f8b37699e2958559cb8fbfd029c7dfb4f8d10e13b7
 
 environment:
   contents:
