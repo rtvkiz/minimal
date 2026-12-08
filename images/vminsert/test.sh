@@ -76,7 +76,7 @@ if [ "$ok" = true ]; then
   for i in $(seq 1 30); do
     curl -sf --max-time 5 -X POST --data-binary "smoke_metric{job=\"roundtrip\"} 42 $ts" \
       "http://$IN:8480/insert/0/prometheus/api/v1/import/prometheus" >/dev/null 2>&1 || true
-    curl -sf --max-time 5 "http://$(ip "$P-rt-st"):8482/internal/force_flush" >/dev/null 2>&1 || true
+    curl -sf --max-time 5 -X POST "http://$(ip "$P-rt-st"):8482/internal/force_flush" >/dev/null 2>&1 || true
     got=$(curl -sf --max-time 5 "http://$SE:8481/select/0/prometheus/api/v1/export?match[]=smoke_metric" 2>/dev/null || true)
     echo "$got" | grep -q '"values":\[42' && break
     sleep 1

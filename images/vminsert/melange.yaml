@@ -5,7 +5,7 @@
 package:
   # Upstream binary name, so syft derives a CPE NVD can match.
   name: vminsert
-  version: 1.157.0
+  version: 1.158.0
   epoch: 0
   description: "Minimal VictoriaMetrics vminsert built from source"
   copyright:
@@ -17,7 +17,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 3333ab1d40f5be1fee6d45726827582a718e3739d1bebc19a5dd47e69d924b8b
+  sha256: c06aec3fface25d192c05f32302f8246576cf62cad8749e3099308da18c22b97
 
 environment:
   contents:
