@@ -11,7 +11,7 @@
 # source-built here.
 package:
   name: wordpress
-  version: 7.1.5
+  version: 7.2
   epoch: 0
   description: "WordPress publishing platform from the official source release"
   copyright:
@@ -23,7 +23,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 053857d980eaee8702c617c685948becb9be2523ba0dcbc98e4dbb2300367c79
+  sha256: acacf7a3a824549863e0815ad0f6b2733af8e57483957d44144bf1ba0fa8fc40
 
 environment:
   contents:
