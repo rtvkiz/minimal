@@ -12,7 +12,7 @@ package:
   # nothing in NVD. NVD indexes this product bare, as
   # cpe:2.3:a:syncthing:syncthing:*.
   name: syncthing
-  version: 2.1.7
+  version: 2.2.0
   epoch: 0
   description: "Minimal Syncthing continuous file synchronisation daemon built from source"
   copyright:
@@ -20,7 +20,7 @@ package:
 
 vars:
   # SHA256 of syncthing source tarball - updated by update-versions.yml workflow
-  sha256: e9794cab0adf5b0a59d9b631e994dce055c57cb805228555bdfa68118be4bd0a
+  sha256: 53366a604eb942cb2a5b327912a6b94d70f9e47503503fbc5b045de2b6d307cb
 
 environment:
   contents:
