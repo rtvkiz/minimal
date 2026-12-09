@@ -12,7 +12,7 @@ package:
   # Named exactly what upstream calls it — see docs/onboarding.md
   # "Package naming and scanner visibility".
   name: tika
-  version: 4.2.0
+  version: 4.3.0
   epoch: 0
   description: "Minimal Apache Tika Server from the official release"
   copyright:
@@ -20,7 +20,7 @@ package:
 
 vars:
   # SHA256 of the release zip - updated by update-versions.yml workflow
-  sha256: 4cc31eefdea6739811ce7451a7a8b9ee782d5b7799a0554b7d4f599896edbef1
+  sha256: 3a5b5599ff570ccb5cffd13a8d2bda15c4e8f6ca46f09f43dcd55fc2eda5c674
 
 environment:
   contents:
