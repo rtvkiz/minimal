@@ -13,7 +13,7 @@ package:
   # cpe:2.3:a:kube-state-metrics:kube-state-metrics:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: kube-state-metrics
-  version: 2.20.0
+  version: 2.21.0
   epoch: 0
   description: "Minimal kube-state-metrics Kubernetes object-state exporter built from source"
   copyright:
@@ -31,7 +31,7 @@ package:
 
 vars:
   # SHA256 of kube-state-metrics source tarball - updated by update-versions.yml
-  sha256: d629314a4b8eaa64ef7e72ff87e0e1d2f62825b33e0cdfa37f642bc174d670f7
+  sha256: bd9ae415dec6a90e2929cb167f5bdedf5eb61e46419046c00eda84eb74be0717
 
 environment:
   contents:
