@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:registry:registry:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: registry
-  version: 3.1.3
+  version: 3.1.4
   epoch: 0
   description: "Minimal OCI distribution registry (Docker Registry v2) built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of the distribution source tarball - updated by update-versions.yml workflow
-  sha256: 1cc4ce18d6661fdc1ee04299cafe23e94abb643a2a98a95916fab4ff26a32d56
+  sha256: b1f29185ff7be2969f7b4c6e4076c5758615fa88cdc1920502e68e29119f5226
 
 environment:
   contents:
