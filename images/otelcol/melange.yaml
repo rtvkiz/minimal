@@ -11,7 +11,7 @@ package:
   # bare, as cpe:2.3:a:otelcol:otelcol:*, so none of them matched, and the
   # Wolfi secdb missed it too.
   name: otelcol
-  version: 0.166.0
+  version: 0.167.0
   epoch: 0
   description: "Minimal OpenTelemetry Collector built from source"
   copyright:
@@ -28,7 +28,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 8f1887bd2a4fe3ca917e00c0aa821a27cfacf311b92f5ff5bfd3aac230ac035e
+  sha256: 315058a7079c46f8a9bec0d9f09e15ee5b993112df3ad6076885fcb464019adc
 
 environment:
   contents:
