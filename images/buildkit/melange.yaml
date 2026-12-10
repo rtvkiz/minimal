@@ -10,7 +10,7 @@ package:
   # identify it. Syft derives a package's CPE from its apk name; a suffix
   # produces cpe:2.3:a:buildkit-minimal:buildkit-minimal:*, matching nothing.
   name: buildkit
-  version: 0.35.1
+  version: 0.35.2
   epoch: 0
   description: "Minimal BuildKit concurrent container image builder built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 of buildkit source tarball - updated by update-versions.yml workflow
-  sha256: ad9726b3270d3c9a4ff16389d527a0ee441880f3dfcf7e52b5e5ce87da7b8b61
+  sha256: 7912de3a25c79658ce09e48fdc54da27b46d4c118b7d1290b90c0b2e6b932c45
 
 environment:
   contents:
