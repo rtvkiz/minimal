@@ -16,7 +16,7 @@
 # alongside postgresql-18 itself.
 package:
   name: timescaledb
-  version: 2.32.2
+  version: 2.32.3
   epoch: 0
   description: "TimescaleDB PostgreSQL extension, built Apache-2.0-only from source"
   copyright:
@@ -25,7 +25,7 @@ package:
 vars:
   # SHA256 of timescaledb-{version}.tar.gz (bare version, no leading v) -
   # updated by update-versions.yml
-  sha256: b103fd7fca14641f4aae1aa26b65497c78c56e1167f769b4d82e73137cc9cb52
+  sha256: 9d76587f2968165ba5971dca5d622bb318dbea98daf765afb18787f82cbea1f5
 
 environment:
   contents:
