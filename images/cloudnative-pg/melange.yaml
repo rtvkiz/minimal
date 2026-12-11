@@ -14,7 +14,7 @@ package:
   # Named exactly what upstream calls it, not `cloudnative-pg-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: cloudnative-pg
-  version: 1.30.2
+  version: 1.31.0
   epoch: 0
   description: "Minimal CloudNativePG operator built from source"
   copyright:
@@ -26,7 +26,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 9d958196e2c29ad5aa8443b76bf8d474a6537da38504805099d3526611853271
+  sha256: 5fa239050608d264ebbb85f86ae2887523122a2b06b146d75fdf294b3cc2a09d
 
 environment:
   contents:
