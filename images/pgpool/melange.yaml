@@ -8,7 +8,7 @@ package:
   # Upstream's own name for the project; Wolfi's (now frozen) package was
   # `pgpool2-4.7`, which this does not collide with.
   name: pgpool
-  version: 4.7.3
+  version: 4.7.4
   epoch: 0
   description: "Minimal Pgpool-II built from source"
   copyright:
@@ -16,7 +16,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 4c933840c5e2bdd99a4f41e65b36bdec44454a116d023e473fcc33f9e651bee1
+  sha256: 5a43791c8250533db6ff6e93391aba4c9a2d5cecec8410687fcba45f7dc45669
 
 var-transforms:
   # Upstream tags releases V4_7_3, not v4.7.3.
