@@ -10,7 +10,7 @@ package:
   # as cpe:2.3:a:opa:opa:*, so none of them matched, and the Wolfi secdb missed
   # it too.
   name: opa
-  version: 1.23.1
+  version: 1.23.2
   epoch: 0
   description: "Minimal Open Policy Agent (OPA) built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 of opa source tarball - updated by update-versions.yml workflow
-  sha256: 394d53cc3f9a533c2f54a885830f9092b284e7d2e3fff634dc255b6fb0d9d3d7
+  sha256: 6fe0c57e423a0b1ab01c2137de34aadf4615e06132d45d2eddf78b3c348e5321
 
 environment:
   contents:
