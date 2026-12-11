@@ -8,14 +8,14 @@
 # Wolfi does not package Drupal.
 package:
   name: drupal
-  version: 11.4.14
+  version: 11.5.0
   epoch: 0
   description: "Drupal content management framework from the official drupal.org release"
   copyright:
     - license: GPL-2.0-or-later
 
 vars:
-  sha256: 2cd724ca1e93acf05993398533ecd274f0b6b167824638874f3dc1c12732c773
+  sha256: f2138ac02cbb90ef705990338b465cd6b35f418f974fb8fc9de1b8949c2e6b85
 
 environment:
   contents:
