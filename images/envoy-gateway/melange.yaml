@@ -10,7 +10,7 @@ package:
   # Named exactly what upstream calls it, not `envoy-gateway-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: envoy-gateway
-  version: 1.10.0
+  version: 1.10.1
   epoch: 0
   description: "Minimal envoy-gateway built from source"
   copyright:
@@ -22,7 +22,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 584323d4c3e0a354ce40d72f9bf8c1dc2eca51de1c0d8bb47df230a156cc7a43
+  sha256: d06aa7e5fc7bbffd6489b4e7570bcee829c9daafded787ba7156f9dbc95f2c1c
 
 environment:
   contents:
