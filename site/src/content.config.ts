@@ -9,6 +9,9 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
+    // The <title> tag only, when the on-page headline is a story but people
+    // search for the problem ("kafka 4 server.properties"). Falls back to title.
+    seoTitle: z.string().max(70).optional(),
     description: z.string().min(80).max(200),
     published: z.string(),
     updated: z.string().optional(),

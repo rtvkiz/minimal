@@ -87,7 +87,11 @@ const schema = [
   },
 ];
 ---
-<Layout title="Minimal container images — free, hardened, signed | Minimal Containers" schema={schema}>
+<Layout
+  title="Minimal container images — free, hardened, signed | Minimal Containers"
+  description={`Free minimal container images: ${stats.images} hardened, signed images for Postgres, Redis, Nginx, Python, Node and more. No account, no pull limits, rebuilt daily.`}
+  schema={schema}
+>
   <section class="hero">
     <div class="container">
       <div class="hero-grid">

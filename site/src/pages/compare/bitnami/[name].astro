@@ -1,0 +1,144 @@
+---
+// One migration page per Bitnami image we replace, at /compare/bitnami/<name>/.
+//
+// People search for the image they are stuck on ("bitnami postgresql
+// alternative"), not for "Bitnami alternative", and /compare/bitnami/ is the
+// one page that already earns clicks for the general query. Each page here is
+// generated from the same two datasets as that page — bitnami-map.json for the
+// Bitnami side, images.json for ours — so every per-image fact (user, shell,
+// entrypoint, env, architectures) is read from the published image, not
+// written by hand. Bitnami-side statements are its documented conventions and
+// are labelled as such, with a link to that image's source directory.
+import Layout from '../../../components/Layout.astro';
+import CopyButton from '../../../components/CopyButton.astro';
+import map from '../../../data/bitnami-map.json';
+import { getImage, imageHref, groupTags, hasShell } from '../../../lib/catalog';
+
+export function getStaticPaths() {
+  // A pair only becomes a page when the image is in the generated dataset; a
+  // map entry without one would render a page of nulls.
+  return map.pairs
+    .filter((p) => getImage(p.minimal))
+    .map((p) => ({ params: { name: p.bitnami }, props: { pair: p } }));
+}
+
+const { pair } = Astro.props;
+const image = getImage(pair.minimal)!;
+const prod = image.variants.prod || Object.values(image.variants)[0];
+const specs = prod?.specs ?? null;
+const repo = (prod?.pullRef ?? `ghcr.io/rtvkiz/minimal-${image.name}`).split(':')[0];
+const recommended = groupTags(image.tags).primary.find((t) => t.recommended)?.tag ?? 'latest';
+const shell = hasShell(image);
+const uid = specs?.uid ?? null;
+const archLabel = (a: string) => ({ x86_64: 'amd64', aarch64: 'arm64' } as Record<string, string>)[a] ?? a;
+const archs = (specs?.archs ?? []).map(archLabel);
+// Runtime-relevant env only: PATH/LANG/locale plumbing says nothing about how
+// to configure the software.
+const env = Object.entries(specs?.env ?? {}).filter(([k]) => !/^(PATH|LANG|LC_\w+|SSL_CERT_FILE|HOME)$/.test(k));
+const bitnamiSrc = `https://github.com/bitnami/containers/tree/main/bitnami/${pair.bitnami}`;
+const pulls = pair.pulls ? pair.pulls.toLocaleString('en-GB') : null;
+
+const title = `Bitnami ${pair.bitnami} alternative — free hardened ${image.displayName} image`;
+const description =
+  `bitnami/${pair.bitnami} no longer gets free updates. minimal-${image.name} is a free, signed replacement` +
+  `${uid !== null ? ` running as UID ${uid}` : ''}${shell ? '' : ' with no shell'}. What changes when you switch.`;
+
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: `Replacing bitnami/${pair.bitnami} with minimal-${image.name}`,
+  description,
+  dateModified: map.generated,
+  about: { '@type': 'SoftwareApplication', name: `minimal-${image.name}`, url: new URL(imageHref(image.name), Astro.site).href },
+}];
+---
+<Layout title={title} description={description} schema={schema}
+  breadcrumbs={[{ name: 'Compare', href: '/compare/' }, { name: 'Bitnami', href: '/compare/bitnami/' }]}>
+  <section>
+    <div class="container-narrow">
+      <h1 class="section-title">Replacing <code class="kv-mono">bitnami/{pair.bitnami}</code></h1>
+      <p class="section-sub">
+        Bitnami's free <code class="kv-mono">bitnami/{pair.bitnami}</code> image
+        {pulls && <>({pulls} Docker Hub pulls) </>}no longer receives updates: free versioned
+        images moved to the unmaintained <code class="kv-mono">bitnamilegacy</code> repository.
+        <a href={imageHref(image.name)}>minimal-{image.name}</a> runs the same upstream software,
+        free, signed and rebuilt daily, with no account.
+      </p>
+
+      <h2 class="section-title" style="margin-top:36px">Swap the image</h2>
+      <CopyButton code={`docker pull ${repo}:${recommended}`} />
+      <p class="small muted" style="margin-top:10px">
+        <code class="kv-mono">{recommended}</code> is the recommended moving tag: it keeps receiving
+        security fixes. <a href={`${imageHref(image.name)}#tags`}>All tags</a>.
+      </p>
+
+      <h2 class="section-title" style="margin-top:36px">What changes</h2>
+      <div style="overflow-x:auto">
+        <table class="data">
+          <thead><tr><th></th><th>bitnami/{pair.bitnami} <span class="muted small">(Bitnami convention)</span></th><th>minimal-{image.name}</th></tr></thead>
+          <tbody>
+            <tr><td>User</td><td class="kv-mono">1001</td><td class="kv-mono">{specs?.user ?? (uid !== null ? uid : 'image default')}</td></tr>
+            <tr><td>Shell</td><td>Yes, plus entrypoint scripts</td><td>{shell ? 'Yes (busybox)' : 'None'}</td></tr>
+            <tr><td>Entrypoint</td><td class="kv-mono">/opt/bitnami/scripts/…</td><td class="kv-mono">{specs?.entrypoint ?? 'upstream layout'}</td></tr>
+            {specs?.workdir && <tr><td>Working directory</td><td class="kv-mono">/opt/bitnami/…</td><td class="kv-mono">{specs.workdir}</td></tr>}
+            {archs.length > 0 && <tr><td>Architectures</td><td>—</td><td class="kv-mono">{archs.join(', ')}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:10px">
+        The Bitnami column is the convention across Bitnami's images; check
+        <a href={bitnamiSrc} rel="noopener nofollow">bitnami/{pair.bitnami}'s source</a> for this
+        image's specifics. The Minimal column is read from the published image.
+      </p>
+
+      <h2 class="section-title" style="margin-top:36px">Migration checklist</h2>
+      <ol>
+        <li>
+          <b>Configuration.</b> The environment variables documented in
+          <a href={bitnamiSrc} rel="noopener nofollow">Bitnami's README</a> are read by Bitnami's
+          entrypoint scripts and do nothing here. Configure the software the way its upstream
+          documentation describes.
+          {env.length > 0 && <>
+            The image sets{' '}
+            {env.map(([k, v], i) => <>{i > 0 && ', '}<code class="kv-mono">{k}={v}</code></>)}.
+          </>}
+        </li>
+        <li>
+          <b>Paths.</b> Rewrite any volume mount, config path or <code class="kv-mono">command</code>
+          that references <code class="kv-mono">/opt/bitnami</code> to the upstream layout.
+          {specs?.volumes?.length ? <> Declared volumes: {specs.volumes.map((p, i) => <>{i > 0 && ', '}<code class="kv-mono">{p}</code></>)}.</> : ''}
+        </li>
+        {uid !== null && uid !== 1001 && (
+          <li>
+            <b>Volume ownership.</b> Data written by the Bitnami container is owned by UID 1001; this
+            image runs as {uid}. Set <code class="kv-mono">fsGroup: {uid}</code> in Kubernetes, or
+            <code class="kv-mono">chown -R {uid}:{uid}</code> the data before cutting over.
+            Test on a copy of the volume first.
+          </li>
+        )}
+        {!shell && (
+          <li>
+            <b>No shell.</b> <code class="kv-mono">docker exec … sh</code> will not work, and
+            shell-wrapped <code class="kv-mono">command</code>s or probes must call binaries directly.
+            Use the <code class="kv-mono">-dev</code> tag for debugging, or see
+            <a href="/blog/debugging-a-container-with-no-shell/">debugging a container with no shell</a>.
+          </li>
+        )}
+        <li>
+          <b>Helm charts.</b> Bitnami charts assume all of the above, so overriding
+          <code class="kv-mono">image.repository</code> alone will generally not work. See
+          <a href="/compare/bitnami/#a-note-on-helm-charts">the note on charts</a>.
+        </li>
+      </ol>
+
+      <p style="margin-top:28px">
+        Full specifications, tags and scan results: <a href={imageHref(image.name)}>minimal-{image.name}</a>.
+        Every Bitnami image we replace: <a href="/compare/bitnami/">Bitnami alternatives</a>.
+      </p>
+      <p class="small muted" style="margin-top:24px">
+        Generated {map.generated} from <a href="https://github.com/bitnami/containers" rel="noopener nofollow">bitnami/containers</a>
+        and the Docker Hub API (Bitnami side) and the published image's configuration (Minimal side).
+      </p>
+    </div>
+  </section>
+</Layout>

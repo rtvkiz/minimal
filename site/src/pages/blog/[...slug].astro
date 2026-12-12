@@ -28,7 +28,7 @@ const schema = [{
 }];
 ---
 <Layout
-  title={`${post.data.title} — Minimal Containers`}
+  title={`${post.data.seoTitle ?? post.data.title} — Minimal Containers`}
   description={post.data.description}
   published={post.data.published}
   schema={schema}
