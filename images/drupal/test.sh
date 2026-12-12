@@ -42,11 +42,11 @@ for _ in $(seq 1 30); do
 done
 [ "$ready" = true ] || { docker logs "$container"; echo "php-fpm never accepted connections"; exit 1; }
 
-front=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/index.php 2>/dev/null)
+front=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/web/index.php 2>/dev/null)
 echo "$front" | grep -qi "^Location:.*core/install.php" \
   || { echo "Front controller did not redirect to the installer: $front"; exit 1; }
 
-installer=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/core/install.php 2>/dev/null)
+installer=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/web/core/install.php 2>/dev/null)
 echo "$installer" | grep -q "X-Powered-By: PHP" || { echo "No PHP response: $installer"; exit 1; }
 echo "$installer" | grep -qi "Choose language" \
   || { echo "Drupal installer did not render: $installer"; exit 1; }
@@ -57,7 +57,7 @@ if echo "$installer" | grep -qE "(Deprecated function|Warning|Notice|Error)</em>
 fi
 
 echo "Verifying version-leaking files were stripped..."
-leak=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/core/CHANGELOG.txt 2>/dev/null || true)
+leak=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/web/core/CHANGELOG.txt 2>/dev/null || true)
 echo "$leak" | grep -qi "Primary Script Unknown\|404\|File not found\|Access denied" \
   || { echo "FAIL: core/CHANGELOG.txt is still present and servable"; exit 1; }
 
