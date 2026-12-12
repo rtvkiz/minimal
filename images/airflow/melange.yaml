@@ -14,7 +14,7 @@
 # for a given package.version rather than floating with PyPI.
 package:
   name: airflow
-  version: 3.4.0
+  version: 3.4.1
   epoch: 0
   description: "Apache Airflow workflow orchestration platform"
   copyright:
@@ -29,8 +29,8 @@ package:
       - python-3.12
 
 vars:
-  sha256: 831e2c96654720944ec2a73df285524cbee84403a1175b89aa341bb10d3be754
-  constraints-sha256: 3cecb4fe4a11d69bd772aef18434825bbed9b344703302ca0a55d50e30a33eda
+  sha256: 02147cc34e7cd907be1d312a7bee1c651a6a86cae8055b32a135f83df534679b
+  constraints-sha256: dbd0a9fe315eab527fe1bca014421bb03e046dc4e8b007e45ed067565f1a3c8e
   python: "3.12"
 
 environment:
