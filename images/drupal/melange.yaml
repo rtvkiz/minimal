@@ -41,16 +41,17 @@ pipeline:
         -C "${{targets.destdir}}/usr/share/drupal" --strip-components=1
 
   - runs: |
+      # Since 12.0 the tarball is a Composer project: vendor/ and composer.*
+      # at the top, the docroot (index.php, core/, sites/) under web/.
       cd "${{targets.destdir}}/usr/share/drupal"
       # core/CHANGELOG.txt and the install/upgrade notes state the exact core
       # version to anyone who requests them; nothing at runtime reads them.
-      rm -f core/CHANGELOG.txt core/INSTALL.txt core/INSTALL.mysql.txt \
-        core/INSTALL.pgsql.txt core/INSTALL.sqlite.txt core/UPDATE.txt \
-        INSTALL.txt README.md example.gitignore
+      rm -f web/core/CHANGELOG.txt web/core/INSTALL.txt web/core/INSTALL.mysql.txt \
+        web/core/INSTALL.pgsql.txt web/core/INSTALL.sqlite.txt web/core/UPDATE.txt \
+        web/INSTALL.txt web/README.md web/example.gitignore
       # Apache-only and editor/lint config. This image serves through PHP-FPM
       # behind a separate web server, where these are dead weight.
-      rm -f .htaccess .ht.router.php .csslintrc .editorconfig .eslintignore \
-        .eslintrc.json .gitattributes
+      rm -f web/.htaccess web/.ht.router.php .editorconfig .gitattributes
 
   - runs: |
       # Env-driven settings.php instead of a shell entrypoint or a writable
@@ -61,7 +62,7 @@ pipeline:
       # NB: every line below carries the block's 6-space indent, including the
       # heredoc terminator. YAML strips that common indent before bash sees it,
       # so the generated file starts at `<?php` with no leading whitespace.
-      cat > "${{targets.destdir}}/usr/share/drupal/sites/default/settings.php" <<'PHP'
+      cat > "${{targets.destdir}}/usr/share/drupal/web/sites/default/settings.php" <<'PHP'
       <?php
       /**
        * Environment-driven Drupal settings.
@@ -111,17 +112,17 @@ pipeline:
           include $app_root . '/' . $site_path . '/settings.local.php';
       }
       PHP
-      chmod 0644 "${{targets.destdir}}/usr/share/drupal/sites/default/settings.php"
+      chmod 0644 "${{targets.destdir}}/usr/share/drupal/web/sites/default/settings.php"
 
   - runs: |
       echo "Verifying Drupal payload..."
       d="${{targets.destdir}}/usr/share/drupal"
       # Drupal::VERSION is the authoritative statement of what shipped.
-      grep -q "const VERSION = '${{package.version}}'" "$d/core/lib/Drupal.php"
-      test -f "$d/index.php"
-      test -f "$d/core/install.php"
+      grep -q "const VERSION = '${{package.version}}'" "$d/web/core/lib/Drupal.php"
+      test -f "$d/web/index.php"
+      test -f "$d/web/core/install.php"
       test -f "$d/vendor/autoload.php"
-      test -f "$d/sites/default/settings.php"
+      test -f "$d/web/sites/default/settings.php"
       # Assert the strip actually happened — these leak the version if served.
-      test ! -e "$d/core/CHANGELOG.txt"
-      test ! -e "$d/core/INSTALL.txt"
+      test ! -e "$d/web/core/CHANGELOG.txt"
+      test ! -e "$d/web/core/INSTALL.txt"

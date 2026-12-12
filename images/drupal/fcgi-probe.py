@@ -1,6 +1,6 @@
 import socket, struct, sys
 host, port, script = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-docroot = "/usr/share/drupal"
+docroot = "/usr/share/drupal/web"
 uri = script[len(docroot):]
 def rec(t, rid, data=b""):
     pad = (8 - len(data) % 8) % 8

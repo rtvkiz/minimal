@@ -12,11 +12,11 @@ fi
 
 echo "Testing Drupal version parity with production..."
 docker run --rm --entrypoint /bin/sh "$IMAGE" -c \
-  "grep -q \"const VERSION = '$EXPECTED'\" /usr/share/drupal/core/lib/Drupal.php"
+  "grep -q \"const VERSION = '$EXPECTED'\" /usr/share/drupal/web/core/lib/Drupal.php"
 
 echo "Testing PHP CLI loads Drupal's autoloader and settings..."
 got=$(docker run --rm --entrypoint /bin/sh "$IMAGE" -c \
-  'php -l /usr/share/drupal/sites/default/settings.php >/dev/null && php -r "require \"/usr/share/drupal/autoload.php\"; echo \Drupal::VERSION, PHP_EOL;"')
+  'php -l /usr/share/drupal/web/sites/default/settings.php >/dev/null && php -r "require \"/usr/share/drupal/web/autoload.php\"; echo \Drupal::VERSION, PHP_EOL;"')
 [ "$got" = "$EXPECTED" ] || { echo "FAIL: autoloaded Drupal::VERSION is '$got', expected $EXPECTED"; exit 1; }
 
 echo "Testing a full install from the environment, then serving the site..."
@@ -35,7 +35,7 @@ installed=$(docker exec -i "$container" php < "$here/smoke-install.php" 2>&1)
 echo "$installed" | grep -qx "INSTALLED $EXPECTED" || { echo "FAIL: install did not complete: $installed"; exit 1; }
 
 ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$container")
-front=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/index.php 2>/dev/null)
+front=$(python3 "$here/fcgi-probe.py" "$ip" 9000 /usr/share/drupal/web/index.php 2>/dev/null)
 echo "$front" | grep -q "<title>.*smoketest" || { echo "FAIL: installed site did not render: $front"; exit 1; }
 
 echo "Testing /bin/sh and /bin/bash..."

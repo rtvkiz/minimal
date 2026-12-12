@@ -8,31 +8,31 @@ contents:
     - drupal
     # PHP-FPM speaks FastCGI and expects a web server in front of it (our
     # `nginx` image pairs directly), matching upstream's `drupal:fpm` tag and
-    # keeping the web server out of this image's attack surface. 8.4 is the
-    # version Drupal 11 recommends (core/lib/Drupal.php RECOMMENDED_PHP).
-    - php-8.4-fpm
-    - php-8.4-fpm-config
+    # keeping the web server out of this image's attack surface. Drupal 12
+    # requires PHP 8.5 (core/lib/Drupal.php MINIMUM_PHP).
+    - php-8.5-fpm
+    - php-8.5-fpm-config
     # core/composer.json requires PDO, dom, gd, SimpleXML and xml; date,
-    # filter, hash, json, pcre, session, SPL, tokenizer and zlib are compiled
-    # into Wolfi's php-8.4 itself. One PDO driver per database core supports.
-    - php-8.4-pdo
-    - php-8.4-mysqlnd
-    - php-8.4-pdo_mysql
-    - php-8.4-pdo_pgsql
-    - php-8.4-pdo_sqlite
-    - php-8.4-dom
-    - php-8.4-gd
-    - php-8.4-simplexml
-    - php-8.4-xml
-    - php-8.4-xmlwriter
-    - php-8.4-mbstring
-    - php-8.4-ctype
-    - php-8.4-curl
-    - php-8.4-fileinfo
-    - php-8.4-iconv
-    - php-8.4-openssl
-    - php-8.4-opcache
-    - php-8.4-zip
+    # filter, hash, json, pcre, session, SPL, tokenizer, zlib and (since PHP
+    # 8.5) opcache are compiled into Wolfi's php-8.5 itself. One PDO driver per
+    # database core supports.
+    - php-8.5-pdo
+    - php-8.5-mysqlnd
+    - php-8.5-pdo_mysql
+    - php-8.5-pdo_pgsql
+    - php-8.5-pdo_sqlite
+    - php-8.5-dom
+    - php-8.5-gd
+    - php-8.5-simplexml
+    - php-8.5-xml
+    - php-8.5-xmlwriter
+    - php-8.5-mbstring
+    - php-8.5-ctype
+    - php-8.5-curl
+    - php-8.5-fileinfo
+    - php-8.5-iconv
+    - php-8.5-openssl
+    - php-8.5-zip
     - ca-certificates-bundle
     - tini
     # Debugging surface for the dev variant.
@@ -47,7 +47,7 @@ contents:
     - jq
     - git
     # php CLI so core/scripts/drupal and `php -r` work interactively.
-    - php-8.4
+    - php-8.5
 
 accounts:
   groups:
@@ -74,7 +74,7 @@ environment:
 paths:
   # Public files (uploads, aggregated CSS/JS, image styles) are the only tree
   # under the docroot Drupal writes at runtime. Code stays read-only.
-  - path: /usr/share/drupal/sites/default/files
+  - path: /usr/share/drupal/web/sites/default/files
     type: directory
     uid: 65532
     gid: 65532
