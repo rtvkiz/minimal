@@ -13,7 +13,7 @@ package:
   # product bare, as cpe:2.3:a:prometheus:prometheus:*, so none of them
   # matched, and the Wolfi secdb missed it too.
   name: prometheus
-  version: 3.16.0
+  version: 3.17.0
   epoch: 0
   description: "Minimal Prometheus monitoring server built from source"
   copyright:
@@ -31,7 +31,7 @@ package:
 
 vars:
   # SHA256 checksum of source tarball - updated by update-versions.yml workflow
-  sha256: 2709a3bd43f9d15e0cecfc33ab473d011e2a69ab29265b91398cc1b8561403c0
+  sha256: a55fa2e4434299eea144768fa77a6eef0d3bda52db35927e5b2d48d9bf2383d1
 
 environment:
   contents:
