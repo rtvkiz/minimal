@@ -8,14 +8,14 @@ package:
   # for the image. See docs/onboarding.md "Package naming and scanner
   # visibility" (haproxy-minimal: 0 findings vs haproxy: 14, same version).
   name: victoria-logs
-  version: 1.55.0
+  version: 1.56.0
   epoch: 0
   description: "VictoriaLogs log database built from source via melange."
   copyright:
     - license: Apache-2.0
 
 vars:
-  sha256: 80bdd76a01250991389dc82c48c4d813c44626bf01bff46f0b0811098c57e129
+  sha256: df394b204555e5d805209f9db9695c999bdaaf69cd5a60e5f5c9a94a75d660d9
 
 environment:
   contents:
