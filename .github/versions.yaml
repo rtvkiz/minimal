@@ -185,6 +185,7 @@
     notes: "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/v{version}"
 
 - name: kafka-ui
+  cron-enabled: true   # batch-10d (dispatch-validated on the onboarding branch)
   # batch-10d: the release jar (frontend bundled) is the artifact we pin.
   files: [images/kafka-ui/melange.yaml]
   source: { type: github-releases-latest, repo: kafbat/kafka-ui, strip-v: true }
@@ -194,6 +195,7 @@
     notes: "https://github.com/kafbat/kafka-ui/releases/tag/v{version}"
 
 - name: mockserver
+  cron-enabled: true   # batch-10d (dispatch-validated on the onboarding branch)
   # batch-10d: GitHub releases are tagged mockserver-X.Y.Z (canonical repo name:
   # the resolver does not follow the mock-server/mockserver redirect); the jar is
   # the Maven Central jar-with-dependencies, with the wiremock mirror fallback.
@@ -209,6 +211,7 @@
     notes: "https://github.com/mock-server/mockserver-monorepo/releases/tag/mockserver-{version}"
 
 - name: metabase
+  cron-enabled: true   # batch-10d (dispatch-validated on the onboarding branch)
   # batch-10d. pin-major: 0 is a LICENSE guard, not an LTS hold: Metabase's
   # v0.x builds are the AGPL OSS edition and v1.x the enterprise edition under
   # the Metabase Commercial License. Crossing to 1.x would ship a non-OSS
@@ -223,6 +226,7 @@
     notes: "https://github.com/metabase/metabase/releases/tag/v{version}"
 
 - name: nacos
+  cron-enabled: true   # batch-10d (dispatch-validated on the onboarding branch)
   # batch-10d: the nacos-server release tarball (server jar, plugins, conf/).
   files: [images/nacos/melange.yaml]
   source: { type: github-releases-latest, repo: alibaba/nacos }
