@@ -1,0 +1,51 @@
+# Melange build configuration for minimal mockserver
+# MockServer: HTTP(S) mock server and proxy for testing service dependencies.
+# The official mockserver-netty jar-with-dependencies from Maven Central (the
+# same artifact upstream's image downloads), run on Wolfi's OpenJDK 25 JRE.
+# No compile step. License: Apache-2.0.
+#
+# Upstream's image adds netty-tcnative (BoringSSL) natives per arch; without
+# them Netty uses the JDK's TLS provider, which MockServer supports.
+
+package:
+  # Named `mockserver`, as upstream does (see docs/onboarding.md "Package
+  # naming and scanner visibility"). Wolfi ships no package of this name.
+  name: mockserver
+  version: 9.4.1
+  epoch: 0
+  description: "Minimal MockServer from the official release jar"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of mockserver-netty-{version}-jar-with-dependencies.jar - updated by update-versions.yml
+  sha256: fbe15a44860dfa2b16c120a43813b47c68e9d81a143c012a512ebc0024b43ae3
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  # Maven Central rate-limits shared CI runner IPs (HTTP 429, PR #1326), so
+  # fall back to Google's Maven Central mirror; the sha256 pins the bytes.
+  - runs: |
+      for u in \
+        "https://repo1.maven.org/maven2/org/mock-server/mockserver-netty/${{package.version}}/mockserver-netty-${{package.version}}-jar-with-dependencies.jar" \
+        "https://maven-central.storage-download.googleapis.com/maven2/org/mock-server/mockserver-netty/${{package.version}}/mockserver-netty-${{package.version}}-jar-with-dependencies.jar"; do
+        curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors "$u" -o /home/build/mockserver.jar && break
+      done
+      echo "${{vars.sha256}}  /home/build/mockserver.jar" | sha256sum -c -
+
+  - runs: |
+      install -Dm0644 /home/build/mockserver.jar "${{targets.destdir}}/usr/share/mockserver/mockserver.jar"
+
+  - runs: |
+      echo "Verifying MockServer jar..."
+      unzip -p "${{targets.destdir}}/usr/share/mockserver/mockserver.jar" META-INF/MANIFEST.MF | grep -q 'Main-Class: org.mockserver.cli.Main'

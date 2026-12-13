@@ -1,0 +1,91 @@
+# Development variant of minimal-mockserver.
+# Same MockServer and JRE as prod, plus a shell, apk-tools and HTTP tools.
+#
+# MockServer on :1080 (SERVER_PORT), same contract as mockserver/mockserver:
+# properties from /config/mockserver.properties, extra jars from /libs and
+# /extensions, and any arguments (e.g. -logLevel DEBUG) passed to MockServer.
+# java is launched directly; no shell. Set JVM options with JAVA_TOOL_OPTIONS.
+#
+# CVE-2026-114938 (x86-64 AVX-512 Base64 decoding) is fixed in the JDK this
+# image runs (25.0.5.1+), so like upstream's images it does not need the
+# -XX:-UseBASE64Intrinsics workaround; test.sh asserts the JRE floor.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - mockserver
+    - ca-certificates-bundle
+    - openjdk-25-jre
+    - openjdk-25-default-jvm
+
+    # --- Dev variant minimum (CONVENTIONS.md) ---
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+
+    # --- Debugging ---
+    - curl
+    - jq
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+# The java launcher expands the trailing `*` classpath entries itself.
+entrypoint:
+  command: /usr/lib/jvm/java-25-openjdk/bin/java -Dfile.encoding=UTF-8 -Djava.io.tmpdir=/tmp -XX:MaxRAMPercentage=45.0 -Dmockserver.propertyFile=/config/mockserver.properties -cp /usr/share/mockserver/mockserver.jar:/libs/*:/extensions/* org.mockserver.cli.Main
+
+work-dir: /tmp
+
+environment:
+  HOME: /tmp
+  PATH: /usr/lib/jvm/java-25-openjdk/bin:/usr/bin:/bin
+  JAVA_HOME: /usr/lib/jvm/java-25-openjdk
+  LANG: C.UTF-8
+  SERVER_PORT: "1080"
+
+paths:
+  - path: /config
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /libs
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /extensions
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-mockserver-dev"
+  org.opencontainers.image.description: "Development variant of MockServer from the official release jar on OpenJDK 25"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/mockserver"
+  org.opencontainers.image.licenses: "Apache-2.0"
+
+archs:
+  - x86_64
+  - aarch64

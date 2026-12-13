@@ -184,6 +184,53 @@
     releases: "https://github.com/VictoriaMetrics/VictoriaMetrics/releases"
     notes: "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/v{version}"
 
+- name: kafka-ui
+  # batch-10d: the release jar (frontend bundled) is the artifact we pin.
+  files: [images/kafka-ui/melange.yaml]
+  source: { type: github-releases-latest, repo: kafbat/kafka-ui, strip-v: true }
+  tarball: { url: "https://github.com/kafbat/kafka-ui/releases/download/v{version}/api-v{version}.jar", field: sha256 }
+  links:
+    releases: "https://github.com/kafbat/kafka-ui/releases"
+    notes: "https://github.com/kafbat/kafka-ui/releases/tag/v{version}"
+
+- name: mockserver
+  # batch-10d: GitHub releases are tagged mockserver-X.Y.Z (canonical repo name:
+  # the resolver does not follow the mock-server/mockserver redirect); the jar is
+  # the Maven Central jar-with-dependencies, with the wiremock mirror fallback.
+  files: [images/mockserver/melange.yaml]
+  source: { type: github-releases-latest, repo: mock-server/mockserver-monorepo, strip-prefix: 'mockserver-' }
+  tarball:
+    urls:
+      - "https://repo1.maven.org/maven2/org/mock-server/mockserver-netty/{version}/mockserver-netty-{version}-jar-with-dependencies.jar"
+      - "https://maven-central.storage-download.googleapis.com/maven2/org/mock-server/mockserver-netty/{version}/mockserver-netty-{version}-jar-with-dependencies.jar"
+    field: sha256
+  links:
+    releases: "https://github.com/mock-server/mockserver-monorepo/releases"
+    notes: "https://github.com/mock-server/mockserver-monorepo/releases/tag/mockserver-{version}"
+
+- name: metabase
+  # batch-10d. pin-major: 0 is a LICENSE guard, not an LTS hold: Metabase's
+  # v0.x builds are the AGPL OSS edition and v1.x the enterprise edition under
+  # the Metabase Commercial License. Crossing to 1.x would ship a non-OSS
+  # binary, so it must stay a human decision (the melange verify step also
+  # rejects a jar carrying enterprise code). Unlike helm's pin, this line keeps
+  # updating: OSS releases continue as 0.N.x.
+  files: [images/metabase/melange.yaml]
+  source: { type: github-releases-latest, repo: metabase/metabase, strip-v: true, pin-major: 0 }
+  tarball: { url: "https://downloads.metabase.com/v{version}/metabase.jar", field: sha256 }
+  links:
+    releases: "https://github.com/metabase/metabase/releases"
+    notes: "https://github.com/metabase/metabase/releases/tag/v{version}"
+
+- name: nacos
+  # batch-10d: the nacos-server release tarball (server jar, plugins, conf/).
+  files: [images/nacos/melange.yaml]
+  source: { type: github-releases-latest, repo: alibaba/nacos }
+  tarball: { url: "https://github.com/alibaba/nacos/releases/download/{version}/nacos-server-{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/alibaba/nacos/releases"
+    notes: "https://github.com/alibaba/nacos/releases/tag/{version}"
+
 - name: otelcol
   cron-enabled: true   # wave 1
   files: [images/otelcol/melange.yaml]

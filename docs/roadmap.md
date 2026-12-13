@@ -615,11 +615,11 @@ APKINDEX. Harbor (9f) is still open from Wave 7 and is its own effort.
 | 10b | k6 | 37M | AGPL-3.0 | Go; Wolfi stuck at 2.0.0 (upstream 2.4) | merged #1326 |
 | 10c | vmagent, vmalert, vmauth | 133M / 32M / 6M | Apache-2.0 | Go, same tarball as victoria-metrics (single-node build only today) | merged #1327 |
 | 10c | vminsert, vmselect, vmstorage | 23M / 23M / 26M | Apache-2.0 | Go, the `-cluster` tag of the same repo | merged #1327 |
-| 10d | jenkins-inbound-agent | 524M | MIT | `agent.jar` + launcher on our JRE | |
-| 10d | kafka-ui (kafbat) | 450M* | Apache-2.0 | release jar with the UI built in; *pulls are the abandoned provectus original | |
-| 10d | metabase | 282M | AGPL-3.0 | OSS jar with the UI built in | |
-| 10d | mockserver | 133M | Apache-2.0 | release jar | |
-| 10d | nacos | 37M | Apache-2.0 | release tarball | |
+| 10d | jenkins-inbound-agent | 524M | MIT | `agent.jar` + launcher on our JRE | **deferred** — remoting does not read `JENKINS_*` env itself (upstream's bash `jenkins-agent` maps them; the Kubernetes plugin depends on it) and agents run `sh` steps, so prod needs a shell exception; remoting versions (`3398.v6017b_7079644`) also need a versions.yaml mapping to an apk version |
+| 10d | kafka-ui (kafbat) | 450M* | Apache-2.0 | release jar with the UI built in; *pulls are the abandoned provectus original | batch 10d |
+| 10d | metabase | 282M | AGPL-3.0 | OSS jar with the UI built in; `pin-major: 0` keeps it off the v1.x enterprise (commercial) line | batch 10d |
+| 10d | mockserver | 133M | Apache-2.0 | release jar | batch 10d |
+| 10d | nacos | 37M | Apache-2.0 | release tarball; upstream's env names appended to the shipped config; RocksDB needs libstdc++ | batch 10d |
 | 10e | certbot | 339M | Apache-2.0 | Python venv (azure-cli pattern) | |
 | 10e | locust | 285M | MIT | Python venv; web UI ships in the wheel | |
 | 10e | swagger-ui | 104M | Apache-2.0 | prebuilt `swagger-ui-dist` on our nginx | |
