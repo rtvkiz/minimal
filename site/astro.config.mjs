@@ -81,7 +81,9 @@ const legacyImageRedirects = (() => {
     const raw = JSON.parse(readFileSync('./src/data/images.json', 'utf8'));
     for (const img of (Array.isArray(raw) ? raw : raw.images ?? [])) {
       if (img?.slug && img?.name && img.slug !== img.name) {
-        out[`/images/${img.name}`] = `/images/${img.slug}`;
+        // Trailing slash: the target is canonically /images/<slug>/, and GitHub
+        // Pages answers the slashless form with a 301 — an extra hop otherwise.
+        out[`/images/${img.name}`] = `/images/${img.slug}/`;
       }
     }
   } catch { /* data not generated yet: emit no redirects rather than guess */ }
@@ -94,7 +96,7 @@ const legacyImageRedirects = (() => {
 // the URL is still linked and indexed for "Minimus alternative", so send it to
 // the migration guide rather than letting it 404.
 const retiredRedirects = {
-  '/compare/minimus': '/blog/migrating-from-minimus-to-minimal',
+  '/compare/minimus': '/blog/migrating-from-minimus-to-minimal/',
 };
 
 const siteRedirects = { ...legacyImageRedirects, ...retiredRedirects };

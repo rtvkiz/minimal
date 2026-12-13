@@ -9,7 +9,9 @@ import { dataset, images, imageHref, zeroCveImages } from '../../lib/catalog';
 const items = zeroCveImages().sort((a, b) => a.displayName.localeCompare(b.displayName));
 const scanned = images.filter((i) => i.vulnerabilities !== null).length;
 
-const title = 'Container images with zero known CVEs — free and signed';
+// Phrased as people search it: "zero cve container images" and "no cve container
+// images" are the queries this page already ranks for.
+const title = 'Zero-CVE container images — free, hardened, no known CVEs';
 const description = items.length
   ? `${items.length} free, hardened container images whose latest Grype scan found no known CVEs. Rescanned on every daily rebuild, signed, with SBOM and provenance.`
   : 'Free, hardened container images whose latest Grype scan found no known CVEs, rescanned on every daily rebuild.';
