@@ -45,9 +45,6 @@ environment:
       - busybox
       - ca-certificates-bundle
       - curl
-      # Only to `nginx -t` the shipped config in the verify step.
-      - nginx-mainline
-      - nginx-mainline-mime-types
 
 pipeline:
   - runs: |
@@ -227,7 +224,6 @@ subpackages:
           }
           NGINX
           sed -i 's/^          //' "${{targets.subpkgdir}}/etc/nginx/nginx.conf"
-
-      - runs: |
-          echo "Verifying nginx config..."
-          nginx -t -c "${{targets.subpkgdir}}/etc/nginx/nginx.conf"
+          # Validated by test.sh (`nginx -t` in the assembled image), not here:
+          # melange runs as root in CI, where nginx -t wants the absent
+          # `nginx` user; the image runs as 65532 and never switches users.
