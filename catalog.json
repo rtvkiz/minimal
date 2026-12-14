@@ -3081,6 +3081,71 @@
       "seo_noun": "service registry",
       "summary": "Shell-less Nacos server on OpenJDK 25, from the official release.",
       "description": "Nacos service discovery, configuration management and service registry, the official server release on OpenJDK 25. Shell-less, non-root, auth on by default."
+    },
+    {
+      "name": "certbot",
+      "category": "Web Servers & Proxies",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "certbot",
+      "upstream_url": "https://certbot.eff.org",
+      "seo_noun": "ACME client",
+      "summary": "Shell-less certbot ACME client built from source via melange.",
+      "description": "Certbot, the EFF's ACME client for Let's Encrypt TLS certificates, with standalone and webroot authenticators. Shell-less, non-root, pinned dependencies."
+    },
+    {
+      "name": "locust",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "locust",
+      "upstream_url": "https://locust.io",
+      "seo_noun": "load testing tool",
+      "summary": "Shell-less Locust load testing framework built from source via melange.",
+      "description": "Locust load testing framework: Python locustfiles, a web UI on :8089 and master/worker runs. Shell-less, non-root, with uv.lock-pinned dependencies."
+    },
+    {
+      "name": "swagger-ui",
+      "category": "Web Servers & Proxies",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "swagger-ui",
+      "upstream_url": "https://swagger.io/tools/swagger-ui/",
+      "seo_noun": "OpenAPI viewer",
+      "summary": "Shell-less Swagger UI on nginx, from the prebuilt swagger-ui-dist release.",
+      "description": "Swagger UI for browsing and trying OpenAPI specs, served by nginx on :8080 from a mounted spec or config file. Shell-less, non-root, read-only root ready."
+    },
+    {
+      "name": "element-web",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "element-web",
+      "upstream_url": "https://element.io",
+      "seo_noun": "Matrix client",
+      "summary": "Shell-less Element Web on nginx, from the official release tarball.",
+      "description": "Element Web, the Matrix chat and collaboration client, served by nginx on :8080 with a mounted config.json. Shell-less, non-root, read-only root ready."
+    },
+    {
+      "name": "roundcube",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "roundcubemail",
+      "upstream_url": "https://roundcube.net",
+      "seo_noun": "webmail",
+      "summary": "Shell-less Roundcube Webmail on PHP-FPM, from the official complete release.",
+      "description": "Roundcube Webmail IMAP client on PHP-FPM 8.4, configured from upstream's ROUNDCUBEMAIL_* env with SQLite by default. Shell-less, non-root, read-only code."
     }
   ]
 }

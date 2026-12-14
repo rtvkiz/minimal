@@ -1,0 +1,109 @@
+# Locust (load testing framework), installed from the locust wheel published
+# to PyPI, which already carries the built web UI (upstream's Dockerfile
+# builds it with yarn, then installs the same wheel).
+#
+# DETERMINISM. Upstream locks its dependency closure in uv.lock. That file is
+# read from the release tag's source archive and exported (runtime
+# dependencies only, no dev groups) to a constraints file, so every version
+# the lock pins is fixed for a given package.version rather than floating with
+# PyPI. Two digests move together on a bump: the wheel and the tag archive
+# (versions.yaml `tarballs`, airflow precedent).
+#
+# PYTHON LINE. python-3.14, the line upstream's own image uses
+# (python:3.14-slim). Wolfi's python-3.14 keeps receiving patch releases,
+# which the daily rebuild picks up.
+package:
+  name: locust
+  version: 2.48.0
+  epoch: 0
+  description: "Developer-friendly load testing framework with a web UI"
+  copyright:
+    - license: MIT
+  dependencies:
+    # Wolfi ships no locust today; guard against one appearing at a higher
+    # version and replacing this build (apko resolves top-level names by
+    # version across all repositories).
+    provider-priority: 100
+    runtime:
+      - python-3.14
+
+vars:
+  sha256: b845b08e87d98100e3f7603836848b92c117938560297c1f46874ec6207d91e6
+  source-sha256: 0f0c091b681e7e08c3f60605049d01e8d82e021cb6d0e1350d40eaf9e6866b15
+  python: "3.14"
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      # gevent/geventhttpclient/pyzmq ship no wheel for every arch/Python
+      # pair (upstream's Dockerfile adds gcc on arm64 for the same reason).
+      - build-base
+      - python-3.14
+      - python-3.14-dev
+      - py3.14-pip
+      - uv
+
+pipeline:
+  - runs: |
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://files.pythonhosted.org/packages/py3/l/locust/locust-${{package.version}}-py3-none-any.whl" \
+        -o /home/build/locust-${{package.version}}-py3-none-any.whl
+      echo "${{vars.sha256}}  /home/build/locust-${{package.version}}-py3-none-any.whl" | sha256sum -c -
+
+      mkdir -p /home/build/locust-src
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/locustio/locust/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/locust-src.tar.gz
+      echo "${{vars.source-sha256}}  /home/build/locust-src.tar.gz" | sha256sum -c -
+      tar xzf /home/build/locust-src.tar.gz -C /home/build/locust-src --strip-components=1
+      rm /home/build/locust-src.tar.gz
+
+  - runs: |
+      # Runtime closure from the lock: no default groups (build/test/lint),
+      # no extras, and not the project itself (the wheel is installed below).
+      cd /home/build/locust-src
+      uv export --frozen --no-default-groups --no-emit-project --no-hashes \
+        --python ${{vars.python}} -o /home/build/constraints.txt
+      grep -q '^gevent==' /home/build/constraints.txt
+
+      # Build the venv at its FINAL runtime path, not inside destdir: a venv
+      # is not relocatable, its scripts carry absolute shebangs.
+      python${{vars.python}} -m venv /opt/locust
+      /opt/locust/bin/pip install --no-cache-dir --upgrade pip
+      uv pip install --python /opt/locust/bin/python --no-cache \
+        "/home/build/locust-${{package.version}}-py3-none-any.whl" \
+        --constraint /home/build/constraints.txt
+      /opt/locust/bin/pip check
+
+  - runs: |
+      # Trim what locust never reads: test trees and bytecode caches carry
+      # scanner findings without ever being imported. pip stays: locustfiles
+      # often need an extra library, and a derived image adds it with
+      # `pip install` into this venv (upstream's documented extension path).
+      find /opt/locust -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
+      find /opt/locust -type d -name 'tests' -prune -exec rm -rf {} + 2>/dev/null || true
+      find /opt/locust -type f -name '*.pyc' -delete 2>/dev/null || true
+      # uv leaves a world-writable (0666) .lock in the venv root; melange's
+      # worldwrite linter rejects it, and nothing reads it at runtime.
+      rm -f /opt/locust/.lock
+
+      mkdir -p "${{targets.destdir}}/opt"
+      cp -a /opt/locust "${{targets.destdir}}/opt/locust"
+
+      # Relative symlink — an absolute one dangles during melange's verify step.
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      ln -sf ../../opt/locust/bin/locust "${{targets.destdir}}/usr/bin/locust"
+
+  - runs: |
+      echo "Verifying locust build..."
+      /opt/locust/bin/locust --version 2>&1 | grep -q "^locust ${{package.version}} "
+      # The web UI ships inside the wheel; without it :8089 serves nothing.
+      test -f "${{targets.destdir}}"/opt/locust/lib/python${{vars.python}}/site-packages/locust/webui/dist/index.html
+      head -1 "${{targets.destdir}}/opt/locust/bin/locust" | grep -q '^#!/opt/locust/bin/python'
