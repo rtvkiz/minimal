@@ -236,6 +236,7 @@
     notes: "https://github.com/alibaba/nacos/releases/tag/{version}"
 
 - name: certbot
+  cron-enabled: true   # batch-10e (dispatch-validated on the onboarding branch)
   # batch-10e: the tag archive carries acme/, certbot/ and upstream's pinned
   # tools/requirements.txt, so one digest covers the code and the closure.
   files: [images/certbot/melange.yaml]
@@ -246,6 +247,7 @@
     notes: "https://github.com/certbot/certbot/releases/tag/v{version}"
 
 - name: locust
+  cron-enabled: true   # batch-10e (dispatch-validated on the onboarding branch)
   # batch-10e: TWO digests move together (airflow precedent): the PyPI wheel
   # (web UI built in) and the tag archive whose uv.lock pins the closure.
   files: [images/locust/melange.yaml]
@@ -258,6 +260,7 @@
     notes: "https://github.com/locustio/locust/releases/tag/{version}"
 
 - name: swagger-ui
+  cron-enabled: true   # batch-10e (dispatch-validated on the onboarding branch)
   # batch-10e: swagger-ui-dist on npm is the prebuilt dist/ upstream publishes
   # with every release (the same files its Docker image copies).
   files: [images/swagger-ui/melange.yaml]
@@ -268,6 +271,7 @@
     notes: "https://github.com/swagger-api/swagger-ui/releases/tag/v{version}"
 
 - name: element-web
+  cron-enabled: true   # batch-10e (dispatch-validated on the onboarding branch)
   # batch-10e: github-tags, not releases-latest: the repo also publishes
   # non-prerelease module/<name>/vX releases that can take the "latest" flag.
   # The strict pattern skips those and the -rc tags.
@@ -279,6 +283,7 @@
     notes: "https://github.com/element-hq/element-web/releases/tag/v{version}"
 
 - name: roundcube
+  cron-enabled: true   # batch-10e (dispatch-validated on the onboarding branch)
   # batch-10e: github-tags (numeric sort), not releases-latest: upstream ships
   # the 1.6 LTS line alongside 1.7, often minutes apart, so "latest" can name
   # the older line. Tags are bare (1.7.7).
