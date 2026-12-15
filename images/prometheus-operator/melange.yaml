@@ -11,7 +11,7 @@ package:
   # Named exactly what upstream calls it, not `prometheus-operator-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: prometheus-operator
-  version: 0.95.2
+  version: 0.96.0
   epoch: 0
   description: "Minimal Prometheus Operator built from source"
   copyright:
@@ -23,7 +23,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 1e3846889baae811aef006e387b883c77db8875dd5c3734f8c9e84de06575c17
+  sha256: 54fd30281f23a5b5b5283aacc8c98d7d84b762c85e2a5707dc6e15af7458d90b
 
 environment:
   contents:
