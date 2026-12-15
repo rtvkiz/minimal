@@ -10,7 +10,7 @@ package:
   # Wolfi secdb either, so both of grype's matchers missed every CVE for this
   # package.
   name: fluent-bit
-  version: 5.2.1
+  version: 5.2.2
   epoch: 0
   description: "Minimal Fluent Bit log processor built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: c0673382fdbf220a35216dbe70521333e0d1f1da9acc70a76dc3f765b4ab1d08
+  sha256: 197b4a9ed7a0ca75ad7aa3cf19f376b3b1191b8d1d8ff215f85f6ebcbec411c2
 
 environment:
   contents:
