@@ -16,7 +16,7 @@ package:
   # Named `gitlab-runner-helper`, upstream's binary name (see docs/onboarding.md
   # "Package naming and scanner visibility").
   name: gitlab-runner-helper
-  version: 19.6.2
+  version: 19.7.0
   epoch: 0
   description: "Minimal GitLab Runner helper built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of gitlab-runner source tarball (same as images/gitlab-runner) - updated by update-versions.yml workflow
-  sha256: ccf7bdb1c49fcf1f4937b124f16c23b1b21e4adefbdbcd03c7457db911ea8f79
+  sha256: dfe87b5f34afc328e24f127ebddea589dc430a6a39b2fcc3f2230c77bee6b035
 
 environment:
   contents:
