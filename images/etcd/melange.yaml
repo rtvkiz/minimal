@@ -9,7 +9,7 @@ package:
   # ...). NVD indexes this product bare, as cpe:2.3:a:etcd:etcd:*, so none of
   # them matched, and the Wolfi secdb missed it too.
   name: etcd
-  version: 3.7.4
+  version: 3.7.5
   epoch: 0
   description: "Minimal etcd distributed key-value store built from source"
   copyright:
@@ -26,7 +26,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: b0282ec3148c7cb379ac345efd92d7bc06888f656e6f0902c75918a65d796a76
+  sha256: 72b30c41368ccc58560e7daee3069becdfad57c1923c85a1025d79bf424ef60f
 
 environment:
   contents:
