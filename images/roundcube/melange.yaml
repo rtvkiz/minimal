@@ -1,0 +1,222 @@
+# Roundcube Webmail, from the official "complete" release tarball (vendor/
+# and the bundled JS dependencies already resolved), on Wolfi's PHP-FPM.
+#
+# Roundcube is interpreted PHP, so there is no compile step: this recipe pins
+# the release by digest, strips what a served install must not expose, and
+# authors a config.inc.php that reads the environment, the drupal pattern.
+#
+# CONFIGURATION WITHOUT A SHELL. Upstream's image writes
+# config.docker.inc.php from ROUNDCUBEMAIL_* variables in a bash entrypoint.
+# PHP reads the environment itself, so a static config.inc.php maps the same
+# variable names (and the same /run/secrets/roundcube_* files) at request
+# time, keeping the image shell-less and the code read-only. Differences:
+#   - des_key: ROUNDCUBEMAIL_DES_KEY (or the secret), else a random key
+#     generated once and kept beside the SQLite database (upstream writes a
+#     random one into its generated config).
+#   - DB schema: SQLite initialises itself on first connect (rcube_db_sqlite);
+#     for MySQL/PostgreSQL run `bin/initdb.sh --dir=SQL --update` once per
+#     release with the php entrypoint (upstream runs it on every start).
+#   - Not supported (each needs a shell or a package manager at start):
+#     ROUNDCUBEMAIL_COMPOSER_PLUGINS, ROUNDCUBEMAIL_ASPELL_DICTS, installing a
+#     missing skin, pspell spellchecking (use ROUNDCUBEMAIL_SPELLCHECK_URI).
+#
+# Package named for upstream's project and tarball (roundcubemail); the image
+# is minimal-roundcube.
+package:
+  name: roundcubemail
+  version: 1.7.7
+  epoch: 0
+  description: "Roundcube Webmail IMAP client from the official complete release"
+  copyright:
+    - license: GPL-3.0-or-later
+  dependencies:
+    # Wolfi ships no roundcube today; guard against one appearing at a higher
+    # version and replacing this build (apko resolves top-level names by
+    # version across all repositories).
+    provider-priority: 100
+
+vars:
+  sha256: cc9358a27cda7b3e62c4b6758897bc0f132fe58420d02b2e842be7e10a1dd3fb
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      # Only to lint the generated PHP in the verify step.
+      - php-8.4
+
+pipeline:
+  - runs: |
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/roundcube/roundcubemail/releases/download/${{package.version}}/roundcubemail-${{package.version}}-complete.tar.gz" \
+        -o /home/build/roundcube.tar.gz
+      echo "${{vars.sha256}}  /home/build/roundcube.tar.gz" | sha256sum -c -
+
+  - runs: |
+      # /usr/share/roundcubemail, not upstream's /var/www/html: /var must not
+      # exist in the destdir (melange's SBOM step writes there after the
+      # sandbox exits). The apko config links /var/www/html here, so upstream's
+      # FPM examples (SCRIPT_FILENAME /var/www/html/public_html/...) still apply.
+      R="${{targets.destdir}}/usr/share/roundcubemail"
+      mkdir -p "$R"
+      tar xzf /home/build/roundcube.tar.gz -C "$R" --strip-components=1
+      cd "$R"
+      # The web installer is disabled by default but still ships; nothing at
+      # runtime needs it. CHANGELOG/README state the exact version to anyone
+      # who requests them; Makefile and the Apache .htaccess files are dead
+      # weight behind PHP-FPM.
+      rm -rf installer public_html/installer.php
+      rm -f CHANGELOG.md README.md INSTALL UPGRADING Makefile .htaccess public_html/.htaccess
+      # temp/ and logs/ are unused: temp_dir points at /tmp, logs go to stdout.
+      rm -rf temp logs
+      # Upstream's own sample configs; config.inc.php below replaces them.
+      rm -f config/config.inc.php.sample
+
+  - runs: |
+      # NB: every line below carries the block's 6-space indent, including the
+      # heredoc terminator. YAML strips that common indent before bash sees it.
+      cat > "${{targets.destdir}}/usr/share/roundcubemail/config/config.inc.php" <<'PHP'
+      <?php
+      /**
+       * Environment-driven Roundcube configuration.
+       * Reads the ROUNDCUBEMAIL_* variables and /run/secrets/roundcube_* files
+       * upstream's image documents; nothing is baked in.
+       */
+      $_rc_env = static function (string $name, $default = null) {
+          $v = getenv($name);
+          return ($v === false || $v === '') ? $default : $v;
+      };
+      $_rc_secret = static function (string $name, string $secret) use ($_rc_env) {
+          $file = '/run/secrets/' . $secret;
+          if (is_readable($file)) {
+              return trim(file_get_contents($file));
+          }
+          return $_rc_env($name);
+      };
+
+      $config = [];
+
+      // Database: an explicit DSN wins, else MySQL/PostgreSQL from parts,
+      // else a local SQLite file (upstream's defaults for each).
+      $_rc_dsn = $_rc_env('ROUNDCUBEMAIL_DSNW');
+      $_rc_type = $_rc_env('ROUNDCUBEMAIL_DB_TYPE', 'sqlite');
+      $_rc_dbdir = $_rc_env('ROUNDCUBEMAIL_DB_DIR', '/var/roundcube/db');
+      if ($_rc_dsn === null && ($_rc_type === 'pgsql' || $_rc_type === 'mysql')) {
+          $pg = $_rc_type === 'pgsql';
+          $host = $_rc_env('ROUNDCUBEMAIL_DB_HOST', $pg ? 'postgres' : 'mysql');
+          $port = $_rc_env('ROUNDCUBEMAIL_DB_PORT', $pg ? '5432' : '3306');
+          // rcube_db::parse_dsn() rawurldecode()s credentials, so encode them:
+          // a password with '@', ':' or '/' would otherwise split the DSN.
+          $user = rawurlencode($_rc_secret('ROUNDCUBEMAIL_DB_USER', 'roundcube_db_user') ?? 'roundcube');
+          $pass = rawurlencode($_rc_secret('ROUNDCUBEMAIL_DB_PASSWORD', 'roundcube_db_password') ?? '');
+          $name = $_rc_env('ROUNDCUBEMAIL_DB_NAME', 'roundcubemail');
+          $addr = str_starts_with($host, 'unix') ? $host : "{$host}:{$port}";
+          $_rc_dsn = "{$_rc_type}://{$user}:{$pass}@{$addr}/{$name}";
+      } elseif ($_rc_dsn === null) {
+          $name = $_rc_env('ROUNDCUBEMAIL_DB_NAME', 'sqlite');
+          $_rc_dsn = "sqlite:///{$_rc_dbdir}/{$name}.db?mode=0640";
+      }
+      $config['db_dsnw'] = $_rc_dsn;
+      $config['db_dsnr'] = $_rc_env('ROUNDCUBEMAIL_DSNR', '');
+
+      $config['imap_host'] = $_rc_env('ROUNDCUBEMAIL_DEFAULT_HOST', 'localhost') . ':' . $_rc_env('ROUNDCUBEMAIL_DEFAULT_PORT', '143');
+      $config['smtp_host'] = $_rc_env('ROUNDCUBEMAIL_SMTP_SERVER', 'localhost') . ':' . $_rc_env('ROUNDCUBEMAIL_SMTP_PORT', '587');
+      $config['username_domain'] = $_rc_env('ROUNDCUBEMAIL_USERNAME_DOMAIN', '');
+      $config['skin'] = $_rc_env('ROUNDCUBEMAIL_SKIN', 'elastic');
+      $config['request_path'] = $_rc_env('ROUNDCUBEMAIL_REQUEST_PATH', '/');
+      $config['plugins'] = array_values(array_filter(array_unique(
+          preg_split('/[\s,]+/', $_rc_env('ROUNDCUBEMAIL_PLUGINS', 'archive,zipdownload'))
+      )));
+      $config['zipdownload_selection'] = true;
+
+      // Temp files live under /tmp (the only writable tree besides the data
+      // directory), created on demand so a tmpfs over /tmp works.
+      $config['temp_dir'] = $_rc_env('ROUNDCUBEMAIL_TEMP_DIR', '/tmp/roundcube-temp');
+      if (!is_dir($config['temp_dir'])) {
+          @mkdir($config['temp_dir'], 0700, true);
+      }
+      // PHP-FPM forwards worker stdout to the container log.
+      $config['log_driver'] = 'stdout';
+
+      // pspell is not installed; spellchecking only through a remote service.
+      $config['enable_spellcheck'] = false;
+      if (($uri = $_rc_env('ROUNDCUBEMAIL_SPELLCHECK_URI')) !== null) {
+          $config['enable_spellcheck'] = true;
+          $config['spellcheck_engine'] = 'googie';
+          $config['spellcheck_uri'] = $uri;
+      }
+
+      if (($secret = $_rc_secret('ROUNDCUBEMAIL_OAUTH_CLIENT_SECRET', 'roundcube_oauth_client_secret')) !== null) {
+          $config['oauth_client_secret'] = $secret;
+      }
+
+      if (in_array('enigma', $config['plugins'], true)) {
+          $config['enigma_pgp_homedir'] = '/var/roundcube/enigma';
+      }
+
+      // des_key encrypts the IMAP password kept in the session. It must be
+      // stable across restarts and identical on every replica: set it, or let
+      // the first request generate one beside the SQLite database. link() is
+      // atomic, so concurrent FPM workers agree on a single key.
+      $_rc_key = $_rc_secret('ROUNDCUBEMAIL_DES_KEY', 'roundcube_des_key');
+      if ($_rc_key === null) {
+          $keyfile = $_rc_dbdir . '/.des_key';
+          if (!is_file($keyfile) && is_writable($_rc_dbdir)) {
+              $tmp = tempnam($_rc_dbdir, '.des_key');
+              file_put_contents($tmp, substr(base64_encode(random_bytes(24)), 0, 24));
+              chmod($tmp, 0600);
+              @link($tmp, $keyfile);
+              unlink($tmp);
+          }
+          $_rc_key = is_readable($keyfile) ? trim(file_get_contents($keyfile)) : null;
+      }
+      if ($_rc_key !== null) {
+          $config['des_key'] = $_rc_key;
+      }
+
+      // Extra configuration, upstream's mount point: every *.php file in
+      // /var/roundcube/config is included last and may override anything.
+      foreach (glob('/var/roundcube/config/*.php') ?: [] as $_rc_file) {
+          include $_rc_file;
+      }
+      PHP
+      chmod 0644 "${{targets.destdir}}/usr/share/roundcubemail/config/config.inc.php"
+
+  - runs: |
+      # Upload limits from the environment: PHP-FPM expands ${VAR} in pool
+      # files, so ROUNDCUBEMAIL_UPLOAD_MAX_FILESIZE (default set in the apko
+      # config) needs no shell. The rest mirrors upstream's php.ini.
+      mkdir -p "${{targets.destdir}}/etc/php/php-fpm.d" "${{targets.destdir}}/etc/php/conf.d"
+      cat > "${{targets.destdir}}/etc/php/php-fpm.d/zz-roundcube.conf" <<'EOF'
+      [www]
+      php_admin_value[upload_max_filesize] = ${ROUNDCUBEMAIL_UPLOAD_MAX_FILESIZE}
+      php_admin_value[post_max_size] = ${ROUNDCUBEMAIL_UPLOAD_MAX_FILESIZE}
+      EOF
+      cat > "${{targets.destdir}}/etc/php/conf.d/zz-roundcube.ini" <<'EOF'
+      memory_limit = 64M
+      session.auto_start = 0
+      expose_php = Off
+      date.timezone = UTC
+      EOF
+      sed -i 's/^      //' "${{targets.destdir}}/etc/php/php-fpm.d/zz-roundcube.conf" "${{targets.destdir}}/etc/php/conf.d/zz-roundcube.ini"
+
+  - runs: |
+      echo "Verifying Roundcube payload..."
+      R="${{targets.destdir}}/usr/share/roundcubemail"
+      # RCMAIL_VERSION is the authoritative statement of what shipped.
+      grep -q "define('RCMAIL_VERSION', '${{package.version}}')" "$R/program/include/iniset.php"
+      test -f "$R/public_html/index.php"
+      test -f "$R/public_html/static.php"
+      test -f "$R/vendor/autoload.php"
+      test -f "$R/SQL/sqlite.initial.sql"
+      php -l "$R/config/config.inc.php"
+      head -c 5 "$R/config/config.inc.php" | grep -qx '<?php'
+      # Assert the strip actually happened.
+      test ! -e "$R/installer"
+      test ! -e "$R/CHANGELOG.md"

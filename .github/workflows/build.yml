@@ -238,7 +238,12 @@ jobs:
             {"name":"kafka-ui","variants":["prod","dev"]},
             {"name":"mockserver","variants":["prod","dev"]},
             {"name":"metabase","variants":["prod","dev"]},
-            {"name":"nacos","variants":["prod","dev"]}
+            {"name":"nacos","variants":["prod","dev"]},
+            {"name":"certbot","variants":["prod","dev"]},
+            {"name":"locust","variants":["prod","dev"]},
+            {"name":"swagger-ui","variants":["prod","dev"]},
+            {"name":"element-web","variants":["prod","dev"]},
+            {"name":"roundcube","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},

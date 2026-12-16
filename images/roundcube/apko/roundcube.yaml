@@ -1,0 +1,133 @@
+# Minimal Roundcube image - Roundcube Webmail on PHP-FPM 8.4
+# PHP-FPM on :9000 speaks FastCGI and expects a web server in front
+# (upstream's `fpm` variant; our nginx image pairs directly). Roundcube 1.7
+# serves skins and plugin assets through public_html/static.php, so the web
+# server needs no copy of the code - every request goes to FastCGI with
+# SCRIPT_FILENAME under /var/www/html/public_html (index.php, static.php).
+#
+# Configured with upstream's ROUNDCUBEMAIL_* variables (DEFAULT_HOST,
+# SMTP_SERVER, DB_TYPE/HOST/USER/PASSWORD/NAME, DES_KEY, PLUGINS, SKIN, ...)
+# and /run/secrets/roundcube_* files, read by an env-driven config.inc.php;
+# extra *.php config goes in /var/roundcube/config. SQLite in
+# /var/roundcube/db is the default and initialises itself; for MySQL or
+# PostgreSQL create the schema once per release:
+#   docker run --rm -e ROUNDCUBEMAIL_DB_TYPE=pgsql ... \
+#     --entrypoint /usr/bin/php IMAGE bin/initdb.sh --dir=SQL --update
+#
+# PHP 8.4: the line upstream's image uses (php:8.4-fpm).
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - roundcubemail
+    - php-8.4-fpm
+    - php-8.4-fpm-config
+    # CLI for bin/initdb.sh, bin/updatedb.sh and bin/cleandb.sh.
+    - php-8.4
+    # installer/check.php's required extensions (pcre, session, json and
+    # filter are compiled into Wolfi's php-8.4), then its optional ones minus
+    # imagick (ImageMagick for thumbnail resizing; gd covers it).
+    - php-8.4-dom
+    - php-8.4-xml
+    - php-8.4-intl
+    - php-8.4-pdo
+    - php-8.4-mbstring
+    - php-8.4-openssl
+    - php-8.4-ctype
+    - php-8.4-curl
+    - php-8.4-fileinfo
+    - php-8.4-exif
+    - php-8.4-iconv
+    - php-8.4-ldap
+    - php-8.4-gd
+    - php-8.4-xmlwriter
+    - php-8.4-zip
+    - php-8.4-opcache
+    # One PDO driver per database Roundcube supports. mysqlnd explicitly:
+    # without it pdo_mysql fails to load (only a startup warning).
+    - php-8.4-mysqlnd
+    - php-8.4-pdo_mysql
+    - php-8.4-pdo_pgsql
+    - php-8.4-pdo_sqlite
+    - ca-certificates-bundle
+    - tini
+
+accounts:
+  groups:
+    - groupname: roundcube
+      gid: 65532
+  users:
+    - username: roundcube
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /sbin/tini -- /usr/bin/php-fpm --nodaemonize
+
+work-dir: /usr/share/roundcubemail
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /tmp
+  # Read by the PHP-FPM pool file (upload_max_filesize and post_max_size).
+  ROUNDCUBEMAIL_UPLOAD_MAX_FILESIZE: 5M
+
+paths:
+  # Upstream's install path, so FPM examples written for it apply unchanged.
+  - path: /var/www
+    type: directory
+    uid: 0
+    gid: 0
+    permissions: 0o755
+  # permissions is required: apko's chmod follows the link, and an unset
+  # mode leaves the install directory itself at 0000.
+  - path: /var/www/html
+    type: symlink
+    source: /usr/share/roundcubemail
+    permissions: 0o755
+  # SQLite database and the generated des_key - the volume to keep.
+  - path: /var/roundcube
+    type: directory
+    uid: 0
+    gid: 0
+    permissions: 0o755
+  - path: /var/roundcube/db
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o750
+  # Mount extra *.php config here (read-only is fine).
+  - path: /var/roundcube/config
+    type: directory
+    uid: 0
+    gid: 0
+    permissions: 0o755
+  # enigma plugin keyring (only used if the plugin is enabled).
+  - path: /var/roundcube/enigma
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o700
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-roundcube"
+  org.opencontainers.image.description: "Hardened shell-less Roundcube Webmail (PHP-FPM) from the official complete release"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/roundcube"
+  org.opencontainers.image.licenses: "GPL-3.0-or-later"
+
+archs:
+  - x86_64
+  - aarch64

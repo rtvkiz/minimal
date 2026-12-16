@@ -1,0 +1,229 @@
+# Swagger UI, from the prebuilt swagger-ui-dist package that upstream
+# publishes to npm (the same dist/ its own Docker image copies), served by
+# Wolfi's nginx.
+#
+# CONFIGURATION WITHOUT A SHELL. Upstream's image rewrites
+# swagger-initializer.js from environment variables at start (a node
+# configurator plus sed in a shell entrypoint). Wolfi's nginx has no njs to
+# read the environment, so this build uses mounted files instead, resolved by
+# nginx per request:
+#   /app/swagger-config.json  any SwaggerUI option (url, urls, oauth2, ...),
+#                             loaded through SwaggerUI's own `configUrl`
+#   /app/swagger.json|.yaml   a local spec, shown when no config is mounted
+#                             (upstream's default SWAGGER_JSON path)
+#   neither                   the petstore demo, as upstream
+# Every *.json/*.yaml under /app is served, so split specs ($ref) resolve,
+# like upstream's SWAGGER_ROOT.
+#
+# Two packages, the harbor-portal split:
+#   swagger-ui              /usr/share/nginx/html (the static UI)
+#   swagger-ui-nginx-config /etc/nginx/nginx.conf - provides the virtual
+#                           `nginx-config` nginx-mainline depends on.
+package:
+  name: swagger-ui
+  version: 5.36.0
+  epoch: 0
+  description: "Swagger UI static assets for browsing OpenAPI specifications"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi ships no swagger-ui today; guard against one appearing at a higher
+    # version and replacing this build (apko resolves top-level names by
+    # version across all repositories).
+    provider-priority: 100
+
+vars:
+  sha256: 685a2b38b5d6eab2dbc096a8596db11cc7409cdb671d2e3bec8f9b017d0d566b
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/dist
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-${{package.version}}.tgz" \
+        -o /home/build/swagger-ui-dist.tgz
+      echo "${{vars.sha256}}  /home/build/swagger-ui-dist.tgz" | sha256sum -c -
+      tar xzf /home/build/swagger-ui-dist.tgz -C /home/build/dist --strip-components=1
+
+  - runs: |
+      cd /home/build/dist
+      # Keep what index.html loads. The CommonJS/ESM builds (swagger-ui.js,
+      # swagger-ui-es-bundle*.js) and index.js/absolute-path.js/package.json
+      # are for bundlers and Node, never fetched by a browser; source maps and
+      # build-size logs are dead weight.
+      rm -f ./*.map log.*.txt README.md package.json index.js absolute-path.js \
+        swagger-ui.js swagger-ui-es-bundle.js swagger-ui-es-bundle-core.js \
+        swagger-ui-es-bundle.js.LICENSE.txt swagger-ui-es-bundle-core.js.LICENSE.txt
+
+      # The stock initializer hardcodes the petstore URL. Load configuration
+      # through SwaggerUI's own configUrl instead; nginx answers it from the
+      # mounted files (see the header). Options in the fetched config take
+      # precedence over the ones below.
+      cat > swagger-initializer.js <<'JS'
+      window.onload = function() {
+        window.ui = SwaggerUIBundle({
+          configUrl: "./swagger-config.json",
+          dom_id: '#swagger-ui',
+          deepLinking: true,
+          presets: [
+            SwaggerUIBundle.presets.apis,
+            SwaggerUIStandalonePreset
+          ],
+          plugins: [
+            SwaggerUIBundle.plugins.DownloadUrl
+          ],
+          layout: "StandaloneLayout"
+        });
+      };
+      JS
+      sed -i 's/^      //' swagger-initializer.js
+
+      # Fallback configs, only reachable through nginx's internal rewrite.
+      mkdir -p _defaults
+      echo '{"url": "./swagger.json"}' > _defaults/local-json.json
+      echo '{"url": "./swagger.yaml"}' > _defaults/local-yaml.json
+      echo '{"url": "https://petstore.swagger.io/v2/swagger.json"}' > _defaults/petstore.json
+
+      # Precompressed copies for gzip_static, as upstream's entrypoint makes
+      # at start (it cannot here: the docroot is read-only and root-owned).
+      find . -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' \) -exec gzip -9 -k {} \;
+
+      mkdir -p "${{targets.destdir}}/usr/share/nginx/html"
+      cp -a . "${{targets.destdir}}/usr/share/nginx/html/"
+      chmod -R a+rX,go-w "${{targets.destdir}}/usr/share/nginx/html"
+
+  - runs: |
+      echo "Verifying swagger-ui payload..."
+      H="${{targets.destdir}}/usr/share/nginx/html"
+      grep -q '<title>Swagger UI</title>' "$H/index.html"
+      grep -q 'configUrl: "./swagger-config.json"' "$H/swagger-initializer.js"
+      # The bundle states its own version; make sure it is the one pinned.
+      grep -q "PACKAGE_VERSION:\"${{package.version}}\"" "$H/swagger-ui-bundle.js"
+      test -s "$H/swagger-ui-bundle.js.gz"
+      test ! -e "$H/swagger-ui-bundle.js.map"
+
+subpackages:
+  - name: swagger-ui-nginx-config
+    description: "nginx config for Swagger UI: :8080, mounted spec/config under /app, read-only friendly"
+    dependencies:
+      provider-priority: 100
+      provides:
+        - nginx-config=0.${{package.full-version}}
+    pipeline:
+      - runs: |
+          mkdir -p "${{targets.subpkgdir}}/etc/nginx"
+          cat > "${{targets.subpkgdir}}/etc/nginx/nginx.conf" <<'NGINX'
+          # Swagger UI on :8080 as uid 65532. Every writable path is under
+          # /tmp, so the container also runs with a read-only root filesystem.
+          worker_processes auto;
+          pid /tmp/nginx.pid;
+          error_log /dev/stderr warn;
+
+          events {
+              worker_connections 1024;
+          }
+
+          http {
+              include /etc/nginx/mime.types;
+              default_type application/octet-stream;
+              # Upstream serves YAML specs as text/plain so browsers display them.
+              types {
+                  text/plain yaml;
+                  text/plain yml;
+              }
+
+              access_log /dev/stdout;
+              client_body_temp_path /tmp/nginx-client-body;
+              proxy_temp_path /tmp/nginx-proxy;
+              fastcgi_temp_path /tmp/nginx-fastcgi;
+              uwsgi_temp_path /tmp/nginx-uwsgi;
+              scgi_temp_path /tmp/nginx-scgi;
+
+              sendfile on;
+              server_tokens off;
+              gzip_static on;
+              gzip_vary on;
+
+              map $request_method $access_control_max_age {
+                  OPTIONS 1728000; # 20 days
+              }
+
+              server {
+                  listen 8080;
+                  listen [::]:8080;
+                  server_name localhost;
+                  root /usr/share/nginx/html;
+                  index index.html;
+                  absolute_redirect off;
+
+                  # Upstream's defaults: CORS on (CORS=true), no framing from
+                  # other origins (EMBEDDING=false).
+                  add_header 'Access-Control-Allow-Origin' '*' always;
+                  add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS' always;
+                  add_header 'Access-Control-Allow-Headers' 'DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type' always;
+                  add_header 'Access-Control-Max-Age' $access_control_max_age always;
+                  add_header 'X-Frame-Options' 'DENY' always;
+                  add_header 'Content-Security-Policy' "frame-ancestors 'none'" always;
+                  if ($request_method = OPTIONS) {
+                      return 204;
+                  }
+
+                  location / {
+                      expires 1d;
+                  }
+
+                  location = /swagger-initializer.js {
+                      expires -1;
+                  }
+
+                  # Which configuration the UI loads, decided per request from
+                  # what is mounted: a full config, else a local spec, else the
+                  # petstore demo.
+                  location = /swagger-config.json {
+                      expires -1;
+                      if (-f /app/swagger-config.json) {
+                          rewrite ^ /_app/swagger-config.json last;
+                      }
+                      if (-f /app/swagger.json) {
+                          rewrite ^ /_defaults/local-json.json last;
+                      }
+                      if (-f /app/swagger.yaml) {
+                          rewrite ^ /_defaults/local-yaml.json last;
+                      }
+                      rewrite ^ /_defaults/petstore.json last;
+                  }
+
+                  # ^~ so the spec regex below cannot claim these rewrites.
+                  location ^~ /_defaults/ {
+                      internal;
+                      expires -1;
+                  }
+
+                  location ^~ /_app/ {
+                      internal;
+                      alias /app/;
+                      expires -1;
+                  }
+
+                  # Mounted specs, including files they $ref.
+                  location ~* \.(json|ya?ml)$ {
+                      root /app;
+                      expires -1;
+                  }
+              }
+          }
+          NGINX
+          sed -i 's/^          //' "${{targets.subpkgdir}}/etc/nginx/nginx.conf"
+          # Validated by test.sh (`nginx -t` in the assembled image), not here:
+          # melange runs as root in CI, where nginx -t wants the absent
+          # `nginx` user; the image runs as 65532 and never switches users.

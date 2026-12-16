@@ -1,0 +1,145 @@
+# Element Web (the Matrix client), from upstream's prebuilt release tarball
+# (the same webapp/ its Docker image copies), served by Wolfi's nginx.
+#
+# Installed at /app, upstream's path, so the documented
+# `-v ./config.json:/app/config.json` keeps working. The release ships
+# config.sample.json; like upstream's image, it is also installed as the
+# default config.json.
+#
+# Not carried over from upstream's image: the /modules auto-loader (a shell
+# entrypoint that rewrites config.json with jq). List modules in your own
+# config.json and mount them instead.
+#
+# Two packages, the harbor-portal split:
+#   element-web              /app (the static client)
+#   element-web-nginx-config /etc/nginx/nginx.conf - provides the virtual
+#                            `nginx-config` nginx-mainline depends on.
+package:
+  name: element-web
+  version: 1.12.36
+  epoch: 0
+  description: "Element Web, a Matrix collaboration client, as static assets"
+  copyright:
+    - license: AGPL-3.0-only OR GPL-3.0-only
+  dependencies:
+    # Wolfi ships no element-web today; guard against one appearing at a
+    # higher version and replacing this build (apko resolves top-level names
+    # by version across all repositories).
+    provider-priority: 100
+
+vars:
+  sha256: 505a513b5d7957ddec9d6a443b683ec0bf2cf550b9297f4efffb32bde770be48
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/element-hq/element-web/releases/download/v${{package.version}}/element-v${{package.version}}.tar.gz" \
+        -o /home/build/element.tar.gz
+      echo "${{vars.sha256}}  /home/build/element.tar.gz" | sha256sum -c -
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/app"
+      tar xzf /home/build/element.tar.gz -C "${{targets.destdir}}/app" --strip-components=1
+      cd "${{targets.destdir}}/app"
+      # Source maps are for debugging the minified bundles; nothing in the
+      # client fetches them.
+      find . -type f -name '*.map' -delete
+      cp config.sample.json config.json
+      chmod -R a+rX,go-w .
+
+  - runs: |
+      echo "Verifying element-web payload..."
+      A="${{targets.destdir}}/app"
+      [ "$(cat "$A/version")" = "v${{package.version}}" ]
+      grep -qi '<title>Element</title>' "$A/index.html"
+      test -s "$A/config.json"
+      test -z "$(find "$A" -name '*.map')"
+
+subpackages:
+  - name: element-web-nginx-config
+    description: "nginx config for Element Web: :8080, upstream's cache rules, read-only friendly"
+    dependencies:
+      provider-priority: 100
+      provides:
+        - nginx-config=0.${{package.full-version}}
+    pipeline:
+      - runs: |
+          mkdir -p "${{targets.subpkgdir}}/etc/nginx"
+          cat > "${{targets.subpkgdir}}/etc/nginx/nginx.conf" <<'NGINX'
+          # Element Web on :8080 as uid 65532. Every writable path is under
+          # /tmp, so the container also runs with a read-only root filesystem.
+          worker_processes auto;
+          pid /tmp/nginx.pid;
+          error_log /dev/stderr warn;
+
+          events {
+              worker_connections 1024;
+          }
+
+          http {
+              include /etc/nginx/mime.types;
+              default_type application/octet-stream;
+
+              access_log /dev/stdout;
+              client_body_temp_path /tmp/nginx-client-body;
+              proxy_temp_path /tmp/nginx-proxy;
+              fastcgi_temp_path /tmp/nginx-fastcgi;
+              uwsgi_temp_path /tmp/nginx-uwsgi;
+              scgi_temp_path /tmp/nginx-scgi;
+
+              sendfile on;
+              server_tokens off;
+              gzip on;
+              gzip_vary on;
+              gzip_types text/plain text/css application/javascript application/json image/svg+xml application/wasm;
+
+              # Upstream's cache rules: the shell, version, config and
+              # translations are always revalidated so a new release or config
+              # is picked up; everything else is content-hashed.
+              map $uri $element_cache_control {
+                  default         "";
+                  /index.html     "no-cache";
+                  /version        "no-cache";
+                  ~^/config       "no-cache";
+                  ~^/i18n/        "no-cache";
+                  ~^/usercontent/ "no-cache";
+              }
+
+              server {
+                  listen 8080;
+                  listen [::]:8080;
+                  server_name localhost;
+                  root /app;
+                  index index.html;
+                  absolute_redirect off;
+
+                  # An empty value adds no header.
+                  add_header Cache-Control $element_cache_control;
+                  # Element's documented hardening for self-hosting
+                  # (docs/install.md): no framing by other origins, no MIME
+                  # sniffing.
+                  add_header X-Frame-Options SAMEORIGIN always;
+                  add_header X-Content-Type-Options nosniff always;
+                  add_header Content-Security-Policy "frame-ancestors 'self'" always;
+
+                  location / {
+                      try_files $uri $uri/ =404;
+                  }
+              }
+          }
+          NGINX
+          sed -i 's/^          //' "${{targets.subpkgdir}}/etc/nginx/nginx.conf"
+          # Validated by test.sh (`nginx -t` in the assembled image), not here:
+          # melange runs as root in CI, where nginx -t wants the absent
+          # `nginx` user; the image runs as 65532 and never switches users.

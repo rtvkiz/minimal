@@ -1,0 +1,83 @@
+# Development variant of minimal-certbot.
+# Same certbot as prod, plus a shell (so --pre/--post/--deploy-hook and
+# manual-auth hooks work), apk-tools and the tools hook scripts reach for.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    # Certbot venv (built from source via melange; depends on python-3.14)
+    - certbot
+    # Certificates (ACME directory over TLS)
+    - ca-certificates-bundle
+
+    # --- Dev variant minimum (CONVENTIONS.md) ---
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+
+    # --- Hook scripts + debugging ---
+    - curl
+    - jq
+    - openssl
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/bin/certbot
+
+work-dir: /opt/certbot
+
+environment:
+  PATH: /opt/certbot/bin:/usr/bin:/bin
+  HOME: /tmp
+  LANG: C.UTF-8
+  PYTHONUNBUFFERED: "1"
+
+paths:
+  - path: /etc/letsencrypt
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /var/lib/letsencrypt
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /var/log/letsencrypt
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-certbot-dev"
+  org.opencontainers.image.description: "Dev variant of minimal-certbot: same certbot + shell for renewal hooks, curl, jq and openssl. Not for production."
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/certbot"
+  org.opencontainers.image.licenses: "Apache-2.0"
+  dev.minimal.variant: "dev"
+
+archs:
+  - x86_64
+  - aarch64

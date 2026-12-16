@@ -620,11 +620,11 @@ APKINDEX. Harbor (9f) is still open from Wave 7 and is its own effort.
 | 10d | metabase | 282M | AGPL-3.0 | OSS jar with the UI built in; `pin-major: 0` keeps it off the v1.x enterprise (commercial) line | batch 10d |
 | 10d | mockserver | 133M | Apache-2.0 | release jar | batch 10d |
 | 10d | nacos | 37M | Apache-2.0 | release tarball; upstream's env names appended to the shipped config; RocksDB needs libstdc++ | batch 10d |
-| 10e | certbot | 339M | Apache-2.0 | Python venv (azure-cli pattern) | |
-| 10e | locust | 285M | MIT | Python venv; web UI ships in the wheel | |
-| 10e | swagger-ui | 104M | Apache-2.0 | prebuilt `swagger-ui-dist` on our nginx | |
-| 10e | element-web | 15M | AGPL-3.0 | prebuilt release tarball on nginx | |
-| 10e | roundcube | 24M | GPL-3.0 | "complete" release tarball on PHP-FPM (drupal pattern) | |
+| 10e | certbot | 339M | Apache-2.0 | Python venv from the tag, constrained by upstream's `tools/requirements.txt`; core authenticators only; hooks need the -dev shell | batch 10e |
+| 10e | locust | 285M | MIT | Python venv; web UI ships in the wheel; closure pinned from the tag's `uv.lock` | batch 10e |
+| 10e | swagger-ui | 104M | Apache-2.0 | prebuilt `swagger-ui-dist` on our nginx; mounted `/app/swagger.json` or `swagger-config.json` replaces upstream's env configurator (no njs in Wolfi) | batch 10e |
+| 10e | element-web | 15M | AGPL-3.0 | prebuilt release tarball on nginx; :8080 (upstream 80); /modules auto-loader not carried over | batch 10e |
+| 10e | roundcube | 24M | GPL-3.0 | "complete" release tarball on PHP-FPM 8.4 (drupal pattern); env-driven config.inc.php; SQLite self-initialises, MySQL/PostgreSQL need a one-shot `bin/initdb.sh` | batch 10e |
 
 Each needs its own decision, so not in this wave: atmoz/sftp (1B; OpenSSH
 chroot needs root — sftpgo covers the use case), nginx-proxy (553M; needs the

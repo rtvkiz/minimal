@@ -104,6 +104,11 @@
     # k8s-sidecar's venv is /opt/k8s-sidecar/venv; the marker names its trim/stage step,
     # which runs after the pip install (same placement rule as airflow above).
     - { name: k8s-sidecar, src-root: "/home/build", build-marker: "cp -a /opt/k8s-sidecar/venv", update-template: "/opt/k8s-sidecar/venv/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
+    # certbot (/opt/certbot) and locust (/opt/locust): the marker names the
+    # trim/stage step, which runs after the constraints-pinned install (same
+    # placement rule as airflow above) and before certbot drops pip.
+    - { name: certbot, src-root: "/home/build", build-marker: "cp -a /opt/certbot", update-template: "/opt/certbot/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
+    - { name: locust, src-root: "/home/build", build-marker: "cp -a /opt/locust", update-template: "/opt/locust/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
 
 - name: maven
   artifact-type: java-archive

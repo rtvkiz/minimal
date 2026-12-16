@@ -206,6 +206,11 @@ KAFKA_UI_VERSION ?= $(call melange_version,images/kafka-ui/melange.yaml)
 MOCKSERVER_VERSION ?= $(call melange_version,images/mockserver/melange.yaml)
 METABASE_VERSION ?= $(call melange_version,images/metabase/melange.yaml)
 NACOS_VERSION ?= $(call melange_version,images/nacos/melange.yaml)
+CERTBOT_VERSION ?= $(call melange_version,images/certbot/melange.yaml)
+LOCUST_VERSION ?= $(call melange_version,images/locust/melange.yaml)
+SWAGGER_UI_VERSION ?= $(call melange_version,images/swagger-ui/melange.yaml)
+ELEMENT_WEB_VERSION ?= $(call melange_version,images/element-web/melange.yaml)
+ROUNDCUBE_VERSION ?= $(call melange_version,images/roundcube/melange.yaml)
 TOMEE_VERSION ?= $(call melange_version,images/tomee/melange.yaml)
 JETTY_VERSION ?= $(call melange_version,images/jetty/melange.yaml)
 ADMINER_VERSION ?= $(call melange_version,images/adminer/melange.yaml)
@@ -441,6 +446,11 @@ endef
 .PHONY: mockserver mockserver-melange mockserver-dev test-mockserver test-mockserver-dev
 .PHONY: metabase metabase-melange metabase-dev test-metabase test-metabase-dev
 .PHONY: nacos nacos-melange nacos-dev test-nacos test-nacos-dev
+.PHONY: certbot certbot-melange certbot-dev test-certbot test-certbot-dev
+.PHONY: locust locust-melange locust-dev test-locust test-locust-dev
+.PHONY: swagger-ui swagger-ui-melange swagger-ui-dev test-swagger-ui test-swagger-ui-dev
+.PHONY: element-web element-web-melange element-web-dev test-element-web test-element-web-dev
+.PHONY: roundcube roundcube-melange roundcube-dev test-roundcube test-roundcube-dev
 .PHONY: tomee tomee-melange test-tomee
 .PHONY: jetty jetty-melange test-jetty
 .PHONY: adminer adminer-melange test-adminer
@@ -483,7 +493,7 @@ endef
 all: build scan
 
 # Build all images
-build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate statsd-exporter graphite-exporter consul-exporter snmp-exporter kafka-exporter hydra kratos oathkeeper keto local-path-provisioner velero-plugin-for-aws k8s-sidecar tika wildfly activemq-artemis helm-exporter joomla mediawiki yourls git gitlab-runner-helper yq sftpgo socat openresty wiremock ryuk cloudflared gatus fake-gcs-server toxiproxy crossplane k6 vmagent vmalert vmauth vminsert vmselect vmstorage kafka-ui mockserver metabase nacos
+build: python node-slim bun go java ruby php dotnet deno mysql mariadb postgres-slim pgbouncer unbound dnsmasq keepalived vector patroni metrics-server external-dns velero kaniko step-ca skopeo sqlite opensearch meilisearch airflow wordpress redis-slim valkey memcached kafka zookeeper cassandra solr flink pulsar tomcat rabbitmq nats mosquitto nginx httpd caddy haproxy traefik envoy oauth2-proxy prometheus alertmanager victoria-metrics thanos mimir jaeger loki tempo otelcol fluent-bit telegraf node-exporter blackbox-exporter kube-state-metrics redis-exporter pushgateway coredns etcd openbao keycloak qdrant vaultwarden registry consul helm kubectl opentofu trivy cosign syft grype osv-scanner oras notation conftest kubeconform kube-bench trufflehog flux kustomize sops crane kubeseal helmfile regctl stern gitleaks step-cli opa jenkins gitea minio rails mailpit external-secrets kyverno flagger reloader postgres-exporter headscale victoria-logs metallb temporal-server temporal-admin-tools temporal-ui-server kong couchdb kvrocks cmctl sealed-secrets cloudnative-pg argo-rollouts trust-manager chartmuseum prometheus-operator kube-rbac-proxy cadvisor nginx-prometheus-exporter memcached-exporter argo-cd argo-cd-repo-server karpenter keda harbor-portal aws-cli mysqld-exporter mongodb-exporter configmap-reload contour cluster-autoscaler jmx-exporter openldap apache-exporter elasticsearch-exporter pgpool phpmyadmin groovy tomee jetty adminer maven composer bash gradle rust fluentd azure-cli ghost drupal matomo gatekeeper envoy-gateway falcosidekick whoami aws-node-termination-handler curl ollama amazon-cloudwatch-agent aws-xray-daemon aws-load-balancer-controller aws-ebs-csi-driver percona-xtradb-cluster-operator kong-ingress-controller jruby otelcol-contrib postgis busybox docker rethinkdb gcc r-base elixir julia crate statsd-exporter graphite-exporter consul-exporter snmp-exporter kafka-exporter hydra kratos oathkeeper keto local-path-provisioner velero-plugin-for-aws k8s-sidecar tika wildfly activemq-artemis helm-exporter joomla mediawiki yourls git gitlab-runner-helper yq sftpgo socat openresty wiremock ryuk cloudflared gatus fake-gcs-server toxiproxy crossplane k6 vmagent vmalert vmauth vminsert vmselect vmstorage kafka-ui mockserver metabase nacos certbot locust swagger-ui element-web roundcube
 
 #------------------------------------------------------------------------------
 # SIGNING KEY (required for melange packages)
@@ -712,6 +722,11 @@ $(eval $(call DEV_IMAGE_RULE,kafka-ui,kafka-ui-melange,--repository-append ./pac
 $(eval $(call DEV_IMAGE_RULE,mockserver,mockserver-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,metabase,metabase-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,nacos,nacos-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,certbot,certbot-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,locust,locust-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,swagger-ui,swagger-ui-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,element-web,element-web-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
+$(eval $(call DEV_IMAGE_RULE,roundcube,roundcube-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,tomee,tomee-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,jetty,jetty-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
 $(eval $(call DEV_IMAGE_RULE,adminer,adminer-melange,--repository-append ./packages --keyring-append melange.rsa.pub))
@@ -3929,6 +3944,41 @@ nacos-melange: keygen
 		--signing-key melange.rsa
 	@echo "✓ nacos package built"
 
+certbot-melange: keygen
+	@echo "Building certbot $(CERTBOT_VERSION) via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/certbot/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ certbot package built"
+
+locust-melange: keygen
+	@echo "Building locust $(LOCUST_VERSION) via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/locust/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ locust package built"
+
+swagger-ui-melange: keygen
+	@echo "Building swagger-ui $(SWAGGER_UI_VERSION) via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/swagger-ui/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ swagger-ui package built"
+
+element-web-melange: keygen
+	@echo "Building element-web $(ELEMENT_WEB_VERSION) via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/element-web/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ element-web package built"
+
+roundcube-melange: keygen
+	@echo "Building roundcube $(ROUNDCUBE_VERSION) via melange (x86_64 only locally; CI builds aarch64 natively)..."
+	melange build images/roundcube/melange.yaml \
+		--arch x86_64 \
+		--signing-key melange.rsa
+	@echo "✓ roundcube package built"
+
 tomee-melange: keygen
 	@echo "Building tomee $(TOMEE_VERSION) from source via melange (x86_64 only locally; CI builds aarch64 natively)..."
 	melange build images/tomee/melange.yaml \
@@ -4743,6 +4793,86 @@ nacos: nacos-melange
 		$(REGISTRY)/$(OWNER)/minimal-nacos:latest
 	@rm -f nacos.tar sbom-*.spdx.json
 	@echo "✓ minimal-nacos built (Nacos server release, OpenJDK 25 JRE)"
+
+certbot: certbot-melange
+	@echo "Assembling minimal-certbot image with apko..."
+	apko build images/certbot/apko/certbot.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-certbot:$(VERSION) \
+		certbot.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < certbot.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-certbot:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-certbot:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-certbot:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-certbot:latest
+	@rm -f certbot.tar sbom-*.spdx.json
+	@echo "✓ minimal-certbot built (certbot ACME client, Python 3.14 venv)"
+
+locust: locust-melange
+	@echo "Assembling minimal-locust image with apko..."
+	apko build images/locust/apko/locust.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-locust:$(VERSION) \
+		locust.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < locust.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-locust:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-locust:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-locust:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-locust:latest
+	@rm -f locust.tar sbom-*.spdx.json
+	@echo "✓ minimal-locust built (Locust load testing, Python 3.14 venv)"
+
+swagger-ui: swagger-ui-melange
+	@echo "Assembling minimal-swagger-ui image with apko..."
+	apko build images/swagger-ui/apko/swagger-ui.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-swagger-ui:$(VERSION) \
+		swagger-ui.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < swagger-ui.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-swagger-ui:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-swagger-ui:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-swagger-ui:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-swagger-ui:latest
+	@rm -f swagger-ui.tar sbom-*.spdx.json
+	@echo "✓ minimal-swagger-ui built (Swagger UI on nginx)"
+
+element-web: element-web-melange
+	@echo "Assembling minimal-element-web image with apko..."
+	apko build images/element-web/apko/element-web.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-element-web:$(VERSION) \
+		element-web.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < element-web.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-element-web:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-element-web:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-element-web:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-element-web:latest
+	@rm -f element-web.tar sbom-*.spdx.json
+	@echo "✓ minimal-element-web built (Element Web on nginx)"
+
+roundcube: roundcube-melange
+	@echo "Assembling minimal-roundcube image with apko..."
+	apko build images/roundcube/apko/roundcube.yaml \
+		$(REGISTRY)/$(OWNER)/minimal-roundcube:$(VERSION) \
+		roundcube.tar \
+		--arch x86_64 \
+		--repository-append ./packages \
+		--keyring-append melange.rsa.pub
+	docker load < roundcube.tar
+	docker tag $(REGISTRY)/$(OWNER)/minimal-roundcube:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-roundcube:$(VERSION)
+	docker tag $(REGISTRY)/$(OWNER)/minimal-roundcube:$(VERSION)-amd64 \
+		$(REGISTRY)/$(OWNER)/minimal-roundcube:latest
+	@rm -f roundcube.tar sbom-*.spdx.json
+	@echo "✓ minimal-roundcube built (Roundcube Webmail on PHP-FPM 8.4)"
 
 tomee: tomee-melange
 	@echo "Assembling minimal-tomee image with apko..."
@@ -6566,7 +6696,7 @@ size:
 #------------------------------------------------------------------------------
 # TESTING
 #------------------------------------------------------------------------------
-test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate test-statsd-exporter test-graphite-exporter test-consul-exporter test-snmp-exporter test-kafka-exporter test-hydra test-kratos test-oathkeeper test-keto test-local-path-provisioner test-velero-plugin-for-aws test-k8s-sidecar test-tika test-wildfly test-activemq-artemis test-helm-exporter test-joomla test-mediawiki test-yourls test-git test-gitlab-runner-helper test-yq test-sftpgo test-socat test-openresty test-wiremock test-ryuk test-cloudflared test-gatus test-fake-gcs-server test-toxiproxy test-crossplane test-k6 test-vmagent test-vmalert test-vmauth test-vminsert test-vmselect test-vmstorage test-kafka-ui test-mockserver test-metabase test-nacos
+test: test-python test-node-slim test-bun test-go test-java test-ruby test-php test-dotnet test-deno test-mysql test-mariadb test-postgres-slim test-pgbouncer test-unbound test-dnsmasq test-keepalived test-vector test-patroni test-metrics-server test-external-dns test-velero test-kaniko test-step-ca test-skopeo test-sqlite test-opensearch test-meilisearch test-airflow test-wordpress test-redis-slim test-valkey test-memcached test-kafka test-zookeeper test-cassandra test-solr test-pulsar test-tomcat test-rabbitmq test-nats test-mosquitto test-nginx test-httpd test-caddy test-haproxy test-traefik test-envoy test-oauth2-proxy test-prometheus test-alertmanager test-victoria-metrics test-thanos test-mimir test-jaeger test-loki test-tempo test-otelcol test-fluent-bit test-telegraf test-node-exporter test-blackbox-exporter test-pushgateway test-coredns test-etcd test-openbao test-keycloak test-qdrant test-registry test-consul test-helm test-kubectl test-opentofu test-trivy test-cosign test-syft test-grype test-osv-scanner test-oras test-notation test-conftest test-kubeconform test-kube-bench test-trufflehog test-flux test-kustomize test-sops test-crane test-kubeseal test-helmfile test-regctl test-stern test-gitleaks test-step-cli test-opa test-jenkins test-gitea test-minio test-rails test-mailpit test-external-secrets test-kyverno test-flagger test-reloader test-postgres-exporter test-headscale test-victoria-logs test-metallb test-temporal-server test-temporal-admin-tools test-temporal-ui-server test-kong test-couchdb test-kvrocks test-kvrocks-dev test-cmctl test-cmctl-dev test-sealed-secrets test-sealed-secrets-dev test-cloudnative-pg test-cloudnative-pg-dev test-argo-rollouts test-argo-rollouts-dev test-trust-manager test-trust-manager-dev test-chartmuseum test-chartmuseum-dev test-prometheus-operator test-prometheus-operator-dev test-kube-rbac-proxy test-kube-rbac-proxy-dev test-cadvisor test-cadvisor-dev test-nginx-prometheus-exporter test-nginx-prometheus-exporter-dev test-memcached-exporter test-memcached-exporter-dev test-argo-cd test-argo-cd-dev test-argo-cd-repo-server test-argo-cd-repo-server-dev test-harbor-portal test-harbor-portal-dev test-aws-cli test-mysqld-exporter test-mongodb-exporter test-configmap-reload test-contour test-cluster-autoscaler test-jmx-exporter test-openldap test-apache-exporter test-elasticsearch-exporter test-pgpool test-phpmyadmin test-groovy test-tomee test-jetty test-adminer test-maven test-composer test-bash test-gradle test-rust test-fluentd test-azure-cli test-ghost test-drupal test-matomo test-gatekeeper test-envoy-gateway test-falcosidekick test-whoami test-aws-node-termination-handler test-curl test-ollama test-amazon-cloudwatch-agent test-aws-xray-daemon test-aws-load-balancer-controller test-aws-ebs-csi-driver test-percona-xtradb-cluster-operator test-kong-ingress-controller test-jruby test-otelcol-contrib test-postgis test-busybox test-docker test-rethinkdb test-gcc test-r-base test-elixir test-julia test-crate test-statsd-exporter test-graphite-exporter test-consul-exporter test-snmp-exporter test-kafka-exporter test-hydra test-kratos test-oathkeeper test-keto test-local-path-provisioner test-velero-plugin-for-aws test-k8s-sidecar test-tika test-wildfly test-activemq-artemis test-helm-exporter test-joomla test-mediawiki test-yourls test-git test-gitlab-runner-helper test-yq test-sftpgo test-socat test-openresty test-wiremock test-ryuk test-cloudflared test-gatus test-fake-gcs-server test-toxiproxy test-crossplane test-k6 test-vmagent test-vmalert test-vmauth test-vminsert test-vmselect test-vmstorage test-kafka-ui test-mockserver test-metabase test-nacos test-certbot test-locust test-swagger-ui test-element-web test-roundcube
 
 $(eval $(call DEV_TEST_RULE,python))
 $(eval $(call DEV_TEST_RULE,node-slim))
@@ -6762,6 +6892,11 @@ $(eval $(call DEV_TEST_RULE,kafka-ui))
 $(eval $(call DEV_TEST_RULE,mockserver))
 $(eval $(call DEV_TEST_RULE,metabase))
 $(eval $(call DEV_TEST_RULE,nacos))
+$(eval $(call DEV_TEST_RULE,certbot))
+$(eval $(call DEV_TEST_RULE,locust))
+$(eval $(call DEV_TEST_RULE,swagger-ui))
+$(eval $(call DEV_TEST_RULE,element-web))
+$(eval $(call DEV_TEST_RULE,roundcube))
 $(eval $(call DEV_TEST_RULE,tomee))
 $(eval $(call DEV_TEST_RULE,jetty))
 $(eval $(call DEV_TEST_RULE,adminer))
@@ -7686,6 +7821,36 @@ test-nacos:
 	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-nacos:latest" && \
 		images/nacos/test.sh
 	@echo "✓ nacos tests passed"
+
+test-certbot:
+	@echo "Testing certbot image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-certbot:latest" && \
+		images/certbot/test.sh
+	@echo "✓ certbot tests passed"
+
+test-locust:
+	@echo "Testing locust image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-locust:latest" && \
+		images/locust/test.sh
+	@echo "✓ locust tests passed"
+
+test-swagger-ui:
+	@echo "Testing swagger-ui image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-swagger-ui:latest" && \
+		images/swagger-ui/test.sh
+	@echo "✓ swagger-ui tests passed"
+
+test-element-web:
+	@echo "Testing element-web image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-element-web:latest" && \
+		images/element-web/test.sh
+	@echo "✓ element-web tests passed"
+
+test-roundcube:
+	@echo "Testing roundcube image..."
+	export IMAGE="$(REGISTRY)/$(OWNER)/minimal-roundcube:latest" && \
+		images/roundcube/test.sh
+	@echo "✓ roundcube tests passed"
 
 test-tomee:
 	@echo "Testing tomee image..."
