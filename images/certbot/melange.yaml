@@ -17,7 +17,7 @@
 # which the daily rebuild picks up.
 package:
   name: certbot
-  version: 5.11.0
+  version: 5.12.0
   epoch: 0
   description: "EFF's ACME client for obtaining and renewing TLS certificates"
   copyright:
@@ -31,7 +31,7 @@ package:
       - python-3.14
 
 vars:
-  sha256: 1b126e38352a06b41d1486aafcf520bbcb983ec1db9737ab5b60e0c7cb308a5a
+  sha256: 1883cc44d74625657721ccdd5ef1f4a8f09a07f076ee7cb6535946e618f5bc09
   python: "3.14"
 
 environment:
