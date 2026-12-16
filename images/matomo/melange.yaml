@@ -9,14 +9,14 @@
 # Wolfi does not package Matomo.
 package:
   name: matomo
-  version: 6.0.0
+  version: 6.0.1
   epoch: 0
   description: "Matomo web analytics platform from the official release"
   copyright:
     - license: GPL-3.0-or-later
 
 vars:
-  sha256: 9ac196f8ee12e261c251daf49dd1c64417197bbd18283280698a3fcca73541f0
+  sha256: 5c89eec480c3680174b718341342132f7471b00e1f8f7e23837cf9b1c7a6ab50
 
 environment:
   contents:
