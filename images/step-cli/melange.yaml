@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:step-cli:step-cli:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: step-cli
-  version: 0.31.0
+  version: 0.31.1
   epoch: 0
   description: "Minimal smallstep step CLI (PKI/certificate toolkit) built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of step-cli source tarball - updated by update-versions.yml workflow
-  sha256: cc79207697f733eade1017a2be0da067362bf3bc0c05a6c68eeb7bbd288713d3
+  sha256: 23146b89c8d5f592c8e9eb73f0bde02b853960e9c5412a9f4d39b97ee4a305e3
 
 environment:
   contents:
