@@ -44,6 +44,21 @@ const ALIASES = {
   'grafana-loki': 'loki',
   'grafana-tempo': 'tempo',
   golang: 'go',
+  // Vendor-prefixed on Bitnami's side; found by matching every gap name's
+  // tokens against catalog.json (2026-12-16). Only same-software, same-default-
+  // entrypoint matches: metallb-speaker (our metallb defaults to the controller)
+  // and dotnet-sdk (ours is the runtime) are deliberately absent.
+  'nginx-exporter': 'nginx-prometheus-exporter',
+  'grafana-mimir': 'mimir',
+  'grafana-k6': 'k6',
+  'velero-plugin-aws': 'velero-plugin-for-aws',
+  'metallb-controller': 'metallb',
+  'victoriametrics-vmagent': 'vmagent',
+  'victoriametrics-vmalert': 'vmalert',
+  'victoriametrics-vmauth': 'vmauth',
+  'victoriametrics-vminsert': 'vminsert',
+  'victoriametrics-vmselect': 'vmselect',
+  'victoriametrics-vmstorage': 'vmstorage',
 };
 
 // Bitnami images that are a deployment MODE of software we ship as one image,
