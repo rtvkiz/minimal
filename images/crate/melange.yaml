@@ -7,7 +7,7 @@
 # License: Apache-2.0.
 package:
   name: crate
-  version: 6.5.2
+  version: 6.5.3
   epoch: 0
   description: "CrateDB distributed SQL database from the official release"
   copyright:
@@ -19,8 +19,8 @@ package:
 
 vars:
   # SHA256 of each per-arch tarball - updated by update-versions.yml workflow
-  sha256_x86: ec242062e18e1ca31fe4c7af4cb8c9169105dc6f60260258ab2d082a37c6bc66
-  sha256_arm: cfc7afb3806f54d535e5fdf91905f596c098c771a524834c5b9237bc457ee3a9
+  sha256_x86: 026d93830e49dca106695e628528c2df0923ff0b2c995934b8f2bd7c5de2fad5
+  sha256_arm: 7b9f16977c95474db9d953fae552569d8e1e724c29920f13d7ef49770f6a5006
 
 environment:
   contents:
