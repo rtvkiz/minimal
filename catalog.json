@@ -3146,6 +3146,45 @@
       "seo_noun": "webmail",
       "summary": "Shell-less Roundcube Webmail on PHP-FPM, from the official complete release.",
       "description": "Roundcube Webmail IMAP client on PHP-FPM 8.4, configured from upstream's ROUNDCUBEMAIL_* env with SQLite by default. Shell-less, non-root, read-only code."
+    },
+    {
+      "name": "prometheus-nats-exporter",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "prometheus-nats-exporter",
+      "upstream_url": "https://github.com/nats-io/prometheus-nats-exporter",
+      "seo_noun": "NATS exporter",
+      "summary": "Shell-less Prometheus NATS exporter, built from source via melange.",
+      "description": "Prometheus exporter for NATS: server varz, connections, routes and JetStream stats from the monitoring port, served on :7777. Shell-less and non-root."
+    },
+    {
+      "name": "jellyfin",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "jellyfin",
+      "upstream_url": "https://jellyfin.org",
+      "seo_noun": "media server",
+      "summary": "Shell-less Jellyfin media server with its web client and ffmpeg.",
+      "description": "Jellyfin media server: streams and transcodes your film, TV and music libraries from :8096 with the web client built in. Shell-less, non-root, signed."
+    },
+    {
+      "name": "superset",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "superset",
+      "upstream_url": "https://superset.apache.org",
+      "seo_noun": "data visualization",
+      "summary": "Shell-less Apache Superset with its built frontend and a Postgres driver.",
+      "description": "Apache Superset BI platform: SQL Lab, charts and dashboards served by gunicorn on :8088, psycopg2 built against Wolfi's libpq. Shell-less, non-root."
     }
   ]
 }

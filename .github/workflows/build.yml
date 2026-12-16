@@ -244,6 +244,8 @@ jobs:
             {"name":"swagger-ui","variants":["prod","dev"]},
             {"name":"element-web","variants":["prod","dev"]},
             {"name":"roundcube","variants":["prod","dev"]}
+            {"name":"prometheus-nats-exporter","variants":["prod","dev"]},
+            {"name":"superset","variants":["prod","dev"]},
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},
@@ -277,7 +279,8 @@ jobs:
             {"name":"composer","grep":"composer","variants":["prod","dev"]},
             {"name":"git","grep":"git","variants":["prod","dev"]},
             {"name":"yq","grep":"yq","variants":["prod","dev"]},
-            {"name":"sftpgo","grep":"sftpgo","variants":["prod","dev"]}
+            {"name":"sftpgo","grep":"sftpgo","variants":["prod","dev"]},
+            {"name":"jellyfin","grep":"jellyfin","variants":["prod","dev"]}
           ]'
 
           # Determine if full rebuild is needed

@@ -166,6 +166,7 @@ declare -A MODROOTS=(
   [helmfile]="/home/build/helmfile-${D}{{package.version}}"
   [regctl]="/home/build/regctl-${D}{{package.version}}"
   [stern]="/home/build/stern-${D}{{package.version}}"
+  [prometheus-nats-exporter]="/home/build/prometheus-nats-exporter-${D}{{package.version}}"
 )
 
 # Main module path per image. Grype's buildinfo scan reports the
@@ -315,6 +316,7 @@ declare -A MAIN_MODULES=(
   [helmfile]="github.com/helmfile/helmfile"
   [regctl]="github.com/regclient/regclient"
   [stern]="github.com/stern/stern"
+  [prometheus-nats-exporter]="github.com/nats-io/prometheus-nats-exporter"
 )
 
 # Build step markers to insert before
@@ -463,6 +465,7 @@ declare -A BUILD_MARKERS=(
   [helmfile]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [regctl]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [stern]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [prometheus-nats-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
 )
 
 # Probe build command per test-and-keep image (see TESTKEEP_IMAGES
