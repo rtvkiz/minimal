@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:pgbouncer:pgbouncer:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: pgbouncer
-  version: 1.26.1
+  version: 1.26.2
   epoch: 0
   description: "Minimal PgBouncer PostgreSQL connection pooler built from source"
   copyright:
@@ -28,7 +28,7 @@ package:
 
 vars:
   # SHA256 of pgbouncer-{version}.tar.gz - updated by update-versions.yml
-  sha256: 00886a2994b4844cd37110970df777772cfc42a74c400522c82fba509a3f42d9
+  sha256: bc3c7241160cda1648d34a89bea317b2a0be5db0a276b4232b4a880d603956d7
 
 environment:
   contents:
