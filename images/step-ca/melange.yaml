@@ -12,7 +12,7 @@ package:
   # bare, as cpe:2.3:a:step-ca:step-ca:*, so none of them matched, and the
   # Wolfi secdb missed it too.
   name: step-ca
-  version: 0.30.2
+  version: 0.31.0
   epoch: 0
   description: "Minimal step-ca online certificate authority built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of step-ca (smallstep/certificates) source tarball - updated by update-versions.yml
-  sha256: 327391f301b79818f2418302516b4f6b41bdf08e38edc9011cc7f1b351e19452
+  sha256: fbdcfd45d7e394d71e6f3970a516a1dc3be6b7b2fe4b55c2f91ad6009b72cec8
 
 environment:
   contents:
