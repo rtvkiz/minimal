@@ -38,10 +38,21 @@ const env = Object.entries(specs?.env ?? {}).filter(([k]) => !/^(PATH|LANG|LC_\w
 const bitnamiSrc = `https://github.com/bitnami/containers/tree/main/bitnami/${pair.bitnami}`;
 const pulls = pair.pulls ? pair.pulls.toLocaleString('en-GB') : null;
 
-const title = `Bitnami ${pair.bitnami} alternative — free hardened ${image.displayName} image`;
-const description =
-  `bitnami/${pair.bitnami} no longer gets free updates. minimal-${image.name} is a free, signed replacement` +
-  `${uid !== null ? ` running as UID ${uid}` : ''}${shell ? '' : ' with no shell'}. What changes when you switch.`;
+// Deployment-mode rows (bitnami-map.json `mode`): the same image run another
+// way, not different software. Every command shown here is the one
+// images/<name>/test.sh runs, so the smoke test is what keeps it true.
+const MODE_LABEL: Record<string, string> = { sentinel: 'Sentinel', cluster: 'Cluster' };
+const mode = (pair as { mode?: string }).mode;
+const modeLabel = mode ? `${image.displayName} ${MODE_LABEL[mode] ?? mode}` : null;
+
+const title = modeLabel
+  ? `Bitnami ${pair.bitnami} alternative — free hardened ${modeLabel} image`
+  : `Bitnami ${pair.bitnami} alternative — free hardened ${image.displayName} image`;
+const description = modeLabel
+  ? `bitnami/${pair.bitnami} no longer gets free updates. minimal-${image.name} runs ${modeLabel} from the same signed image` +
+    `${uid !== null ? `, as UID ${uid}` : ''}${shell ? '' : ' with no shell'}. Config and commands to switch.`
+  : `bitnami/${pair.bitnami} no longer gets free updates. minimal-${image.name} is a free, signed replacement` +
+    `${uid !== null ? ` running as UID ${uid}` : ''}${shell ? '' : ' with no shell'}. What changes when you switch.`;
 
 const schema = [{
   '@context': 'https://schema.org',
@@ -63,6 +74,8 @@ const schema = [{
         images moved to the unmaintained <code class="kv-mono">bitnamilegacy</code> repository.
         <a href={imageHref(image.name)}>minimal-{image.name}</a> runs the same upstream software,
         free, signed and rebuilt daily, with no account.
+        {modeLabel && <> There is no separate {modeLabel} image: it is the same
+        <code class="kv-mono">redis-server</code> binary started in {MODE_LABEL[mode!]?.toLowerCase()} mode.</>}
       </p>
 
       <h2 class="section-title" style="margin-top:36px">Swap the image</h2>
@@ -71,6 +84,85 @@ const schema = [{
         <code class="kv-mono">{recommended}</code> is the recommended moving tag: it keeps receiving
         security fixes. <a href={`${imageHref(image.name)}#tags`}>All tags</a>.
       </p>
+
+      {mode === 'sentinel' && <>
+        <h2 class="section-title" style="margin-top:36px">Run it as Sentinel</h2>
+        <p>
+          Pass a Sentinel config file and <code class="kv-mono">--sentinel</code>. The image's
+          entrypoint is <code class="kv-mono">redis-server</code>, so these are its arguments:
+        </p>
+        <CopyButton code={`# sentinel.conf
+port 26379
+sentinel resolve-hostnames yes
+sentinel monitor mymaster redis-primary 6379 2
+
+docker run -d --name sentinel-1 -v "$PWD/sentinel:/conf" \\
+  ${repo}:${recommended} /conf/sentinel.conf --sentinel`} />
+        <ul style="margin-top:14px">
+          <li>
+            <b>The config file must be writable.</b> Sentinel rewrites it to record what it has
+            learned, and exits with <code class="kv-mono">Sentinel config file … is not writable</code>
+            otherwise. A Kubernetes ConfigMap mounted directly is read-only: copy it into an
+            <code class="kv-mono">emptyDir</code> first, and make the directory writable by UID {uid ?? 65532}.
+          </li>
+          <li>
+            <b>Hostnames need <code class="kv-mono">resolve-hostnames yes</code>.</b> Without it Sentinel
+            exits with <code class="kv-mono">Can't resolve instance hostname</code>. On Kubernetes, use
+            the fully qualified name (<code class="kv-mono">redis-0.redis.&lt;ns&gt;.svc.cluster.local</code>):
+            with a short name we saw Sentinel report the master healthy with an empty address.
+          </li>
+          <li>
+            Bitnami's <code class="kv-mono">REDIS_SENTINEL_*</code> environment variables are read by its
+            entrypoint scripts and do nothing here; their settings belong in
+            <code class="kv-mono">sentinel.conf</code>.
+          </li>
+        </ul>
+        <p class="small" style="margin-top:10px">
+          A full Kubernetes manifest, and the three errors it avoids:
+          <a href="/blog/redis-sentinel-config-not-writable-kubernetes/">Redis Sentinel on Kubernetes</a>.
+        </p>
+      </>}
+
+      {mode === 'cluster' && <>
+        <h2 class="section-title" style="margin-top:36px">Run it as a cluster</h2>
+        <p>
+          Start each node with cluster mode on, then join them once with
+          <code class="kv-mono">redis-cli --cluster create</code>, which ships in the same image:
+        </p>
+        <CopyButton code={`# each node (repeat for node-2, node-3, …)
+docker run -d --name node-1 ${repo}:${recommended} \\
+  --cluster-enabled yes \\
+  --cluster-config-file /data/nodes.conf --dir /data \\
+  --cluster-bus-port-protected-mode no
+
+# once, from any host that can reach every node
+docker run --rm --entrypoint /usr/bin/redis-cli ${repo}:${recommended} \\
+  --cluster create <node-1-ip>:6379 <node-2-ip>:6379 <node-3-ip>:6379 \\
+  --cluster-replicas 0 --cluster-yes`} />
+        <ul style="margin-top:14px">
+          <li>
+            <b>Redis 8.12 refuses an unauthenticated cluster bus.</b> A node exits with
+            <code class="kv-mono">FATAL CONFIG FILE ERROR</code> unless you either set
+            <code class="kv-mono">tls-cluster yes</code> or pass
+            <code class="kv-mono">--cluster-bus-port-protected-mode no</code> to state that the bus port
+            (6379 + 10000) is reachable only by trusted hosts. Use TLS if you cannot guarantee that.
+          </li>
+          <li>
+            <b>Keep <code class="kv-mono">nodes.conf</code> on a persistent, writable volume.</b> It holds the
+            node's cluster identity; losing it makes the node rejoin as a stranger.
+          </li>
+          <li>
+            Bitnami's <code class="kv-mono">REDIS_NODES</code> and
+            <code class="kv-mono">REDIS_CLUSTER_*</code> variables drive its entrypoint scripts; with
+            <code class="kv-mono">REDIS_CLUSTER_CREATOR=yes</code> one node bootstraps the cluster for you.
+            Here that is the one-off <code class="kv-mono">--cluster create</code> above, run as a Job or by hand.
+          </li>
+        </ul>
+        <p class="small" style="margin-top:10px">
+          Why 8.12 nodes exit, and the TLS alternative:
+          <a href="/blog/redis-8-12-cluster-bus-protected-mode/">Redis 8.12 cluster nodes refuse to start without TLS on the cluster bus</a>.
+        </p>
+      </>}
 
       <h2 class="section-title" style="margin-top:36px">What changes</h2>
       <div style="overflow-x:auto">
