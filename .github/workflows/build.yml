@@ -243,9 +243,9 @@ jobs:
             {"name":"locust","variants":["prod","dev"]},
             {"name":"swagger-ui","variants":["prod","dev"]},
             {"name":"element-web","variants":["prod","dev"]},
-            {"name":"roundcube","variants":["prod","dev"]}
+            {"name":"roundcube","variants":["prod","dev"]},
             {"name":"prometheus-nats-exporter","variants":["prod","dev"]},
-            {"name":"superset","variants":["prod","dev"]},
+            {"name":"superset","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},
