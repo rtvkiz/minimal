@@ -1,0 +1,93 @@
+# Melange build configuration for minimal nacos
+# Nacos: service discovery, configuration management and service registry for
+# cloud-native apps. The official nacos-server release tarball (server jar,
+# bundled plugins, conf/), run on Wolfi's OpenJDK 25 JRE. No compile step.
+# License: Apache-2.0.
+
+package:
+  # Named `nacos`, as upstream does (see docs/onboarding.md "Package naming and
+  # scanner visibility"). Wolfi ships no package of this name.
+  name: nacos
+  version: 3.3.1
+  epoch: 0
+  description: "Minimal Nacos server from the official release tarball"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of nacos-server-{version}.tar.gz - updated by update-versions.yml
+  sha256: e6fb1012f4ccc5822837fbdf3b9ccf295b9a947f092744b8f45158cb40c7762b
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://github.com/alibaba/nacos/releases/download/${{package.version}}/nacos-server-${{package.version}}.tar.gz" \
+        -o /home/build/nacos.tar.gz
+      echo "${{vars.sha256}}  /home/build/nacos.tar.gz" | sha256sum -c -
+
+  - runs: |
+      # /home/nacos is upstream's nacos.home, so documented paths and mounts
+      # (conf/cluster.conf, data/, logs/) carry over unchanged.
+      N="${{targets.destdir}}/home/nacos"
+      mkdir -p "$N"
+      tar xzf /home/build/nacos.tar.gz -C "$N" --strip-components=1
+      # Launcher scripts need a shell this image does not have; java is the
+      # entrypoint. startup-native.sh targets a GraalVM build we do not ship.
+      rm -rf "$N/bin"
+
+  - runs: |
+      # Upstream's container image reads its documented environment variables
+      # (NACOS_AUTH_TOKEN, MYSQL_SERVICE_HOST, ...) through ${VAR:default}
+      # placeholders in its own application.properties. Append the same
+      # mappings to the release's shipped conf/application.properties rather
+      # than replacing that file, so every other default stays exactly what
+      # this release ships. In a .properties file the last value for a key
+      # wins. It must be this file: Nacos reads conf/application.properties
+      # through its own environment loader before Spring's extra config
+      # locations apply, so a separate overlay file is not seen by the auth
+      # plugin. Names and defaults follow nacos-group/nacos-docker.
+      #
+      # Every line below carries the block's 6-space indent, including the
+      # heredoc terminator; YAML strips it before the shell sees the block.
+      cat >> "${{targets.destdir}}/home/nacos/conf/application.properties" <<'PROPS'
+
+      #*************** minimal-nacos: container environment mappings ***************#
+      nacos.server.main.port=${NACOS_APPLICATION_PORT:8848}
+      nacos.server.contextPath=${SERVER_SERVLET_CONTEXTPATH:/nacos}
+      nacos.console.port=${NACOS_CONSOLE_PORT:8080}
+      nacos.console.contextPath=${NACOS_CONSOLE_CONTEXTPATH:}
+      nacos.console.remote.server.context-path=${SERVER_SERVLET_CONTEXTPATH:/nacos}
+      nacos.console.ui.enabled=${NACOS_CONSOLE_UI_ENABLED:true}
+      nacos.plugin.datasource-dialect.type=${SPRING_DATASOURCE_PLATFORM:}
+      nacos.plugin.datasource.db.num=${MYSQL_DATABASE_NUM:1}
+      nacos.plugin.datasource.db.url.0=jdbc:mysql://${MYSQL_SERVICE_HOST:}:${MYSQL_SERVICE_PORT:3306}/${MYSQL_SERVICE_DB_NAME:}?${MYSQL_SERVICE_DB_PARAM:characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false}
+      nacos.plugin.datasource.db.user.0=${MYSQL_SERVICE_USER:}
+      nacos.plugin.datasource.db.password.0=${MYSQL_SERVICE_PASSWORD:}
+      nacos.plugin.auth.type=${NACOS_AUTH_SYSTEM_TYPE:nacos}
+      nacos.core.auth.server.identity.key=${NACOS_AUTH_IDENTITY_KEY:}
+      nacos.core.auth.server.identity.value=${NACOS_AUTH_IDENTITY_VALUE:}
+      nacos.plugin.auth.nacos.token.secret.key=${NACOS_AUTH_TOKEN:}
+      nacos.plugin.auth.nacos.token.expire.seconds=${NACOS_AUTH_TOKEN_EXPIRE_SECONDS:18000}
+      server.tomcat.accesslog.enabled=${TOMCAT_ACCESSLOG_ENABLED:false}
+      PROPS
+
+  - runs: |
+      echo "Verifying Nacos payload..."
+      N="${{targets.destdir}}/home/nacos"
+      unzip -p "$N/target/nacos-server.jar" META-INF/MANIFEST.MF | grep -q 'Start-Class: com.alibaba.nacos'
+      test -f "$N/conf/application.properties"
+      test -f "$N/conf/nacos-logback.xml"
+      ls "$N"/plugins/default-auth-plugin-*.jar >/dev/null
+      # The env mappings must be the last word on the auth key.
+      tail -n 25 "$N/conf/application.properties" | grep -q '^nacos.plugin.auth.nacos.token.secret.key=${NACOS_AUTH_TOKEN:}$'

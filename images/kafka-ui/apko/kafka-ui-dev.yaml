@@ -1,0 +1,79 @@
+# Development variant of minimal-kafka-ui.
+# Same Kafbat UI and JRE as prod, plus a shell, apk-tools and HTTP tools.
+#
+# Kafbat UI on :8080, configured the Spring Boot way: environment variables
+# (KAFKA_CLUSTERS_0_NAME, KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS, DYNAMIC_CONFIG_ENABLED,
+# AUTH_TYPE, ...) or a mounted config file passed with SPRING_CONFIG_ADDITIONAL_LOCATION.
+#
+# Same flags as upstream's image. Upstream also expands $JAVA_OPTS through a
+# shell; with no shell here, set JAVA_TOOL_OPTIONS instead (the JVM reads it
+# itself). /etc/kafkaui is writable for the dynamic-config file, as upstream.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - kafka-ui
+    - ca-certificates-bundle
+    - openjdk-25-jre
+    - openjdk-25-default-jvm
+    - tzdata
+
+    # --- Dev variant minimum (CONVENTIONS.md) ---
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+
+    # --- Debugging ---
+    - curl
+    - jq
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/lib/jvm/java-25-openjdk/bin/java -Djava.io.tmpdir=/tmp --add-opens java.rmi/javax.rmi.ssl=ALL-UNNAMED -jar /usr/share/kafka-ui/kafka-ui.jar
+
+work-dir: /etc/kafkaui
+
+environment:
+  HOME: /tmp
+  PATH: /usr/lib/jvm/java-25-openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin
+  JAVA_HOME: /usr/lib/jvm/java-25-openjdk
+  LANG: C.UTF-8
+
+paths:
+  - path: /etc/kafkaui
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-kafka-ui-dev"
+  org.opencontainers.image.description: "Development variant of Kafbat UI for Apache Kafka from the official release jar on OpenJDK 25"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/kafka-ui"
+  org.opencontainers.image.licenses: "Apache-2.0"
+
+archs:
+  - x86_64
+  - aarch64

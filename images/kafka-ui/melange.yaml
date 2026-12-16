@@ -1,0 +1,50 @@
+# Melange build configuration for minimal kafka-ui
+# Kafbat UI: web UI for Apache Kafka clusters (topics, consumers, schemas,
+# connectors). The project's own release jar (Spring Boot, frontend bundled
+# in), the same artifact upstream's image ships, run on Wolfi's OpenJDK 25
+# JRE. No compile step. License: Apache-2.0.
+#
+# kafbat/kafka-ui is the maintained fork of provectus/kafka-ui, which stopped
+# releasing in 2024.
+
+package:
+  # Named `kafka-ui`, as upstream does (see docs/onboarding.md "Package naming
+  # and scanner visibility"). Wolfi ships no package of this name.
+  name: kafka-ui
+  version: 1.5.1
+  epoch: 0
+  description: "Minimal Kafbat UI for Apache Kafka from the official release jar"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of api-v{version}.jar - updated by update-versions.yml
+  sha256: c0b689f801423b66b0ff50993a2d6b32fe3616a1a3074046c97110c5e8b0cfd9
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://github.com/kafbat/kafka-ui/releases/download/v${{package.version}}/api-v${{package.version}}.jar" \
+        -o /home/build/kafka-ui.jar
+      echo "${{vars.sha256}}  /home/build/kafka-ui.jar" | sha256sum -c -
+
+  - runs: |
+      install -Dm0644 /home/build/kafka-ui.jar "${{targets.destdir}}/usr/share/kafka-ui/kafka-ui.jar"
+
+  - runs: |
+      echo "Verifying kafka-ui jar..."
+      j="${{targets.destdir}}/usr/share/kafka-ui/kafka-ui.jar"
+      unzip -p "$j" META-INF/MANIFEST.MF | grep -q 'Start-Class: io.kafbat.ui.KafkaUiApplication'
+      # The frontend ships inside the jar; without it the image serves only the API.
+      unzip -l "$j" | grep -q 'BOOT-INF/classes/static/index.html'

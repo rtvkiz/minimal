@@ -1,0 +1,92 @@
+# Development variant of minimal-metabase.
+# Same Metabase and JRE as prod, plus a shell, apk-tools and HTTP tools.
+#
+# Metabase on :3000, configured with its own MB_* environment variables
+# (MB_DB_TYPE/MB_DB_CONNECTION_URI for an external application database, etc.).
+#
+# Same JVM flags as upstream's run_metabase.sh, which java runs directly here.
+# The defaults it sets in shell are environment below instead: MB_JETTY_HOST,
+# an H2 application database under /metabase-data, and a writable /plugins
+# (Metabase unpacks its bundled database drivers there at startup). Not carried
+# over, because they need a shell: *_FILE secret indirection, JAVA_TIMEZONE
+# (use JAVA_TOOL_OPTIONS=-Duser.timezone=...) and the root-to-MUID user switch.
+#
+# Fonts for rendered charts (email, PDF) come from openjdk-25-jre's own
+# dependencies (fontconfig, ttf-dejavu); upstream's CJK fonts are not included.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+    # Local melange-built packages (passed via --repository-append CLI flag)
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    # Local signing key passed via --keyring-append CLI flag
+  packages:
+    - wolfi-baselayout
+    - metabase
+    - ca-certificates-bundle
+    - openjdk-25-jre
+    - openjdk-25-default-jvm
+    - tzdata
+
+    # --- Dev variant minimum (CONVENTIONS.md) ---
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+
+    # --- Debugging ---
+    - curl
+    - jq
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/lib/jvm/java-25-openjdk/bin/java -XX:+IgnoreUnrecognizedVMOptions -Dfile.encoding=UTF-8 -Djava.io.tmpdir=/tmp -Dlogfile.path=/tmp/metabase-log -XX:+CrashOnOutOfMemoryError -server --add-opens java.base/java.nio=ALL-UNNAMED -XX:-UseBASE64Intrinsics --enable-native-access=ALL-UNNAMED -jar /usr/share/metabase/metabase.jar
+
+work-dir: /metabase-data
+
+environment:
+  HOME: /tmp
+  PATH: /usr/lib/jvm/java-25-openjdk/bin:/usr/bin:/bin
+  JAVA_HOME: /usr/lib/jvm/java-25-openjdk
+  LANG: C.UTF-8
+  MB_JETTY_HOST: "0.0.0.0"
+  MB_DB_FILE: /metabase-data/metabase.db
+  MB_PLUGINS_DIR: /plugins
+
+paths:
+  - path: /metabase-data
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o750
+  - path: /plugins
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-metabase-dev"
+  org.opencontainers.image.description: "Development variant of Metabase OSS from the official release jar on OpenJDK 25"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/metabase"
+  org.opencontainers.image.licenses: "AGPL-3.0-only"
+
+archs:
+  - x86_64
+  - aarch64

@@ -1,0 +1,52 @@
+# Melange build configuration for minimal metabase
+# Metabase: open-source business intelligence and dashboards. The official OSS
+# release jar from downloads.metabase.com (the artifact upstream's
+# metabase/metabase image ships, with the frontend built in), run on Wolfi's
+# OpenJDK 25 JRE. No compile step.
+#
+# License: AGPL-3.0. Per Metabase's LICENSE.txt, binaries at hub.docker.com/
+# metabase/metabase and all non-enterprise paths on downloads.metabase.com are
+# released under the AGPL; this recipe fetches only that OSS (v0.x) jar, never
+# the enterprise (v1.x, Metabase Commercial License) build.
+
+package:
+  # Named `metabase`, as upstream does (see docs/onboarding.md "Package naming
+  # and scanner visibility"). Wolfi ships no package of this name.
+  name: metabase
+  version: 0.65.9
+  epoch: 0
+  description: "Minimal Metabase OSS from the official release jar"
+  copyright:
+    - license: AGPL-3.0-only
+
+vars:
+  # SHA256 of v{version}/metabase.jar - updated by update-versions.yml
+  sha256: fbe79879c90b54deda24ba653d2481bbc7397f2a20e5f75eb812dd5b520e991c
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+
+pipeline:
+  - runs: |
+      curl -fsSL --connect-timeout 30 --retry 8 --retry-all-errors \
+        "https://downloads.metabase.com/v${{package.version}}/metabase.jar" \
+        -o /home/build/metabase.jar
+      echo "${{vars.sha256}}  /home/build/metabase.jar" | sha256sum -c -
+
+  - runs: |
+      install -Dm0644 /home/build/metabase.jar "${{targets.destdir}}/usr/share/metabase/metabase.jar"
+
+  - runs: |
+      echo "Verifying Metabase jar..."
+      j="${{targets.destdir}}/usr/share/metabase/metabase.jar"
+      unzip -p "$j" META-INF/MANIFEST.MF | grep -q 'Main-Class: metabase.core.bootstrap'
+      # The OSS build only: the enterprise jar carries metabase-enterprise code.
+      ! unzip -l "$j" | grep -q 'metabase_enterprise/'

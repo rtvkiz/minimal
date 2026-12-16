@@ -234,7 +234,11 @@ jobs:
             {"name":"vmauth","variants":["prod","dev"]},
             {"name":"vminsert","variants":["prod","dev"]},
             {"name":"vmselect","variants":["prod","dev"]},
-            {"name":"vmstorage","variants":["prod","dev"]}
+            {"name":"vmstorage","variants":["prod","dev"]},
+            {"name":"kafka-ui","variants":["prod","dev"]},
+            {"name":"mockserver","variants":["prod","dev"]},
+            {"name":"metabase","variants":["prod","dev"]},
+            {"name":"nacos","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
             {"name":"python","grep":"python-[0-9]","variants":["prod","dev"]},

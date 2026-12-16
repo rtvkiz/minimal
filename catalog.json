@@ -3029,6 +3029,58 @@
       "seo_noun": "time-series database",
       "summary": "Shell-less VictoriaMetrics cluster vmstorage built from source.",
       "description": "VictoriaMetrics cluster vmstorage is the stateful node that stores raw samples for vminsert and serves them to vmselect, with snapshots. Shell-less, non-root."
+    },
+    {
+      "name": "kafka-ui",
+      "category": "Caches, Queues & Messaging",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "kafka-ui",
+      "upstream_url": "https://github.com/kafbat/kafka-ui",
+      "seo_noun": "Kafka UI",
+      "summary": "Shell-less Kafbat UI for Apache Kafka on OpenJDK 25, from the official release jar.",
+      "description": "Kafbat UI, the web console for Apache Kafka topics, consumer groups, schemas and connectors, from its official release jar on OpenJDK 25. Shell-less, non-root."
+    },
+    {
+      "name": "mockserver",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "mockserver",
+      "upstream_url": "https://www.mock-server.com",
+      "seo_noun": "mock server",
+      "summary": "Shell-less MockServer on OpenJDK 25, from the official release jar.",
+      "description": "MockServer HTTP and HTTPS mock server and proxy for testing service dependencies, with REST expectations and request verification. Shell-less, non-root."
+    },
+    {
+      "name": "metabase",
+      "category": "Apps",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "metabase",
+      "upstream_url": "https://www.metabase.com",
+      "seo_noun": "business intelligence",
+      "summary": "Shell-less Metabase OSS on OpenJDK 25, from the official AGPL release jar.",
+      "description": "Metabase open-source business intelligence for dashboards and SQL questions, the official AGPL OSS jar on OpenJDK 25. Shell-less, non-root, signed daily."
+    },
+    {
+      "name": "nacos",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "nacos",
+      "upstream_url": "https://nacos.io",
+      "seo_noun": "service registry",
+      "summary": "Shell-less Nacos server on OpenJDK 25, from the official release.",
+      "description": "Nacos service discovery, configuration management and service registry, the official server release on OpenJDK 25. Shell-less, non-root, auth on by default."
     }
   ]
 }
