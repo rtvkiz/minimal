@@ -7,7 +7,7 @@ package:
   # and nothing in the Wolfi secdb, and grype would report zero CVEs for the
   # image. See docs/onboarding.md "Package naming and scanner visibility".
   name: temporal-ui-server
-  version: 2.60.1
+  version: 2.61.0
   epoch: 0
   description: "Temporal Web UI server built from source"
   copyright:
@@ -20,7 +20,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 380811c46386a6e64861e1c6dc20b5e59dda2f91835ee3d28fcbd4041608d781
+  sha256: da19e8bf98812f0e5ed6b23c58642f6bc8cd3b62b32947f298ba207ebbed6e2b
 
 environment:
   contents:

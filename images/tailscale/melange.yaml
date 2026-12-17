@@ -16,7 +16,7 @@ package:
   # (cpe:2.3:a:tailscale:tailscale-minimal:*, ...). NVD indexes this product
   # bare, as cpe:2.3:a:tailscale:tailscale:*, so none of them matched.
   name: tailscale
-  version: 1.106.6
+  version: 1.106.7
   epoch: 0
   description: "Minimal Tailscale WireGuard mesh VPN (tailscaled + CLI) built from source"
   copyright:
@@ -33,7 +33,7 @@ package:
 
 vars:
   # SHA256 of tailscale source tarball - updated by update-versions.yml workflow
-  sha256: cf9175a76c7167d0bd11d95b084cd896925ed04c48536df7031004345362e18d
+  sha256: 2d94275c1370e6cf1e759fb292ba2b9907cf96de53094b9af19b12ae52abc38e
 
 environment:
   contents:
