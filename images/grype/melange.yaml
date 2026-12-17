@@ -10,7 +10,7 @@ package:
   # ...). NVD indexes this product bare, as cpe:2.3:a:grype:grype:*, so none of
   # them matched, and the Wolfi secdb missed it too.
   name: grype
-  version: 0.122.1
+  version: 0.124.0
   epoch: 0
   description: "Minimal Grype (vulnerability scanner for images & filesystems) built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 of grype source tarball - updated by update-versions.yml workflow
-  sha256: d801d084d24d19cd916a3cb4aaa1e12b26833f50698cd968c9ff815a0e7839b4
+  sha256: 11e45594f73761fd4442fc9c147fa28845a06bd08c87c647cb33b3036062cbd4
 
 environment:
   contents:
