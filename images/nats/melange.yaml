@@ -16,7 +16,7 @@ package:
   # wrong product — worse than not matching at all, because the comparison is
   # meaningless rather than merely missing.
   name: nats-server
-  version: 2.15.3
+  version: 2.15.4
   epoch: 0
   description: "Minimal NATS Server built from source"
   copyright:
@@ -34,7 +34,7 @@ package:
 
 vars:
   # SHA256 checksum of source tarball - updated by update-versions.yml workflow
-  sha256: 034a2a7535d67ae6f28962976a530dad1bd912dd2d9af05a3990f3b7e674008e
+  sha256: c713341c8a3a9a5c00bb4f652bc0495bc752bd15336585ee51f1df781c949b96
 
 environment:
   contents:
@@ -175,7 +175,7 @@ pipeline:
         ( set -e
           cd "$root"
           cp go.mod .pgd-orig.mod
-          _PGDA=$(_pgd_filter github.com/klauspost/compress@v1.18.7 golang.org/x/crypto@v0.61.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
+          _PGDA=$(_pgd_filter github.com/klauspost/compress@v1.18.7 golang.org/x/crypto@v0.62.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
           if [ -n "$_PGDA" ]; then _pgd_get $_PGDA; fi
           go mod tidy -e
           # go mod tidy can downgrade a source-pinned require below what the

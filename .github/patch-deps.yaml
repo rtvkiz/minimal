@@ -109,6 +109,9 @@
     # placement rule as airflow above) and before certbot drops pip.
     - { name: certbot, src-root: "/home/build", build-marker: "cp -a /opt/certbot", update-template: "/opt/certbot/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
     - { name: locust, src-root: "/home/build", build-marker: "cp -a /opt/locust", update-template: "/opt/locust/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
+    # superset (/opt/superset): same placement rule — the marker names the
+    # trim/stage step after the requirements/base.txt-constrained install.
+    - { name: superset, src-root: "/home/build", build-marker: "cp -a /opt/superset", update-template: "/opt/superset/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
 
 - name: maven
   artifact-type: java-archive

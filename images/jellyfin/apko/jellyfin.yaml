@@ -1,0 +1,83 @@
+# Minimal Jellyfin image - assembled from Wolfi's jellyfin + jellyfin-web packages
+# Same contract as upstream's jellyfin/jellyfin image: web UI and API on :8096,
+# server data in /config, transcode and image cache in /cache, media mounted
+# wherever you like (upstream's docs use /media). Paths are set through the
+# JELLYFIN_* environment variables the server reads at startup.
+#
+# Shell-less: /usr/lib/jellyfin/jellyfin is .NET's native apphost, not a script.
+# ffmpeg is Wolfi's (a runtime dependency of the jellyfin package), not the
+# jellyfin-ffmpeg fork upstream bundles, so hardware-acceleration paths that
+# need that fork's patches are not available.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  packages:
+    - wolfi-baselayout
+    - jellyfin
+    - jellyfin-web
+    - ca-certificates-bundle
+    # Subtitle burn-in and image extraction render text; without a font
+    # fontconfig finds nothing and ffmpeg fails on those jobs.
+    - font-liberation
+
+accounts:
+  groups:
+    - groupname: jellyfin
+      gid: 65532
+  users:
+    - username: jellyfin
+      uid: 65532
+      gid: 65532
+      homedir: /config
+  run-as: 65532
+
+entrypoint:
+  command: /usr/lib/jellyfin/jellyfin
+
+work-dir: /config
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /config
+  JELLYFIN_DATA_DIR: /config
+  JELLYFIN_CONFIG_DIR: /config/config
+  JELLYFIN_LOG_DIR: /config/log
+  JELLYFIN_CACHE_DIR: /cache
+  JELLYFIN_WEB_DIR: /usr/lib/jellyfin/jellyfin-web
+  JELLYFIN_FFMPEG: /usr/bin/ffmpeg
+
+paths:
+  - path: /config
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /cache
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /media
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-jellyfin"
+  org.opencontainers.image.description: "Hardened shell-less Jellyfin media server from Wolfi's jellyfin and jellyfin-web packages, rebuilt daily"
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/jellyfin"
+  org.opencontainers.image.licenses: "GPL-2.0-only"
+
+archs:
+  - x86_64
+  - aarch64

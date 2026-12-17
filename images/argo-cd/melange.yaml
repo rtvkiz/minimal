@@ -15,7 +15,7 @@ package:
   # Named exactly what upstream calls it, not `argo-cd-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: argo-cd
-  version: 3.6.6
+  version: 3.6.7
   epoch: 0
   description: "Minimal Argo CD (multi-command binary with embedded web UI) built from source"
   copyright:
@@ -33,7 +33,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: be31c86421cc6cd2f5c1263b9ae0608ab08c16511ed1984ee1235baf37541720
+  sha256: d8c8f68bed1ab3f31bd4a613000977c30cd709c1c6cc90afb755f0fa9fa21179
 
 environment:
   contents:
@@ -184,7 +184,7 @@ pipeline:
         ( set -e
           cd "$root"
           cp go.mod .pgd-orig.mod
-          _PGDA=$(_pgd_filter github.com/go-jose/go-jose/v4@v4.1.6 github.com/klauspost/compress@v1.20.2 github.com/slack-go/slack@v0.23.1 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0 go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0 go.opentelemetry.io/otel/sdk@v1.48.0 golang.org/x/crypto@v0.61.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
+          _PGDA=$(_pgd_filter github.com/go-jose/go-jose/v4@v4.1.6 github.com/klauspost/compress@v1.20.2 github.com/slack-go/slack@v0.23.1 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0 go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0 go.opentelemetry.io/otel/sdk@v1.48.0 golang.org/x/crypto@v0.62.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
           if [ -n "$_PGDA" ]; then _pgd_get $_PGDA; fi
           go mod tidy -e
           # go mod tidy can downgrade a source-pinned require below what the

@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:step-cli:step-cli:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: step-cli
-  version: 0.31.0
+  version: 0.31.1
   epoch: 0
   description: "Minimal smallstep step CLI (PKI/certificate toolkit) built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of step-cli source tarball - updated by update-versions.yml workflow
-  sha256: cc79207697f733eade1017a2be0da067362bf3bc0c05a6c68eeb7bbd288713d3
+  sha256: 23146b89c8d5f592c8e9eb73f0bde02b853960e9c5412a9f4d39b97ee4a305e3
 
 environment:
   contents:
@@ -173,7 +173,7 @@ pipeline:
         ( set -e
           cd "$root"
           cp go.mod .pgd-orig.mod
-          _PGDA=$(_pgd_filter github.com/go-chi/chi/v5@v5.5.0 github.com/go-jose/go-jose/v4@v4.1.6 github.com/klauspost/compress@v1.20.2 google.golang.org/grpc@v1.83.2 software.sslmate.com/src/go-pkcs12@v0.7.2 go.opentelemetry.io/otel@v1.48.0 golang.org/x/crypto@v0.61.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
+          _PGDA=$(_pgd_filter github.com/go-chi/chi/v5@v5.5.0 github.com/go-jose/go-jose/v4@v4.1.6 github.com/klauspost/compress@v1.20.2 google.golang.org/grpc@v1.83.2 software.sslmate.com/src/go-pkcs12@v0.7.2 go.opentelemetry.io/otel@v1.48.0 golang.org/x/crypto@v0.62.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
           if [ -n "$_PGDA" ]; then _pgd_get $_PGDA; fi
           go mod tidy -e
           # go mod tidy can downgrade a source-pinned require below what the

@@ -633,6 +633,44 @@ Wolfi frozen), postgrest (70M; Haskell, no from-source precedent), redmine
 (76M; Rails), synapse (70M; Rust extension), hazelcast and weaviate (license
 metadata unresolved), percona-server (Wolfi frozen a year; mysql/mariadb cover it).
 
+## Wave 9 — the frontend unlock (2026-12-16)
+
+Source: live Docker Hub pull counts (2026-12-16) for every remaining high-demand
+candidate, upstream license/archive state/latest release from the GitHub API,
+Wolfi freshness from the live APKINDEX.
+
+**The "frontend-in-bwrap" blocker is stale.** It kept grafana, alloy,
+uptime-kuma, portainer, authelia, pgadmin4 and superset off every wave since
+Batch F. Two things have changed:
+
+- `harbor-portal` and `argo-cd` already build their Angular/React frontends
+  with npm *inside* melange (#989, #1038). A JS build in the sandbox is solved.
+- superset and pgadmin4 never needed one: their PyPI wheels carry the built
+  frontend (superset `static/assets`, 248 JS chunks; pgadmin4
+  `static/js/generated/app.bundle.js`), verified by unpacking 6.1.0 and 9.20.
+
+| Batch | Image | Pulls | License | Build | Status |
+|---|---|---:|---|---|---|
+| 11a | superset | 611M | Apache-2.0 | PyPI wheel (frontend built in) in a py3.12 venv, constrained by the tag's requirements/base.txt; psycopg2 from source against Wolfi libpq | this PR |
+| 11a | jellyfin | 493M | GPL-2.0-only | Wolfi `jellyfin` + `jellyfin-web` (rolling, matches upstream v12.4) | this PR |
+| 11a | prometheus-nats-exporter | 49M | Apache-2.0 | Go, CGO off; not in Wolfi | this PR |
+| 11b | grafana | 5.4B | AGPL-3.0 | Go backend (CGO off, upstream distroless layout) + pnpm/rspack frontend from source (argo-cd pattern); not in Wolfi | pilot — this PR |
+| 11b | portainer | 1.6B | Zlib | Go + frontend from source; not in Wolfi | |
+| 11b | alloy | 549M | Apache-2.0 | Go with `embedalloyui` + npm UI build; not in Wolfi | |
+| 11b | uptime-kuma | 218M | MIT | Node; vite frontend build | |
+| 11b | adguardhome | 215M | GPL-3.0 | Go + npm frontend | |
+| 11b | authelia | 90M | Apache-2.0 | Go + pnpm frontend | |
+| 11b | woodpecker (server, agent) | 4M + 5M | Apache-2.0 | Go + pnpm frontend | |
+| 11c | pgadmin4 | 461M | PostgreSQL | PyPI wheel (frontend built in); its 235-line entrypoint.sh (≈20 `PGADMIN_*` features) needs a Python port, and the wheel's deps are ranges, not a lock | own effort |
+| 11c | synapse | 71M | AGPL-3.0 | PyPI abi3 wheel; config generation without upstream's start.py | |
+| 11c | pomerium | 1.6B | Apache-2.0 | Go embedding Envoy; build against our envoy | own effort |
+
+Dropped from this survey: filebrowser (archived 2026-07), envoy-ratelimit (no
+release since 2020; images are commit-tagged, versions.yaml cannot track),
+kubernetes-event-exporter (moved repos, last release 2024-02), http-echo (last
+release 2023-10). Already covered: curl, tomcat, kong, zookeeper, solr, neo4j,
+matomo, zipkin, statsd-exporter, flink, joomla, mediawiki, whoami.
+
 ## Execution model
 
 - **One PR per tier group (~6–8 images).** Each image: 10 registration points

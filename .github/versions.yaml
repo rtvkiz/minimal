@@ -2445,3 +2445,39 @@
   links:
     releases: "https://github.com/grafana/k6/releases"
     notes: "https://github.com/grafana/k6/releases/tag/v{version}"
+
+- name: prometheus-nats-exporter
+  cron-enabled: true   # batch-11a (dispatch-validated on the onboarding branch)
+  files: [images/prometheus-nats-exporter/melange.yaml]
+  source: { type: github-releases-latest, repo: nats-io/prometheus-nats-exporter, strip-v: true }
+  tarball: { url: "https://github.com/nats-io/prometheus-nats-exporter/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/nats-io/prometheus-nats-exporter/releases"
+    notes: "https://github.com/nats-io/prometheus-nats-exporter/releases/tag/v{version}"
+
+- name: superset
+  cron-enabled: true   # batch-11a (dispatch-validated on the onboarding branch)
+  # batch-11a: TWO digests move together (locust precedent): the PyPI wheel
+  # (frontend built in) and the tag archive whose requirements/base.txt pins
+  # the closure and carries superset-core.
+  files: [images/superset/melange.yaml]
+  source: { type: json, url: "https://pypi.org/pypi/apache-superset/json", jq: ".info.version" }
+  tarballs:
+    - { url: "https://files.pythonhosted.org/packages/py3/a/apache-superset/apache_superset-{version}-py3-none-any.whl", field: sha256 }
+    - { url: "https://github.com/apache/superset/archive/refs/tags/{version}.tar.gz", field: source-sha256, algo: sha256 }
+  links:
+    releases: "https://github.com/apache/superset/releases"
+    notes: "https://github.com/apache/superset/releases/tag/{version}"
+
+# grafana: tags, not releases-latest — Grafana cuts security patches on older
+# lines in parallel (12.x/11.x), so "latest release" is not monotonic. Majors
+# rename config/feature toggles: pin-major + major-issue, a human decides.
+- name: grafana
+  cron-enabled: true   # batch-11b (dispatch-validated on the onboarding branch)
+  files: [images/grafana/melange.yaml]
+  source: { type: github-tags, repo: grafana/grafana, pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$', strip-prefix: 'v', pin-major: 13 }
+  tarball: { url: "https://github.com/grafana/grafana/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/grafana/grafana/releases"
+    notes: "https://github.com/grafana/grafana/releases/tag/v{version}"
