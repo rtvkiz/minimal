@@ -12,7 +12,7 @@ package:
   # bare, as cpe:2.3:a:step-ca:step-ca:*, so none of them matched, and the
   # Wolfi secdb missed it too.
   name: step-ca
-  version: 0.30.2
+  version: 0.31.0
   epoch: 0
   description: "Minimal step-ca online certificate authority built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of step-ca (smallstep/certificates) source tarball - updated by update-versions.yml
-  sha256: 327391f301b79818f2418302516b4f6b41bdf08e38edc9011cc7f1b351e19452
+  sha256: fbdcfd45d7e394d71e6f3970a516a1dc3be6b7b2fe4b55c2f91ad6009b72cec8
 
 environment:
   contents:
@@ -172,7 +172,7 @@ pipeline:
         ( set -e
           cd "$root"
           cp go.mod .pgd-orig.mod
-          _PGDA=$(_pgd_filter github.com/go-chi/chi/v5@v5.5.0 github.com/go-jose/go-jose/v3@v3.0.5 github.com/go-jose/go-jose/v4@v4.1.6 github.com/jackc/pgx/v5@v5.9.2 github.com/klauspost/compress@v1.20.2 google.golang.org/grpc@v1.83.2 go.opentelemetry.io/otel@v1.48.0 golang.org/x/crypto@v0.61.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
+          _PGDA=$(_pgd_filter github.com/go-chi/chi/v5@v5.5.0 github.com/go-jose/go-jose/v3@v3.0.5 github.com/go-jose/go-jose/v4@v4.1.6 github.com/jackc/pgx/v5@v5.9.2 github.com/klauspost/compress@v1.20.2 google.golang.org/grpc@v1.83.2 go.opentelemetry.io/otel@v1.48.0 golang.org/x/crypto@v0.62.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
           if [ -n "$_PGDA" ]; then _pgd_get $_PGDA; fi
           go mod tidy -e
           # go mod tidy can downgrade a source-pinned require below what the

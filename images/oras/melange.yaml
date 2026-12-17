@@ -10,7 +10,7 @@ package:
   # ...). NVD indexes this product bare, as cpe:2.3:a:oras:oras:*, so none of
   # them matched, and the Wolfi secdb missed it too.
   name: oras
-  version: 1.4.0
+  version: 1.5.0
   epoch: 0
   description: "Minimal ORAS (OCI Registry As Storage) CLI built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 of oras source tarball - updated by update-versions.yml workflow
-  sha256: 453bda1279b166eb6c2bd84b5995b952403c388ad8eb2f77a9f269011f69788b
+  sha256: b5549183dbcbffd7f61df90e6aec852aaf0f4b7fc8e3af9e863be808998f6230
 
 environment:
   contents:
@@ -169,7 +169,7 @@ pipeline:
         ( set -e
           cd "$root"
           cp go.mod .pgd-orig.mod
-          _PGDA=$(_pgd_filter oras.land/oras-go/v2@v2.6.1 golang.org/x/crypto@v0.61.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
+          _PGDA=$(_pgd_filter oras.land/oras-go/v2@v2.6.1 golang.org/x/crypto@v0.62.0 golang.org/x/net@v0.65.0 golang.org/x/sys@v0.51.0 golang.org/x/text@v0.45.0 golang.org/x/term@v0.49.0 golang.org/x/time@v0.16.0 golang.org/x/sync@v0.25.0 golang.org/x/tools@v0.54.0)
           if [ -n "$_PGDA" ]; then _pgd_get $_PGDA; fi
           go mod tidy -e
           # go mod tidy can downgrade a source-pinned require below what the
