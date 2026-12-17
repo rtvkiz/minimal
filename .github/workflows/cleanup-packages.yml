@@ -84,6 +84,7 @@ jobs:
           MAX_MINUTES: '300'  # waits out hourly rate resets; checked per delete, so it stops well before timeout-minutes (345)
           ROTATE: ${{ github.run_number }}
           PROGRESS_ISSUE: '1'   # apply runs update one tracking issue; closed when every image has cleared
+          PROBLEMS_ISSUE: '1'   # problems open/comment a ghcr-gc-problems issue; a clean full sweep closes it
         run: |
           if [ -n "$ONLY" ]; then
             read -r -a NAMES <<< "$ONLY"
