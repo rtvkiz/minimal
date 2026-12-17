@@ -248,8 +248,17 @@ class Registry:
     def __init__(self, repo):
         self.repo = repo
         q = urllib.parse.urlencode({"scope": f"repository:{repo}:pull", "service": "ghcr.io"})
-        with urllib.request.urlopen(f"https://ghcr.io/token?{q}", timeout=30) as r:
-            self.token = json.load(r)["token"]
+        # Same retry as manifest(): one read timeout here used to fail the
+        # whole walk (minimal-bun, 2026-12-17 00:18 run).
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(f"https://ghcr.io/token?{q}", timeout=30) as r:
+                    self.token = json.load(r)["token"]
+                break
+            except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
+                if attempt == 3:
+                    raise
+                time.sleep(3 * (attempt + 1))
         self.cache = {}
         self.missing = set()  # digests the registry 404'd while walking
 
@@ -388,6 +397,46 @@ def update_progress_issue(results, names, problems, deleted_now):
                   "Hourly runs continue in steady state; closing."})
         rest_json("PATCH", f"/repos/{repo}/issues/{issue['number']}", {"state": "closed", "state_reason": "completed"})
     print(f"progress issue #{issue['number']}: {len(cleared)}/{len(catalog)} cleared{' — DONE, closed' if done else ''}")
+
+
+def sync_problems_issue(problems, full_sweep):
+    """Surface sweep problems in an open issue (label ghcr-gc-problems).
+
+    The backlog issue closes for good once drained, so without this a failing
+    sweep was visible only as a red run. A run with problems comments on the
+    open issue, or opens one. A clean run that walked every catalog image (no
+    `only=`, no budget stop) closes it: a partial run may simply not have
+    reached the image that failed.
+    """
+    repo = os.environ["GITHUB_REPOSITORY"]
+    run_url = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}"
+               f"/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}")
+    status, issues = rest("GET", f"/repos/{repo}/issues?labels=ghcr-gc-problems&state=open&per_page=5")
+    if status != 200:
+        raise RuntimeError(f"list issues HTTP {status}")
+    issue = issues[0] if issues else None
+    if problems:
+        body = (f"[{MODE} run]({run_url}) hit {len(problems)} problem(s); those images were "
+                "skipped and nothing was deleted for them:\n\n" + "\n".join(f"- {p}" for p in problems))
+        if issue:
+            rest_json("POST", f"/repos/{repo}/issues/{issue['number']}/comments", {"body": body})
+            print(f"problems issue #{issue['number']}: commented")
+            return
+        rest_json("POST", f"/repos/{repo}/labels", {"name": "ghcr-gc-problems", "color": "d93f0b",
+                                                    "description": "GHCR cleanup sweep problems"})
+        status, created = rest_json("POST", f"/repos/{repo}/issues", {
+            "title": "GHCR cleanup: sweep problems",
+            "body": body + "\n\nCloses automatically after the next clean full sweep.",
+            "labels": ["ghcr-gc-problems"]})
+        if status != 201:
+            raise RuntimeError(f"create issue HTTP {status}")
+        print(f"problems issue #{created['number']}: opened")
+    elif issue and full_sweep:
+        rest_json("POST", f"/repos/{repo}/issues/{issue['number']}/comments",
+                  {"body": f"[Clean full sweep]({run_url}) ({MODE}): no problems. Closing."})
+        rest_json("PATCH", f"/repos/{repo}/issues/{issue['number']}",
+                  {"state": "closed", "state_reason": "completed"})
+        print(f"problems issue #{issue['number']}: closed")
 
 
 def rest_json(method, path, payload):
@@ -536,6 +585,11 @@ def main(names):
             update_progress_issue(results, names, problems, deleted)
         except Exception as e:  # noqa: BLE001 — reporting must never fail the sweep
             print(f"::warning::progress issue not updated: {e}")
+    if os.environ.get("PROBLEMS_ISSUE") == "1":
+        try:
+            sync_problems_issue(problems, full_sweep=not os.environ.get("ONLY") and not budget_hit)
+        except Exception as e:  # noqa: BLE001 — reporting must never fail the sweep
+            print(f"::warning::problems issue not updated: {e}")
     for p in problems:
         print(f"::error::{p}")
     if problems or (failed and failed >= max(deleted, 1)):
