@@ -16,7 +16,7 @@
 #                            `nginx-config` nginx-mainline depends on.
 package:
   name: element-web
-  version: 1.12.37
+  version: 1.12.38
   epoch: 0
   description: "Element Web, a Matrix collaboration client, as static assets"
   copyright:
@@ -28,7 +28,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 476044cfadd93e8468e306a7344b8456db2e845e1bab93fc3e5738add55db854
+  sha256: ecd24924da6c39a4d2bd73ec8855f710306435bb578705976fb8e8c8071e133c
 
 environment:
   contents:
