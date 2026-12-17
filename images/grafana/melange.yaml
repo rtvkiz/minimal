@@ -82,6 +82,10 @@ pipeline:
       pnpm install --frozen-lockfile
       bash scripts/build-frontend.sh
       [ -s dist/frontend/build/assets-manifest.json ] || { echo "FAIL: frontend build produced no assets-manifest.json"; exit 1; }
+      # build-frontend.sh assembles in `mktemp -d` and renames it to
+      # dist/frontend, so the dir is 0700: melange's workspace xattr pass
+      # cannot open it, and uid 65532 could not read public/ at runtime.
+      chmod -R u=rwX,go=rX dist/frontend
       # Drop the build tree now: node_modules alone is several GB and the Go
       # module cache still has to fit on the runner.
       rm -rf node_modules packages/*/node_modules public/app/plugins/*/*/node_modules
