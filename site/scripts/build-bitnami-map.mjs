@@ -44,6 +44,34 @@ const ALIASES = {
   'grafana-loki': 'loki',
   'grafana-tempo': 'tempo',
   golang: 'go',
+  // Vendor-prefixed on Bitnami's side; found by matching every gap name's
+  // tokens against catalog.json (2026-12-16). Only same-software, same-default-
+  // entrypoint matches: metallb-speaker (our metallb defaults to the controller)
+  // and dotnet-sdk (ours is the runtime) are deliberately absent.
+  'nginx-exporter': 'nginx-prometheus-exporter',
+  'grafana-mimir': 'mimir',
+  'grafana-k6': 'k6',
+  'velero-plugin-aws': 'velero-plugin-for-aws',
+  'metallb-controller': 'metallb',
+  'victoriametrics-vmagent': 'vmagent',
+  'victoriametrics-vmalert': 'vmalert',
+  'victoriametrics-vmauth': 'vmauth',
+  'victoriametrics-vminsert': 'vminsert',
+  'victoriametrics-vmselect': 'vmselect',
+  'victoriametrics-vmstorage': 'vmstorage',
+};
+
+// Bitnami images that are a deployment MODE of software we ship as one image,
+// not separate software. bitnami/redis-sentinel and bitnami/redis-cluster
+// (~460M pulls together) were headlining the "no replacement" list while
+// minimal-redis runs both modes from the same redis-server binary.
+//
+// A mode row is a claim that the image actually runs that way, so each entry
+// here must be asserted by the image's smoke test (images/redis-slim/test.sh
+// forms a Sentinel and a three-node cluster). Validated like ALIASES.
+const MODES = {
+  'redis-sentinel': { minimal: 'redis-slim', mode: 'sentinel' },
+  'redis-cluster': { minimal: 'redis-slim', mode: 'cluster' },
 };
 
 // --- 1. What Bitnami publishes ---------------------------------------------
@@ -66,6 +94,10 @@ for (const [b, m] of Object.entries(ALIASES)) {
   if (!bitnamiNames.includes(b)) throw new Error(`ALIASES: bitnami/${b} is no longer published — remove or correct it`);
   if (!ours.has(m)) throw new Error(`ALIASES: ${b} -> ${m}, but ${m} is not in catalog.json`);
 }
+for (const [b, { minimal: m }] of Object.entries(MODES)) {
+  if (!bitnamiNames.includes(b)) throw new Error(`MODES: bitnami/${b} is no longer published — remove or correct it`);
+  if (!ours.has(m)) throw new Error(`MODES: ${b} -> ${m}, but ${m} is not in catalog.json`);
+}
 
 // --- 3. Pull counts, for ranking only ---------------------------------------
 async function pullCount(name) {
@@ -87,6 +119,7 @@ async function pullCount(name) {
 const pairs = [];
 const gaps = [];
 for (const name of bitnamiNames) {
+  if (MODES[name]) { pairs.push({ bitnami: name, ...MODES[name] }); continue; }
   const mapped = ALIASES[name] ?? name;
   const target = ours.has(mapped) ? pairs : gaps;
   target.push({ bitnami: name, ...(ours.has(mapped) ? { minimal: mapped } : {}) });

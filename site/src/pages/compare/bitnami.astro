@@ -13,7 +13,9 @@ const otherUid = paired.filter((i) => uidOf(i) !== null && uidOf(i) !== 65532);
 const withShell = paired.filter((i) => hasShell(i));
 const hasPage = new Set(paired.map((i) => i.name));
 
-const title = 'Bitnami alternative — free hardened replacements for deprecated Bitnami images';
+// The count leads with a concrete answer to "is my image covered?"; the old
+// title ("…for deprecated Bitnami images") drew impressions but few clicks.
+const title = `Bitnami alternative — free, signed replacements for ${map.pairs.length} Bitnami images`;
 const description =
   `Bitnami moved its free versioned images to an unmaintained legacy repo. Minimal publishes free, signed, MIT-licensed replacements for ${map.pairs.length} of the ${map.bitnamiImages} images Bitnami builds.`;
 
@@ -61,7 +63,7 @@ const schema = [{
             {map.pairs.map((p) => (
               <tr>
                 <td class="kv-mono">bitnami/{p.bitnami}</td>
-                <td><a href={imageHref(p.minimal)}>minimal-{p.minimal}</a></td>
+                <td><a href={imageHref(p.minimal)}>minimal-{p.minimal}</a>{(p as { mode?: string }).mode && <span class="muted small"> ({(p as { mode?: string }).mode} mode)</span>}</td>
                 <td>{hasPage.has(p.minimal) ? <a href={`/compare/bitnami/${p.bitnami}/`}>What changes</a> : '—'}</td>
                 <td style="text-align:right" class="kv-mono">{p.pulls ? p.pulls.toLocaleString('en-GB') : '—'}</td>
               </tr>
@@ -92,7 +94,11 @@ const schema = [{
         Two of these are deliberate rather than pending: <b>mongodb</b> (SSPL) and
         <b>elasticsearch</b> (Elastic License) are not open source, so they will not be added.
         <a href="/images/opensearch/">opensearch</a> is the closest available substitute for
-        Elasticsearch. The rest are simply not built yet.
+        Elasticsearch. <b>postgresql-repmgr</b> has no drop-in equivalent: repmgr-managed
+        failover is not something we package. On Kubernetes,
+        <a href={imageHref('cloudnative-pg')}>cloudnative-pg</a> runs highly available Postgres as an
+        operator instead, which is a different architecture rather than an image swap. The rest
+        are simply not built yet.
       </p>
 
       <h2 class="section-title" style="margin-top:44px">The three things that will break</h2>
