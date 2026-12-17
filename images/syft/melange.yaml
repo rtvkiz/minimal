@@ -10,7 +10,7 @@ package:
   # ...). NVD indexes this product bare, as cpe:2.3:a:syft:syft:*, so none of
   # them matched, and the Wolfi secdb missed it too.
   name: syft
-  version: 1.57.2
+  version: 1.58.0
   epoch: 0
   description: "Minimal Syft (SBOM generation from images & filesystems) built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 of syft source tarball - updated by update-versions.yml workflow
-  sha256: 1cf84a0b5481cc9b6bfa158e2cf1f51a69f4b3d2da1bb79be25511891f2dc473
+  sha256: 6c1029eee0ec6cc1f038b0114ede1d849a379b2127e41fd459577e643f1986b0
 
 environment:
   contents:
