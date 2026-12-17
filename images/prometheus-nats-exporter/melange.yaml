@@ -1,0 +1,64 @@
+# Melange build configuration for minimal prometheus-nats-exporter
+# Scrapes a NATS server's monitoring endpoints (/varz, /connz, /jsz, ...) and
+# exposes them as Prometheus metrics on :7777.
+# Pure Go from source, CGO off (static, shell-less). License: Apache-2.0.
+#
+# Source-built: Wolfi does not package prometheus-nats-exporter.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: prometheus-nats-exporter
+  version: 0.20.3
+  epoch: 0
+  description: "Minimal Prometheus NATS exporter built from source"
+  copyright:
+    - license: Apache-2.0
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 36614ecf8d97f3531f831cee464b7353c528586341e5d4022ea2d2e6fe47ab63
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/prometheus-nats-exporter-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/nats-io/prometheus-nats-exporter/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/prometheus-nats-exporter.tar.gz
+      echo "${{vars.sha256}}  /home/build/prometheus-nats-exporter.tar.gz" | sha256sum -c -
+      tar xzf /home/build/prometheus-nats-exporter.tar.gz -C /home/build/prometheus-nats-exporter-${{package.version}} --strip-components=1
+      rm /home/build/prometheus-nats-exporter.tar.gz
+
+  - runs: |
+      cd /home/build/prometheus-nats-exporter-${{package.version}}
+      # main.version, as upstream's .goreleaser.yml sets it.
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -trimpath \
+        -ldflags="-s -w -buildid= -X main.version=${{package.version}}" \
+        -o /home/build/prometheus-nats-exporter-bin \
+        .
+
+  - runs: |
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      cp /home/build/prometheus-nats-exporter-bin "${{targets.destdir}}/usr/bin/prometheus-nats-exporter"
+      chmod 0755 "${{targets.destdir}}/usr/bin/prometheus-nats-exporter"
+
+  - runs: |
+      echo "Verifying prometheus-nats-exporter binary and injected version..."
+      out=$("${{targets.destdir}}/usr/bin/prometheus-nats-exporter" -version 2>&1)
+      echo "$out" | grep -q "${{package.version}}" \
+        || { echo "FAIL: version ${{package.version}} not reported - ldflag wrong? ($out)"; exit 1; }

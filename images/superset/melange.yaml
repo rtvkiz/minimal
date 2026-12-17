@@ -1,0 +1,118 @@
+# Apache Superset (data exploration and dashboards), installed from the
+# apache-superset wheel published to PyPI. The wheel already carries the built
+# frontend (superset/static/assets), so no npm build runs here; upstream's
+# Dockerfile builds the same assets with npm and then installs the package.
+#
+# DETERMINISM. Upstream pins the full runtime closure in requirements/base.txt
+# (uv pip compile output) at every release tag. That file is read from the
+# tag's source archive and used as a constraints file, so every dependency
+# version is fixed for a given package.version. superset-core is an editable
+# local package in that file; it is installed (non-editable) from the same
+# archive. Two digests move together on a bump: the wheel and the tag archive.
+#
+# POSTGRES. Upstream's lean image ships no database driver. psycopg2 is built
+# here from source against Wolfi's libpq rather than taking psycopg2-binary,
+# whose wheel bundles its own libpq and OpenSSL where no scanner can see them.
+# Version from upstream's `postgres` extra.
+#
+# PYTHON LINE. python-3.12: upstream supports 3.10-3.12 and builds its image on
+# 3.11; 3.12 is the newest line it supports.
+package:
+  name: superset
+  version: 6.1.0
+  epoch: 0
+  description: "Apache Superset data exploration and visualization platform"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    # Wolfi ships superset-6.0; guard against an unversioned `superset`
+    # appearing at a higher version and replacing this build.
+    provider-priority: 100
+    runtime:
+      - python-3.12
+      - libpq-18
+
+vars:
+  sha256: 4b5886b2d6389a32df790aeae2532ad72529bce1af93b6edf2d1b2a8bf658748
+  source-sha256: 0161f39182b5916ac8f5bf868380857a64f38e1ca52f118daaa0023701f9a62a
+  python: "3.12"
+  psycopg2: "2.9.9"
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      # psycopg2 compiles against libpq; a few pinned deps (python-geohash)
+      # publish sdists only.
+      - build-base
+      - postgresql-18-dev
+      - python-3.12
+      - python-3.12-dev
+      - py3.12-pip
+      - uv
+
+pipeline:
+  - runs: |
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://files.pythonhosted.org/packages/py3/a/apache-superset/apache_superset-${{package.version}}-py3-none-any.whl" \
+        -o /home/build/apache_superset-${{package.version}}-py3-none-any.whl
+      echo "${{vars.sha256}}  /home/build/apache_superset-${{package.version}}-py3-none-any.whl" | sha256sum -c -
+
+      mkdir -p /home/build/superset-src
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/apache/superset/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/superset-src.tar.gz
+      echo "${{vars.source-sha256}}  /home/build/superset-src.tar.gz" | sha256sum -c -
+      tar xzf /home/build/superset-src.tar.gz -C /home/build/superset-src --strip-components=1
+      rm /home/build/superset-src.tar.gz
+
+  - runs: |
+      # Constraints = upstream's pinned closure minus its editable local line.
+      grep -v '^-e ' /home/build/superset-src/requirements/base.txt > /home/build/constraints.txt
+      grep -q '^gunicorn==' /home/build/constraints.txt
+
+      # Build the venv at its FINAL runtime path, not inside destdir: a venv
+      # is not relocatable, its scripts carry absolute shebangs.
+      python${{vars.python}} -m venv /opt/superset
+      /opt/superset/bin/pip install --no-cache-dir --upgrade pip
+      uv pip install --python /opt/superset/bin/python --no-cache \
+        "/home/build/apache_superset-${{package.version}}-py3-none-any.whl" \
+        /home/build/superset-src/superset-core \
+        --no-binary psycopg2 "psycopg2==${{vars.psycopg2}}" \
+        --constraint /home/build/constraints.txt
+      /opt/superset/bin/pip check
+
+  - runs: |
+      # Trim what superset never reads: test trees and bytecode caches carry
+      # scanner findings without ever being imported. pip stays: adding a
+      # database driver with `pip install` into this venv is upstream's
+      # documented extension path.
+      find /opt/superset -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
+      find /opt/superset -type d -name 'tests' -prune -exec rm -rf {} + 2>/dev/null || true
+      find /opt/superset -type f -name '*.pyc' -delete 2>/dev/null || true
+      # uv leaves a world-writable (0666) .lock in the venv root; melange's
+      # worldwrite linter rejects it, and nothing reads it at runtime.
+      rm -f /opt/superset/.lock
+
+      mkdir -p "${{targets.destdir}}/opt"
+      cp -a /opt/superset "${{targets.destdir}}/opt/superset"
+
+      # Relative symlinks — absolute ones dangle during melange's verify step.
+      mkdir -p "${{targets.destdir}}/usr/bin"
+      ln -sf ../../opt/superset/bin/superset "${{targets.destdir}}/usr/bin/superset"
+      ln -sf ../../opt/superset/bin/gunicorn "${{targets.destdir}}/usr/bin/gunicorn"
+
+  - runs: |
+      echo "Verifying superset build..."
+      v=$(/opt/superset/bin/python -c 'from importlib.metadata import version; print(version("apache-superset"))')
+      [ "$v" = "${{package.version}}" ] || { echo "FAIL: apache-superset $v installed, want ${{package.version}}"; exit 1; }
+      /opt/superset/bin/python -c 'import psycopg2; print("psycopg2", psycopg2.__version__)'
+      # The frontend ships inside the wheel; without it the UI is a blank page.
+      ls "${{targets.destdir}}"/opt/superset/lib/python${{vars.python}}/site-packages/superset/static/assets/*.js >/dev/null
+      head -1 "${{targets.destdir}}/opt/superset/bin/gunicorn" | grep -q '^#!/opt/superset/bin/python'
