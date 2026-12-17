@@ -245,6 +245,7 @@ jobs:
             {"name":"element-web","variants":["prod","dev"]},
             {"name":"roundcube","variants":["prod","dev"]},
             {"name":"prometheus-nats-exporter","variants":["prod","dev"]},
+            {"name":"grafana","variants":["prod","dev"]},
             {"name":"superset","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[

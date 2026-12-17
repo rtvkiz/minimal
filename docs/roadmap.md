@@ -654,7 +654,7 @@ Batch F. Two things have changed:
 | 11a | superset | 611M | Apache-2.0 | PyPI wheel (frontend built in) in a py3.12 venv, constrained by the tag's requirements/base.txt; psycopg2 from source against Wolfi libpq | this PR |
 | 11a | jellyfin | 493M | GPL-2.0-only | Wolfi `jellyfin` + `jellyfin-web` (rolling, matches upstream v12.4) | this PR |
 | 11a | prometheus-nats-exporter | 49M | Apache-2.0 | Go, CGO off; not in Wolfi | this PR |
-| 11b | grafana | 5.4B | AGPL-3.0 | Go backend + yarn frontend from source (harbor-portal pattern); not in Wolfi | pilot |
+| 11b | grafana | 5.4B | AGPL-3.0 | Go backend (CGO off, upstream distroless layout) + pnpm/rspack frontend from source (argo-cd pattern); not in Wolfi | pilot — this PR |
 | 11b | portainer | 1.6B | Zlib | Go + frontend from source; not in Wolfi | |
 | 11b | alloy | 549M | Apache-2.0 | Go with `embedalloyui` + npm UI build; not in Wolfi | |
 | 11b | uptime-kuma | 218M | MIT | Node; vite frontend build | |

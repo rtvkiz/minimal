@@ -3185,6 +3185,19 @@
       "seo_noun": "data visualization",
       "summary": "Shell-less Apache Superset with its built frontend and a Postgres driver.",
       "description": "Apache Superset BI platform: SQL Lab, charts and dashboards served by gunicorn on :8088, psycopg2 built against Wolfi's libpq. Shell-less, non-root."
+    },
+    {
+      "name": "grafana",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "grafana",
+      "upstream_url": "https://grafana.com/oss/grafana/",
+      "summary": "Grafana OSS dashboards and alerting, server and web frontend built from source via melange.",
+      "description": "Grafana OSS dashboards, alerting and exploration for metrics, logs and traces, server and frontend built from source. Shell-less, non-root, signed.",
+      "seo_noun": "dashboard"
     }
   ]
 }

@@ -1,0 +1,126 @@
+# Melange build configuration for minimal grafana
+# Grafana OSS: the Go server (`grafana server`, plus the `grafana cli` plugin
+# tool in the same binary) and its web frontend, both built from source. The
+# frontend is the js-builder stage of upstream's Dockerfile (pnpm install +
+# scripts/build-frontend.sh, which assembles dist/frontend); the backend is
+# upstream's `make build-go` (`go build ./pkg/cmd/grafana`, tags oss) with the
+# same main.* ldflags, CGO off - the static binary upstream's own
+# final-distroless target requires. Nothing from the Node toolchain reaches the
+# image, only dist/frontend.
+#
+# Layout follows upstream's image: homepath /usr/share/grafana (bin/, conf/,
+# public/), /etc/grafana/grafana.ini (conf/sample.ini) and ldap.toml. The
+# runtime /var/lib/grafana and /var/log/grafana dirs are created by apko.
+#
+# Not in Wolfi. License: AGPL-3.0-only (precedent: loki, tempo, mimir, minio).
+
+package:
+  # Named exactly what upstream calls it, not `grafana-minimal` — see
+  # docs/onboarding.md "Package naming and scanner visibility".
+  name: grafana
+  version: 13.4.0
+  epoch: 0
+  description: "Minimal Grafana OSS (Go server + web frontend) built from source"
+  copyright:
+    - license: AGPL-3.0-only
+  resources:
+    # upstream runs the rspack production build with an 8 GB V8 heap
+    # (NODE_OPTIONS in package.json "build"); the Go link of pkg/cmd/grafana
+    # is the other peak.
+    memory: 16Gi
+  dependencies:
+    # Wolfi has no `grafana` today, but grafana-* packages exist; pin ours so a
+    # future Wolfi `grafana` can never be substituted on a version bump.
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: b1e8b23b2e5cfdc5979d122f305951803ae600c648f084f6d212461abe5d2b51
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - bash
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+      # Build-time only, nothing from these reaches the image. package.json
+      # engines: node ">= 22 <27"; the toolchain-pin bot keeps it current. pnpm
+      # switches itself to the exact packageManager version in package.json
+      # (pnpm 10 manage-package-manager-versions default), as on argo-cd.
+      - nodejs-26
+      - pnpm
+      # node-gyp fallback for native addons without a prebuilt for the arch
+      # (upstream's js-builder installs python3 + build-base for the same reason).
+      - python3
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/grafana-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/grafana/grafana/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/grafana.tar.gz
+      echo "${{vars.sha256}}  /home/build/grafana.tar.gz" | sha256sum -c -
+      tar xzf /home/build/grafana.tar.gz -C /home/build/grafana-${{package.version}} --strip-components=1
+      rm /home/build/grafana.tar.gz
+
+  # Frontend: the js-builder stage of upstream's Dockerfile. NODE_ENV is set for
+  # the install too, exactly as upstream does (ENV before `pnpm install`).
+  - runs: |
+      cd /home/build/grafana-${{package.version}}
+      export NODE_ENV=production
+      export NODE_OPTIONS=--max_old_space_size=8000
+      export NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true
+      export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 CYPRESS_INSTALL_BINARY=0
+      pnpm install --frozen-lockfile
+      bash scripts/build-frontend.sh
+      [ -s dist/frontend/build/assets-manifest.json ] || { echo "FAIL: frontend build produced no assets-manifest.json"; exit 1; }
+      # Drop the build tree now: node_modules alone is several GB and the Go
+      # module cache still has to fit on the runner.
+      rm -rf node_modules packages/*/node_modules public/app/plugins/*/*/node_modules
+
+  - runs: |
+      cd /home/build/grafana-${{package.version}}
+      # upstream `make build-go` (GO_BUILD_TAGS=oss from the Dockerfile) with
+      # -s -w added; main.version is package.json's version, which is the tag.
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -buildvcs=false \
+        -trimpath \
+        -tags oss \
+        -ldflags="-s -w -buildid= \
+          -X main.version=${{package.version}} \
+          -X main.commit=v${{package.version}} \
+          -X main.buildBranch=HEAD \
+          -X main.buildstamp=${SOURCE_DATE_EPOCH:-0}" \
+        -o /home/build/grafana-bin \
+        ./pkg/cmd/grafana
+
+  - runs: |
+      S=/home/build/grafana-${{package.version}}
+      H="${{targets.destdir}}/usr/share/grafana"
+      mkdir -p "$H/bin" "$H/data/plugins-bundled" "${{targets.destdir}}/usr/bin" "${{targets.destdir}}/etc/grafana"
+      cp /home/build/grafana-bin "$H/bin/grafana"
+      chmod 0755 "$H/bin/grafana"
+      cp -r "$S/conf" "$H/conf"
+      cp -r "$S/dist/frontend" "$H/public"
+      cp "$S/LICENSE" "$H/LICENSE"
+      cp "$S/conf/sample.ini" "${{targets.destdir}}/etc/grafana/grafana.ini"
+      cp "$S/conf/ldap.toml" "${{targets.destdir}}/etc/grafana/ldap.toml"
+      # Relative symlink: absolute ones dangle in the destdir during melange verify.
+      ln -sf ../share/grafana/bin/grafana "${{targets.destdir}}/usr/bin/grafana"
+
+  - runs: |
+      H="${{targets.destdir}}/usr/share/grafana"
+      echo "Verifying grafana binary, injected version and frontend assets..."
+      "$H/bin/grafana" server --homepath="$H" -v 2>&1 | grep -q "${{package.version}}" \
+        || { echo "FAIL: version ${{package.version}} not reported - ldflag wrong?"; exit 1; }
+      [ -s "$H/public/build/assets-manifest.json" ] || { echo "FAIL: frontend assets missing"; exit 1; }
+      [ -s "$H/public/views/index.html" ] || { echo "FAIL: public/views/index.html missing"; exit 1; }
+      [ -s "$H/conf/defaults.ini" ] || { echo "FAIL: conf/defaults.ini missing"; exit 1; }
