@@ -2468,3 +2468,16 @@
   links:
     releases: "https://github.com/apache/superset/releases"
     notes: "https://github.com/apache/superset/releases/tag/{version}"
+
+# grafana: tags, not releases-latest — Grafana cuts security patches on older
+# lines in parallel (12.x/11.x), so "latest release" is not monotonic. Majors
+# rename config/feature toggles: pin-major + major-issue, a human decides.
+- name: grafana
+  cron-enabled: true   # batch-11b (dispatch-validated on the onboarding branch)
+  files: [images/grafana/melange.yaml]
+  source: { type: github-tags, repo: grafana/grafana, pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$', strip-prefix: 'v', pin-major: 13 }
+  tarball: { url: "https://github.com/grafana/grafana/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/grafana/grafana/releases"
+    notes: "https://github.com/grafana/grafana/releases/tag/v{version}"

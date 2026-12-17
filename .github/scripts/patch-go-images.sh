@@ -167,6 +167,7 @@ declare -A MODROOTS=(
   [regctl]="/home/build/regctl-${D}{{package.version}}"
   [stern]="/home/build/stern-${D}{{package.version}}"
   [prometheus-nats-exporter]="/home/build/prometheus-nats-exporter-${D}{{package.version}}"
+  [grafana]="/home/build/grafana-${D}{{package.version}}"
 )
 
 # Main module path per image. Grype's buildinfo scan reports the
@@ -317,6 +318,7 @@ declare -A MAIN_MODULES=(
   [regctl]="github.com/regclient/regclient"
   [stern]="github.com/stern/stern"
   [prometheus-nats-exporter]="github.com/nats-io/prometheus-nats-exporter"
+  [grafana]="github.com/grafana/grafana"
 )
 
 # Build step markers to insert before
@@ -466,6 +468,7 @@ declare -A BUILD_MARKERS=(
   [regctl]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [stern]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [prometheus-nats-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [grafana]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
 )
 
 # Probe build command per test-and-keep image (see TESTKEEP_IMAGES
