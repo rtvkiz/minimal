@@ -9,7 +9,7 @@ package:
   # (indexed as cpe:2.3:a:php:php:*) and nothing in the Wolfi secdb either, so
   # both of grype's matchers missed every CVE for this package.
   name: php
-  version: 8.5.13
+  version: 8.5.14
   epoch: 0
   description: "Minimal PHP CLI built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 from https://www.php.net/releases/?json&version=8.5
-  sha256: 3aeb20a7e667e197929747f76047409196f91f0172357439319cba344df8b3e1
+  sha256: d8dc44125cc86137dbd5d8fa15852ecf319705c07d67ee8068656ee385742ca1
 
 environment:
   contents:
