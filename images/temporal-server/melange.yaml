@@ -24,8 +24,8 @@ vars:
   # Secondary upstreams. Each is tracked by its own versions.yaml row
   # (temporal-cli / temporal-tctl) writing these fields, so none of them can
   # freeze silently — that is what check-autoupdate exists to prevent.
-  cli_version: 1.10.2
-  cli_sha256: 1a38774bbecd369c82d569b0a56792e022b6b11da75342795bbb119a891c1762
+  cli_version: 1.11.0
+  cli_sha256: f0995f07850bb44a0dff6617557753f8198ff4357969fc190e5f4c726315f4b6
   tctl_version: 1.18.4
   tctl_sha256: 6d4f749754f816b9569459fe6a82c521349dc6dfb75e6419514bae80b4eb6c92
 
