@@ -7,14 +7,14 @@ package:
   # and nothing in the Wolfi secdb, and grype would report zero CVEs for the
   # image. See docs/onboarding.md "Package naming and scanner visibility".
   name: temporal-admin-tools
-  version: 1.32.3
+  version: 1.33.0
   epoch: 0
   description: "Temporal admin and schema tooling built from source"
   copyright:
     - license: MIT
 
 vars:
-  sha256: 1f2f39c9c1ca07715ff1a86390dbfdb5c255e4f82f6fc9aa13d9bc9e4cd9035b
+  sha256: dda7c1032bbf25b92d4b351b124399106ed275004ea5638e6f163c90fb419d2a
   # Secondary upstreams. Each is tracked by its own versions.yaml row
   # (temporal-cli / temporal-tctl) writing these fields, so none of them can
   # freeze silently — that is what check-autoupdate exists to prevent.
