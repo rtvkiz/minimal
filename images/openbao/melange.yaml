@@ -11,7 +11,7 @@ package:
   # bare, as cpe:2.3:a:openbao:openbao:*, so none of them matched, and the
   # Wolfi secdb missed it too.
   name: openbao
-  version: 2.7.3
+  version: 2.7.4
   epoch: 0
   description: "Minimal OpenBao secret management server built from source"
   copyright:
@@ -27,7 +27,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 8e8007ecaf08c4a17d64257f415a4459de32f1760537ade0000f4220d66f417d
+  sha256: 5a88f22f5a44973760b4b3f3eb4f86fcddc237b2dfc53df795b001f15b94e25d
 
 environment:
   contents:
