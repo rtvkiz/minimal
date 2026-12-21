@@ -70,8 +70,12 @@ fetch_digest() {
     sha512) sha512sum "$out" | awk '{print $1}' ;;
     *) echo "::error::unsupported algo: $algo" >&2; return 1 ;;
   esac
+  # Keep the release for prune_stale_jar_swaps (its listing, not the bytes).
+  tar -tf "$out" >> "$keep_dir/releases.list" 2>/dev/null || true
   rm -f "$out"
 }
+keep_dir=$(mktemp -d)
+trap 'rm -rf "$keep_dir"' EXIT
 
 # --- collect {field, digest} pairs from tarball / tarballs ---
 declare -A digests
@@ -93,6 +97,43 @@ for i in $(seq 0 $((tarball_count - 1))); do
   digests[$field]="$digest"
 done
 
+# --- drop patch-java-deps swaps the new release no longer needs ---
+# A jar_swap whose old JAR is absent is a hard error at build time, by design
+# (a stale block must not pass as "nothing to do"). But a version bump that
+# moves a bundled JAR past the swap target (flink 2.4.0 shipped log4j 2.26.1
+# over a 2.25.3 -> 2.25.5 swap) then fails every bump PR, and a hand fix on the
+# bot branch is lost when the bot recreates it. Here the new release is in
+# hand, so prune exactly the swaps whose old JAR it no longer ships; if none
+# remain, drop the whole auto-generated block. Matches jar_swap's own find
+# patterns (<a>-<v>[-cls].jar, <g>.<a>-..., <g>-<a>-...).
+prune_stale_jar_swaps() {
+  local path="$1" list="$keep_dir/releases.list" line a v re kept=0 dropped=0
+  grep -q '^      jar_swap [^ (]' "$path" || return 0
+  [ -s "$list" ] || { echo "  WARN: release not listable as tar; jar_swap block left as is" >&2; return 0; }
+  local tmp; tmp=$(mktemp)
+  while IFS= read -r line; do
+    if [[ "$line" =~ ^\ {6}jar_swap\ ([^ ]+)\ ([^ ]+)\ ([^ ]+)\ ([^ ]+) ]]; then
+      a="${BASH_REMATCH[2]}"; v="${BASH_REMATCH[3]}"
+      re="(^|/|[.-])${a//./[.]}-${v//./[.]}(-[A-Za-z0-9_.-]+)?[.]jar$"
+      if grep -qE "$re" "$list"; then
+        kept=$((kept + 1))
+      else
+        echo "  pruned stale swap: ${a} ${v} not in the new release" >&2
+        dropped=$((dropped + 1)); continue
+      fi
+    fi
+    printf '%s\n' "$line"
+  done < "$path" > "$tmp"
+  [ "$dropped" -gt 0 ] || { rm -f "$tmp"; return 0; }
+  if [ "$kept" -eq 0 ]; then
+    awk '/# patch-java-deps: auto-generated/{skip=1} skip&&/# end-patch-java-deps/{skip=0; next} !skip' "$tmp" > "$path"
+    echo "  removed the patch-java-deps block from $path (no swap still applies)" >&2
+  else
+    cat "$tmp" > "$path"
+  fi
+  rm -f "$tmp"
+}
+
 # --- edit each file in files[] ---
 file_count=$(jq '.files | length' <<<"$row")
 for i in $(seq 0 $((file_count - 1))); do
@@ -111,6 +152,7 @@ for i in $(seq 0 $((file_count - 1))); do
       sed -i "s/^  ${f}: .*/  ${f}: $new_version/" "$path"
     done < <(jq -r '.["extra-fields"][]? // empty' <<<"$row")
     sed -i "s/^  epoch: .*/  epoch: 0/" "$path"
+    prune_stale_jar_swaps "$path"
     echo "  edited $path" >&2
   else
     # Custom row: {path, pattern, template} — template gets {version} substituted
