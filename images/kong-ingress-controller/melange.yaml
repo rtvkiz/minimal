@@ -10,7 +10,7 @@ package:
   # published as kong/kubernetes-ingress-controller), not `-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: kong-ingress-controller
-  version: 3.5.15
+  version: 3.5.16
   epoch: 0
   description: "Minimal kong-ingress-controller built from source"
   copyright:
@@ -18,7 +18,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 99dab617be8aafc76cde92d16fe3217001eabb6c7a38e793542e9b0b1cce4941
+  sha256: fc02943bfb913e72a1aeaacd927e13e623425e87870ab1ed283795ec881d147b
 
 environment:
   contents:
