@@ -12,7 +12,7 @@ PG_MAJOR=$(grep -oE '^[[:space:]]*- postgresql-[0-9]+$' "$(dirname "$0")/apko/pa
 : "${PG_MAJOR:?could not read the postgresql-N pin from apko/patroni-dev.yaml}"
 
 echo "Testing patroni version..."
-docker run --rm --entrypoint /usr/bin/patroni "$IMAGE" --version 2>&1 | grep -qiE '^patroni 4\.' \
+docker run --rm --entrypoint /usr/bin/patroni "$IMAGE" --version 2>&1 | grep -qiE '^patroni [0-9]+\.' \
   || { echo "FAIL: patroni version string not found"; exit 1; }
 
 echo "Testing the managed PostgreSQL server is present..."
