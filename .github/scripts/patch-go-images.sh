@@ -168,6 +168,10 @@ declare -A MODROOTS=(
   [stern]="/home/build/stern-${D}{{package.version}}"
   [prometheus-nats-exporter]="/home/build/prometheus-nats-exporter-${D}{{package.version}}"
   [grafana]="/home/build/grafana-${D}{{package.version}}"
+  [adguardhome]="/home/build/adguardhome-${D}{{package.version}}"
+  [authelia]="/home/build/authelia-${D}{{package.version}}"
+  [woodpecker-agent]="/home/build/woodpecker-${D}{{package.version}}"
+  [woodpecker-server]="/home/build/woodpecker-${D}{{package.version}}"
 )
 
 # Main module path per image. Grype's buildinfo scan reports the
@@ -319,6 +323,10 @@ declare -A MAIN_MODULES=(
   [stern]="github.com/stern/stern"
   [prometheus-nats-exporter]="github.com/nats-io/prometheus-nats-exporter"
   [grafana]="github.com/grafana/grafana"
+  [adguardhome]="github.com/AdguardTeam/AdGuardHome"
+  [authelia]="github.com/authelia/authelia/v4"
+  [woodpecker-agent]="go.woodpecker-ci.org/woodpecker/v3"
+  [woodpecker-server]="go.woodpecker-ci.org/woodpecker/v3"
 )
 
 # Build step markers to insert before
@@ -469,6 +477,10 @@ declare -A BUILD_MARKERS=(
   [stern]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [prometheus-nats-exporter]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
   [grafana]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [adguardhome]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [authelia]='GOTOOLCHAIN=local CGO_ENABLED=1'
+  [woodpecker-agent]='GOTOOLCHAIN=local CGO_ENABLED=0 go build'
+  [woodpecker-server]='GOTOOLCHAIN=local CGO_ENABLED=1 go build'
 )
 
 # Probe build command per test-and-keep image (see TESTKEEP_IMAGES
