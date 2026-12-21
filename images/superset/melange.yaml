@@ -95,7 +95,6 @@ pipeline:
       /opt/superset/bin/pip install --no-cache-dir --no-deps "certifi==2026.10.18"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "cryptography==46.0.7"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "dnspython==2.9.2"
-      /opt/superset/bin/pip install --no-cache-dir --no-deps "flask==3.1.3"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "geopy==2.5.0"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "idna==3.15"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "mako==1.3.12"
