@@ -205,6 +205,8 @@ for i in $(seq 0 $((image_count - 1))); do
   src_root_raw=$(jq -r '.["src-root"]' <<<"$img_json")
   build_marker=$(jq -r '.["build-marker"]' <<<"$img_json")
   update_template=$(jq -r --arg d "$row_update_template" '.["update-template"] // $d' <<<"$img_json")
+  # Packages this image must not be bumped on (see `hold` in patch-deps.yaml).
+  holds=$(jq -r '.hold // [] | .[]' <<<"$img_json")
   # Re-inject the literal melange template ${{package.version}} that we
   # escaped as <<PKG_VERSION>> in the registry. This survives toJson + bash.
   src_root="${src_root_raw//<<PKG_VERSION>>/\${\{package.version\}\}}"
@@ -272,6 +274,11 @@ for i in $(seq 0 $((image_count - 1))); do
     [ -z "$pkg_ver" ] && continue
     pkg="${pkg_ver%@*}"
     ver="${pkg_ver#*@}"
+
+    if [ -n "$holds" ] && grep -qxF "$pkg" <<<"$holds"; then
+      echo "  Skipping ${pkg_ver}: held for ${image} (hold in .github/patch-deps.yaml)"
+      continue
+    fi
 
     # Maven-only: skip artifacts without a coord-map entry.
     if [ "$has_coord_map" = "true" ]; then
