@@ -1343,7 +1343,9 @@
   cron-enabled: true   # wave 11 (dispatch-validated 2026-07-18)
   files: [images/step-ca/melange.yaml]
   source: { type: github-releases-latest, repo: smallstep/certificates, strip-v: true }
-  tarball: { url: "https://github.com/smallstep/certificates/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  # Release source asset, not /archive/refs/tags: .VERSION is export-subst, so
+  # the auto-tarball's hash drifts once master moves past the tag.
+  tarball: { url: "https://github.com/smallstep/certificates/releases/download/v{version}/step-ca_{version}.tar.gz", field: sha256 }
   links:
     releases: "https://github.com/smallstep/certificates/releases"
     notes: "https://github.com/smallstep/certificates/releases/tag/v{version}"
