@@ -5,7 +5,7 @@
 package:
   # Upstream binary name, so syft derives a CPE NVD can match.
   name: vmstorage
-  version: 1.158.0
+  version: 1.159.0
   epoch: 0
   description: "Minimal VictoriaMetrics vmstorage built from source"
   copyright:
@@ -17,7 +17,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: c06aec3fface25d192c05f32302f8246576cf62cad8749e3099308da18c22b97
+  sha256: 3e9be57ee571245abaa45189f29bbbcd3661ac3af55bbbc3d2f74cc526950936
 
 environment:
   contents:

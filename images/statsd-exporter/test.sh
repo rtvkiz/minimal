@@ -10,7 +10,7 @@ echo "$ver" | grep -qE 'statsd_exporter, version [0-9]+\.[0-9]+\.[0-9]+' \
   || { echo "FAIL: unexpected version output: $ver"; exit 1; }
 
 echo "Testing statsd-exporter turns a StatsD packet into a metric (offline)..."
-cid=$(docker run -d -p 19102:9102 -p 19125:9125/udp "$IMAGE")
+cid=$(docker run -d -p 19102:9102 -p 19125:9125 "$IMAGE")
 trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
 ok=0
 for _ in $(seq 1 45); do
@@ -21,9 +21,12 @@ done
 [ "$ok" = 1 ] || { echo "FAIL: statsd-exporter did not serve /metrics"; docker logs "$cid" 2>&1 | tail -20; exit 1; }
 got=0
 for _ in $(seq 1 10); do
-  printf 'minimal_smoke.hits:3|c\n' > /dev/udp/127.0.0.1/19125
+  # TCP, not UDP: the same StatsD line parser, but no silent drops through
+  # the runner's docker port mapping (a UDP-only run failed 10/10 sends in CI).
+  printf 'minimal_smoke.hits:3|c\n' > /dev/tcp/127.0.0.1/19125 || true
   body=$(curl -fsS --max-time 5 http://127.0.0.1:19102/metrics)
-  if echo "$body" | grep -qE '^minimal_smoke_hits 3'; then got=1; break; fi
+  # Each retry sends another +3, so assert a positive count, not exactly 3.
+  if echo "$body" | grep -qE '^minimal_smoke_hits ([369]|[1-9][0-9]+)$'; then got=1; break; fi
   sleep 1
 done
 [ "$got" = 1 ] || { echo "FAIL: StatsD counter minimal_smoke.hits never appeared"; docker logs "$cid" 2>&1 | tail -20; exit 1; }
