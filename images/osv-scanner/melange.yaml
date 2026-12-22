@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:osv-scanner:osv-scanner:*, so none of them
   # matched, and the Wolfi secdb missed it too.
   name: osv-scanner
-  version: 2.8.0
+  version: 2.8.1
   epoch: 0
   description: "Minimal OSV-Scanner (dependency vulnerability scanner) built from source"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of osv-scanner source tarball - updated by update-versions.yml workflow
-  sha256: 24f5d55b3ae6b0deb77591112a10d9646d337cbeeb3226c655ca75b5cc62a25d
+  sha256: eba6c3a264d1ef8e663cce858ce38374738f25b96251a0bcf93b1bfafc0c389d
 
 environment:
   contents:
