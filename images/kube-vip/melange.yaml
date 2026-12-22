@@ -11,7 +11,7 @@ package:
   # (cpe:2.3:a:kube-vip:kube-vip-minimal:*, ...). NVD indexes this product
   # bare, so none of them matched.
   name: kube-vip
-  version: 1.3.2
+  version: 1.3.3
   epoch: 0
   description: "Minimal kube-vip Kubernetes control-plane VIP and load balancer built from source"
   copyright:
@@ -28,7 +28,7 @@ package:
 
 vars:
   # SHA256 of kube-vip source tarball - updated by update-versions.yml workflow
-  sha256: 2c0af26bd2485a32a74f327a4d44d00ea77166c1267d09f57d520831b5f7bc52
+  sha256: b7d3506b1458750a4637fff712474f27c6db9872fed1d71230def27b551f4556
 
 environment:
   contents:
