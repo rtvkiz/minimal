@@ -18,7 +18,7 @@ package:
   # Named exactly what upstream calls it, not `grafana-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: grafana
-  version: 13.4.0
+  version: 13.4.1
   epoch: 0
   description: "Minimal Grafana OSS (Go server + web frontend) built from source"
   copyright:
@@ -35,7 +35,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: b1e8b23b2e5cfdc5979d122f305951803ae600c648f084f6d212461abe5d2b51
+  sha256: e9c0963e8bcb7f8d1fc81b1d1f74a3d001942ffcd10a0abbfcb94ea4c99f8866
 
 environment:
   contents:
