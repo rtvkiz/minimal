@@ -93,7 +93,7 @@ pipeline:
       cd /home/build
       /opt/superset/bin/pip install --no-cache-dir --no-deps "brotli==1.2.1"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "certifi==2026.10.18"
-      /opt/superset/bin/pip install --no-cache-dir --no-deps "cryptography==49.0.0"
+      /opt/superset/bin/pip install --no-cache-dir --no-deps "cryptography==50.0.0"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "dnspython==2.9.2"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "geopy==2.5.0"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "idna==3.15"
@@ -105,7 +105,7 @@ pipeline:
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pyarrow==23.0.1"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pyasn1==0.6.5"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pygments==2.20.0"
-      /opt/superset/bin/pip install --no-cache-dir --no-deps "pyjwt==2.14.0"
+      /opt/superset/bin/pip install --no-cache-dir --no-deps "pyjwt==2.15.0"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pyopenssl==26.0.0"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "python-dotenv==1.2.2"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "requests==2.33.0"
