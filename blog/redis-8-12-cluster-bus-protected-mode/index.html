@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Restore a pinned theme before first paint, so a dark-mode visitor never
+       sees a white flash. No stored choice means "follow the OS", handled in CSS. --><script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)"><title>Redis 8.12 cluster-bus-port-protected-mode error: cause and fix — Minimal Containers</title><meta name="description" content="Redis 8.12 flipped cluster-bus-port-protected-mode to yes, so a cluster node with no TLS on its bus exits at startup. Why, where it came from, and the two ways to fix it."><link rel="canonical" href="https://minimalcontainers.com/blog/redis-8-12-cluster-bus-protected-mode/"><meta property="og:title" content="Redis 8.12 cluster-bus-port-protected-mode error: cause and fix — Minimal Containers"><meta property="og:description" content="Redis 8.12 flipped cluster-bus-port-protected-mode to yes, so a cluster node with no TLS on its bus exits at startup. Why, where it came from, and the two ways to fix it."><meta property="og:type" content="article"><meta property="og:url" content="https://minimalcontainers.com/blog/redis-8-12-cluster-bus-protected-mode/"><meta property="og:site_name" content="Minimal Containers"><meta property="og:image" content="https://minimalcontainers.com/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Redis 8.12 cluster-bus-port-protected-mode error: cause and fix — Minimal Containers"><meta name="twitter:description" content="Redis 8.12 flipped cluster-bus-port-protected-mode to yes, so a cluster node with no TLS on its bus exits at startup. Why, where it came from, and the two ways to fix it."><meta name="twitter:image" content="https://minimalcontainers.com/og.png"><meta property="article:published_time" content="2026-12-16"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Redis 8.12 cluster nodes refuse to start without TLS on the cluster bus","description":"Redis 8.12 flipped cluster-bus-port-protected-mode to yes, so a cluster node with no TLS on its bus exits at startup. Why, where it came from, and the two ways to fix it.","datePublished":"2026-12-16","dateModified":"2026-12-16","url":"https://minimalcontainers.com/blog/redis-8-12-cluster-bus-protected-mode","keywords":"Upgrades and migrations","author":{"@type":"Organization","name":"Minimal Containers","url":"https://minimalcontainers.com"},"publisher":{"@type":"Organization","name":"Minimal Containers","url":"https://minimalcontainers.com"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://minimalcontainers.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://minimalcontainers.com/blog/"},{"@type":"ListItem","position":3,"name":"Redis 8.12 cluster-bus-port-protected-mode error: cause and fix — Minimal Containers","item":"https://minimalcontainers.com/blog/redis-8-12-cluster-bus-protected-mode/"}]}</script><link rel="icon" type="image/svg+xml" href="/icon.svg"><!-- GoatCounter: cookieless, no personal data, no consent banner needed.
+       Dashboard is private by default (goatcounter settings.go defaults
+       `Public` to "private"), so the numbers are not publicly visible.
+       Loaded async so it never blocks render, and the site works fine when
+       ad blockers drop it — expect undercounting on a technical audience. --><script data-goatcounter="https://minimal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script><link rel="stylesheet" href="/_astro/Layout.DAwVvVlW.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <header class="site-header"> <div class="container"> <a href="/" class="brand" aria-label="Minimal Containers home"> <img src="/icon.svg" alt="" class="logo" width="24" height="24"> <span>minimal</span> </a> <nav class="nav" aria-label="Primary"> <a href="/images/">Images</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/blog/" aria-current="page">Blog</a><a href="/about/">Verify</a> </nav> <div class="header-actions"> <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"> <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke-linecap="round"></path></svg> <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1Z" stroke-linejoin="round"></path></svg> </button> <a class="icon-btn outlined star-btn" href="https://github.com/rtvkiz/minimal" rel="noopener" aria-label="Star rtvkiz/minimal on GitHub (566 stars)"> <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg> <span class="github-label">Star</span> <span class="star-count">566</span> </a> <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu"> <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke-linecap="round"></path></svg> </button> </div> </div> <nav id="mobile-nav" class="mobile-nav" aria-label="Primary" hidden> <a href="/images/">Images</a><a href="/docs/">Docs</a><a href="/compare/">Compare</a><a href="/blog/" aria-current="page">Blog</a><a href="/about/">Verify</a> <a href="https://github.com/rtvkiz/minimal" rel="noopener">Star on GitHub · 566</a> </nav> </header> <main id="main">  <section> <div class="container-narrow"> <p style="margin:0 0 6px"><a href="/blog/" class="small muted">← Blog</a></p> <h1 class="section-title">Redis 8.12 cluster nodes refuse to start without TLS on the cluster bus</h1> <p class="small muted"> <time datetime="2026-12-16">16 December 2026</time>  </p> <article class="prose" style="margin-top:28px"> <p>We were checking that <code>minimal-redis</code> could stand in for <code>bitnami/redis-cluster</code>,
+which means forming a three-node cluster from the image and nothing else. The
+first node exited before it accepted a single connection:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>*** FATAL CONFIG FILE ERROR (Redis 8.12.2) ***</span></span>
+<span class="line"><span>cluster-bus-port-protected-mode is enabled but tls-cluster is disabled, which</span></span>
+<span class="line"><span>leaves the cluster bus port of this node unauthenticated: any host able to reach</span></span>
+<span class="line"><span>the port can join the cluster and speak the cluster protocol, and threaten the</span></span>
+<span class="line"><span>whole cluster. Either set 'tls-cluster yes', which makes every cluster bus peer</span></span>
+<span class="line"><span>present a certificate verified against your CA, or set</span></span>
+<span class="line"><span>'cluster-bus-port-protected-mode no' to acknowledge that the cluster bus port is</span></span>
+<span class="line"><span>reachable by trusted hosts only, for instance because a firewall blocks it.</span></span></code></pre>
+<p>Nothing in our config mentioned the option. It is a new default, and if you run
+Redis Cluster without TLS, the first 8.12 node you restart will do the same.</p>
+<h2 id="what-changed-and-when">What changed, and when</h2>
+<p>Every cluster node opens a second port, the cluster bus (the client port plus
+10000 by default, so 16379), which nodes use to gossip, vote on failovers and
+hand slots around. <code>requirepass</code> and ACLs protect the client port only. The bus
+has no authentication of its own: unless <code>tls-cluster</code> is on, any host that can
+reach 16379 can join the cluster.</p>
+<p>Redis addressed that in <a href="https://github.com/redis/redis/pull/15722">#15722</a>, in two
+steps:</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Date</th>
+<th><code>cluster-bus-port-protected-mode</code> default</th>
+<th>Behaviour on an unauthenticated bus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8.2.10, 8.4.7, 8.6.7, 8.8.3, 8.10.2</td>
+<td>2026-09-17</td>
+<td><code>no</code></td>
+<td>Starts, logs a warning</td>
+</tr>
+<tr>
+<td>8.12.0</td>
+<td>2026-11-22</td>
+<td><code>yes</code></td>
+<td>Refuses to start</td>
+</tr>
+</tbody>
+</table>
+<p>The September patch releases added the option, listed under <em>Security fixes</em>,
+and left it off. 8.12.0 turned it on: the default in <code>src/config.c</code> changes from
+<code>0</code> at the 8.10.2 tag to <code>1</code> at 8.12.0. The 8.12.0 release notes do not mention
+the change. The documentation for it is the comment above the directive in
+<code>redis.conf</code>, which now ends “The default is ‘yes’.”</p>
+<p>The option has no effect outside cluster mode. Standalone Redis and Sentinel are
+unaffected, because neither opens a bus port.</p>
+<h2 id="fix-one-authenticate-the-bus-with-tls">Fix one: authenticate the bus with TLS</h2>
+<p>This is the fix the option exists to push you towards. With <code>tls-cluster yes</code>,
+every bus peer must present a certificate signed by your CA, and the protected
+mode check is satisfied with the default left alone:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>tls-port 6379</span></span>
+<span class="line"><span>port 0</span></span>
+<span class="line"><span>tls-cert-file /tls/redis.crt</span></span>
+<span class="line"><span>tls-key-file /tls/redis.key</span></span>
+<span class="line"><span>tls-ca-cert-file /tls/ca.crt</span></span>
+<span class="line"><span>tls-cluster yes</span></span>
+<span class="line"><span>tls-replication yes</span></span></code></pre>
+<p>We formed a three-node cluster this way from <code>minimal-redis</code> with
+<code>cluster-bus-port-protected-mode</code> still <code>yes</code>. One thing caught us on the client
+side: <code>redis-cli</code> checked the server certificate’s name against the host it
+connected to and refused a certificate without a matching Subject Alternative
+Name. Either issue certificates for the names your clients use, or pass
+<code>--tls-expected-peer-name</code> to <code>redis-cli</code> with the name the certificate does carry.</p>
+<p>Remember that <code>redis-cli --cluster create</code> and every client now need <code>--tls</code> and
+a CA, and that a CA shared with other services lets any certificate it signed
+join the cluster. Use a CA dedicated to the cluster.</p>
+<h2 id="fix-two-state-that-the-bus-port-is-trusted">Fix two: state that the bus port is trusted</h2>
+<p>If the bus is already unreachable from anything but other nodes, waive the check:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cluster-bus-port-protected-mode no</span></span></code></pre>
+<p>or <code>--cluster-bus-port-protected-mode no</code> on the command line. The node logs a
+warning and starts.</p>
+<p>This is an acknowledgement, not a fix, so make it true before you set it. On
+Kubernetes, that means a NetworkPolicy allowing the bus port only from the
+cluster’s own pods. Without a policy, every pod in the cluster can reach 16379.</p>
+<h2 id="if-you-are-upgrading-an-existing-cluster">If you are upgrading an existing cluster</h2>
+<p>Nothing breaks until a node restarts on the new version, so a rolling upgrade
+fails on the first pod and stops there, with the error above in its log. Set
+the option (or enable TLS) in the config before rolling, not after the first
+node is stuck in a crash loop.</p>
+<p><code>CONFIG SET</code> will not let you turn the protection on while <code>tls-cluster</code> is
+off, or turn TLS off while the protection is on, so a running node cannot be
+switched into the broken state live. It only appears on restart.</p>
+<h2 id="how-we-run-it">How we run it</h2>
+<p><code>minimal-redis</code> runs cluster mode from the same image as standalone Redis. Our
+smoke test forms a three-node cluster and reads a key back from a different node
+on every build, so the image cannot ship without cluster mode working. The
+commands, and what replaces Bitnami’s <code>REDIS_CLUSTER_*</code> variables, are on the
+<a href="/compare/bitnami/redis-cluster/">bitnami/redis-cluster migration page</a>.</p>
+ </article> <nav aria-label="Topics" class="tag-list" style="margin-top:32px"> <a class="tag-chip" href="/blog/tag/upgrades-and-migrations/">Upgrades and migrations</a> </nav> </div> </section>  </main> <footer class="site-footer"> <div class="container"> <div class="footer-grid"> <div class="about"> <a href="/" class="brand" aria-label="Minimal Containers home"> <img src="/icon.svg" alt="" class="logo" width="24" height="24"> <span>minimal</span> </a> <p style="margin:12px 0 0">
+Hardened, MIT-licensed container images built from
+<a href="https://github.com/wolfi-dev" rel="noopener">Wolfi</a> with
+<a href="https://github.com/chainguard-dev/apko" rel="noopener">apko</a>.
+            Signed, SBOM-attested, rebuilt daily.
+</p> </div> <div> <h2>Catalog</h2> <ul> <li><a href="/images/">All images</a></li> <li><a href="/images/zero-cve/">Zero-CVE images</a></li> <li><a href="/docs/tags/">Tags and pinning</a></li> <li><a href="/docs/dev-variants/">Dev variants</a></li> <li><a href="/rss.xml">RSS</a></li> </ul> </div> <div> <h2>Trust</h2> <ul> <li><a href="/about/">Verify an image</a></li> <li><a href="/docs/vulnerabilities/">Reading scan results</a></li> <li><a href="/compare/">Comparisons</a></li> <li><a href="https://github.com/rtvkiz/minimal/blob/main/.github/SECURITY.md" rel="noopener">Security policy</a></li> </ul> </div> <div> <h2>Project</h2> <ul> <li><a href="https://github.com/rtvkiz/minimal" rel="noopener">Source code</a></li> <li><a href="/blog/">Blog</a></li> <li><a href="/docs/">Docs</a></li> <li><a href="https://github.com/rtvkiz/minimal/blob/main/LICENSE" rel="noopener">MIT license</a></li> </ul> </div> </div> <div class="footer-meta"> <span>&copy; 2026 Minimal Containers</span> <span>
+Data updated 2026-12-26 14:14 UTC  · <a href="https://github.com/rtvkiz/minimal/actions/runs/51959316755" rel="noopener">5f8aa36</a> </span> </div> </div> </footer><script type="module">document.addEventListener(`click`,e=>{let t=e.target.closest(`[data-copy]`);if(!t)return;let n=t.querySelector(`[data-label]`),r=t.getAttribute(`data-copy`)||``;navigator.clipboard.writeText(r).then(()=>{t.dataset.state=`copied`,n&&(n.textContent=`Copied`),setTimeout(()=>{delete t.dataset.state,n&&(n.textContent=`Copy`)},1400)}).catch(()=>{n&&(n.textContent=`Failed`)})});var e=document.documentElement;document.querySelector(`.theme-toggle`)?.addEventListener(`click`,()=>{let t=e.getAttribute(`data-theme`),n=(t?t===`dark`:matchMedia(`(prefers-color-scheme: dark)`).matches)?`light`:`dark`;e.setAttribute(`data-theme`,n);try{localStorage.setItem(`theme`,n)}catch{}});var t=document.querySelector(`.menu-toggle`),n=document.getElementById(`mobile-nav`);t?.addEventListener(`click`,()=>{let e=t.getAttribute(`aria-expanded`)!==`true`;t.setAttribute(`aria-expanded`,String(e)),t.setAttribute(`aria-label`,e?`Close menu`:`Open menu`),n&&(n.hidden=!e)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&t?.getAttribute(`aria-expanded`)===`true`&&t.click()});</script> </body> </html>
