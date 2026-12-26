@@ -1,0 +1,115 @@
+# Melange build configuration for minimal authelia
+# Authelia SSO / 2FA / OpenID Connect provider: the Go server with its React
+# portal embedded (internal/server/asset.go `//go:embed public_html`), built
+# from source the way upstream's `authelia-scripts build` does:
+#   1. web/: pnpm install --ignore-scripts + vite build -> internal/server/public_html
+#   2. api/ (OpenAPI spec) + the swagger-ui dist -> public_html/api
+#   3. go build -buildmode=pie -linkmode=external with the utils.Build* xflags
+# CGO on, as upstream (mattn/go-sqlite3 for the SQLite storage backend), with
+# upstream's FORTIFY/relro/now hardening flags. Nothing from the Node toolchain
+# reaches the image.
+#
+# Not in Wolfi. License: Apache-2.0.
+
+package:
+  # Named exactly what upstream calls it — see docs/onboarding.md
+  # "Package naming and scanner visibility".
+  name: authelia
+  version: 4.39.28
+  epoch: 0
+  description: "Minimal Authelia (Go server + embedded web portal) built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 2bdc11ef2462d1565dd444d1baab3034bfc2dc486e95349a2ba669a890a414a6
+  # swagger-ui bundled into /api by upstream's build. Must equal
+  # versionSwaggerUI in cmd/authelia-scripts/cmd/gen.go; the build step below
+  # fails loudly when an Authelia bump moves it, so update both values then.
+  swagger-ui-version: 5.33.0
+  swagger-ui-sha256: 2252f83101738dc27c0513dc850ceed8cffcf17d2e104a77311fc9a73b97d119
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+      # Build-time only. web/package.json engines: node >=22.22.0, pnpm 12.
+      # Explicit pnpm-12: bare `pnpm` resolves to 11.x, which the engines
+      # check rejects, and there is no packageManager field to self-switch on.
+      - nodejs-26
+      - pnpm-12
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/authelia-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/authelia/authelia/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/authelia.tar.gz
+      echo "${{vars.sha256}}  /home/build/authelia.tar.gz" | sha256sum -c -
+      tar xzf /home/build/authelia.tar.gz -C /home/build/authelia-${{package.version}} --strip-components=1
+      rm /home/build/authelia.tar.gz
+
+  # Portal: upstream buildFrontend().
+  - runs: |
+      cd /home/build/authelia-${{package.version}}/web
+      pnpm install --frozen-lockfile --ignore-scripts
+      pnpm build
+      [ -s ../internal/server/public_html/index.html ] || { echo "FAIL: portal build produced no index.html"; exit 1; }
+      rm -rf node_modules
+
+  # API docs: upstream buildSwagger().
+  - runs: |
+      cd /home/build/authelia-${{package.version}}
+      want=$(sed -n 's/^[[:space:]]*versionSwaggerUI[[:space:]]*=[[:space:]]*"\(.*\)"/\1/p' cmd/authelia-scripts/cmd/gen.go)
+      [ "$want" = "${{vars.swagger-ui-version}}" ] || {
+        echo "FAIL: upstream now bundles swagger-ui $want, melange pins ${{vars.swagger-ui-version}}."
+        echo "      Update vars.swagger-ui-version and vars.swagger-ui-sha256 together."
+        exit 1
+      }
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/swagger-api/swagger-ui/archive/v${{vars.swagger-ui-version}}.tar.gz" \
+        -o /home/build/swagger-ui.tar.gz
+      echo "${{vars.swagger-ui-sha256}}  /home/build/swagger-ui.tar.gz" | sha256sum -c -
+      cp -r api internal/server/public_html
+      tar -C internal/server/public_html/api --exclude=index.html --exclude='*.map' --exclude='*-es-*' \
+        --exclude=swagger-ui.js --exclude=swagger-initializer.js --strip-components=2 \
+        -xf /home/build/swagger-ui.tar.gz "swagger-ui-${{vars.swagger-ui-version}}/dist"
+      rm /home/build/swagger-ui.tar.gz
+      [ -s internal/server/public_html/api/swagger-ui-bundle.js ] || { echo "FAIL: swagger-ui assets missing"; exit 1; }
+
+  # Binary: upstream buildAutheliaBinaryGO() with the xflags of a clean tagged build.
+  - runs: |
+      cd /home/build/authelia-${{package.version}}
+      X=github.com/authelia/authelia/v4/internal/utils
+      GOTOOLCHAIN=local CGO_ENABLED=1 \
+      CGO_CPPFLAGS="-D_FORTIFY_SOURCE=2 -fstack-protector-strong" \
+      CGO_LDFLAGS="-Wl,-z,relro,-z,now" \
+      go build \
+        -buildvcs=false \
+        -buildmode=pie \
+        -trimpath \
+        -ldflags="-linkmode=external -s -w \
+          -X '$X.BuildTag=v${{package.version}}' \
+          -X '$X.BuildState=tagged clean' \
+          -X '$X.BuildBranch=v${{package.version}}' \
+          -X '$X.BuildCommit=v${{package.version}}' \
+          -X '$X.BuildNumber=0'" \
+        -o "${{targets.destdir}}/usr/bin/authelia" \
+        ./cmd/authelia
+
+  - runs: |
+      echo "Verifying authelia binary and injected version..."
+      "${{targets.destdir}}/usr/bin/authelia" --version 2>&1 | grep -q "v${{package.version}}" \
+        || { echo "FAIL: version v${{package.version}} not reported - xflags wrong?"; exit 1; }

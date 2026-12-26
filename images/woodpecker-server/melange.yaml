@@ -1,0 +1,82 @@
+# Melange build configuration for minimal woodpecker-server
+# Woodpecker CI server: the Go server with the Vue web UI embedded
+# (web/web.go `//go:embed all:dist/*`), both built from source. The UI is
+# upstream's `make build-ui` (pnpm install --frozen-lockfile + vite build into
+# web/dist); the server is upstream's `make build-server`. Nothing from the Node
+# toolchain reaches the image, only the embedded web/dist.
+#
+# CGO on, as upstream: the SQLite backend (the default datastore) is
+# mattn/go-sqlite3 behind the `sqlite` tag. Linked dynamically against Wolfi
+# glibc rather than upstream's -extldflags -static; melange records the glibc
+# runtime dependency. Postgres and MySQL backends need no extra tags.
+#
+# Not in Wolfi. License: Apache-2.0.
+
+package:
+  # Named after the upstream binary, not `woodpecker-server-minimal` — see
+  # docs/onboarding.md "Package naming and scanner visibility".
+  name: woodpecker-server
+  version: 3.21.0
+  epoch: 0
+  description: "Minimal Woodpecker CI server (Go + embedded web UI) built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: ce921e4228c3e58a960004d07115708d3898366ec6d04af21c5d37ec05269d7a
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+      # Build-time only. web/package.json engines: node >=24; pnpm switches
+      # itself to the exact packageManager version (as on grafana/argo-cd).
+      - nodejs-26
+      - pnpm
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/woodpecker-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/woodpecker-ci/woodpecker/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/woodpecker.tar.gz
+      echo "${{vars.sha256}}  /home/build/woodpecker.tar.gz" | sha256sum -c -
+      tar xzf /home/build/woodpecker.tar.gz -C /home/build/woodpecker-${{package.version}} --strip-components=1
+      rm /home/build/woodpecker.tar.gz
+
+  # UI: upstream `make build-ui`.
+  - runs: |
+      cd /home/build/woodpecker-${{package.version}}/web
+      pnpm install --frozen-lockfile
+      pnpm build
+      [ -s dist/index.html ] || { echo "FAIL: UI build produced no dist/index.html"; exit 1; }
+      rm -rf node_modules
+
+  # Server: upstream `make release-server` (tags grpcnotrace sqlite), with
+  # version.Version set the way their Makefile does.
+  - runs: |
+      cd /home/build/woodpecker-${{package.version}}
+      GOTOOLCHAIN=local CGO_ENABLED=1 go build \
+        -buildvcs=false \
+        -trimpath \
+        -tags 'grpcnotrace sqlite' \
+        -ldflags="-s -w -X go.woodpecker-ci.org/woodpecker/v3/version.Version=${{package.version}}" \
+        -o "${{targets.destdir}}/usr/bin/woodpecker-server" \
+        ./cmd/server
+
+  - runs: |
+      echo "Verifying woodpecker-server binary and injected version..."
+      "${{targets.destdir}}/usr/bin/woodpecker-server" --version 2>&1 | grep -q "${{package.version}}" \
+        || { echo "FAIL: version ${{package.version}} not reported - ldflag wrong?"; exit 1; }

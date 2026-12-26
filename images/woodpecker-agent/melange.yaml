@@ -1,0 +1,61 @@
+# Melange build configuration for minimal woodpecker-agent
+# Woodpecker CI agent: pulls workflows from a woodpecker-server over gRPC and
+# runs their steps through a backend (docker, kubernetes or local). Upstream's
+# `CGO_ENABLED=0 make build-agent` — a single static Go binary.
+#
+# Not in Wolfi. License: Apache-2.0.
+
+package:
+  # Named after the upstream binary, not `woodpecker-agent-minimal` — see
+  # docs/onboarding.md "Package naming and scanner visibility".
+  name: woodpecker-agent
+  version: 3.21.0
+  epoch: 0
+  description: "Minimal Woodpecker CI agent built from source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: ce921e4228c3e58a960004d07115708d3898366ec6d04af21c5d37ec05269d7a
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/woodpecker-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/woodpecker-ci/woodpecker/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/woodpecker.tar.gz
+      echo "${{vars.sha256}}  /home/build/woodpecker.tar.gz" | sha256sum -c -
+      tar xzf /home/build/woodpecker.tar.gz -C /home/build/woodpecker-${{package.version}} --strip-components=1
+      rm /home/build/woodpecker.tar.gz
+
+  - runs: |
+      cd /home/build/woodpecker-${{package.version}}
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -buildvcs=false \
+        -trimpath \
+        -tags 'grpcnotrace' \
+        -ldflags="-s -w -X go.woodpecker-ci.org/woodpecker/v3/version.Version=${{package.version}}" \
+        -o "${{targets.destdir}}/usr/bin/woodpecker-agent" \
+        ./cmd/agent
+
+  - runs: |
+      echo "Verifying woodpecker-agent binary and injected version..."
+      "${{targets.destdir}}/usr/bin/woodpecker-agent" --version 2>&1 | grep -q "${{package.version}}" \
+        || { echo "FAIL: version ${{package.version}} not reported - ldflag wrong?"; exit 1; }

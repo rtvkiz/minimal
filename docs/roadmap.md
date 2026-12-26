@@ -658,9 +658,9 @@ Batch F. Two things have changed:
 | 11b | portainer | 1.6B | Zlib | Go + frontend from source; not in Wolfi | |
 | 11b | alloy | 549M | Apache-2.0 | Go with `embedalloyui` + npm UI build; not in Wolfi | |
 | 11b | uptime-kuma | 218M | MIT | Node; vite frontend build | |
-| 11b | adguardhome | 215M | GPL-3.0 | Go + npm frontend | |
-| 11b | authelia | 90M | Apache-2.0 | Go + pnpm frontend | |
-| 11b | woodpecker (server, agent) | 4M + 5M | Apache-2.0 | Go + pnpm frontend | |
+| 11b | adguardhome | 215M | GPL-3.0 | Go + npm frontend | batch 11b1 |
+| 11b | authelia | 90M | Apache-2.0 | Go + pnpm frontend | batch 11b1 |
+| 11b | woodpecker (server, agent) | 4M + 5M | Apache-2.0 | Go + pnpm frontend | batch 11b1 |
 | 11c | pgadmin4 | 461M | PostgreSQL | PyPI wheel (frontend built in); its 235-line entrypoint.sh (≈20 `PGADMIN_*` features) needs a Python port, and the wheel's deps are ranges, not a lock | own effort |
 | 11c | synapse | 71M | AGPL-3.0 | PyPI abi3 wheel; config generation without upstream's start.py | |
 | 11c | pomerium | 1.6B | Apache-2.0 | Go embedding Envoy; build against our envoy | own effort |

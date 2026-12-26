@@ -3198,6 +3198,58 @@
       "summary": "Grafana OSS dashboards and alerting, server and web frontend built from source via melange.",
       "description": "Grafana OSS dashboards, alerting and exploration for metrics, logs and traces, server and frontend built from source. Shell-less, non-root, signed.",
       "seo_noun": "dashboard"
+    },
+    {
+      "name": "woodpecker-server",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "woodpecker-server",
+      "upstream_url": "https://woodpecker-ci.org",
+      "summary": "Woodpecker CI server with its embedded web UI, built from source via melange.",
+      "description": "Woodpecker CI server: pipelines from GitHub, Gitea, Forgejo or GitLab, with the web UI and SQLite built in. Built from source, shell-less and non-root.",
+      "seo_noun": "CI server"
+    },
+    {
+      "name": "woodpecker-agent",
+      "category": "Kubernetes, CI & IaC",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "woodpecker-agent",
+      "upstream_url": "https://woodpecker-ci.org",
+      "summary": "Woodpecker CI agent built from source via melange.",
+      "description": "Woodpecker CI agent that runs pipeline steps on Docker, Kubernetes or the local host for a Woodpecker server. Static Go build from source, shell-less, signed.",
+      "seo_noun": "CI agent"
+    },
+    {
+      "name": "authelia",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "authelia",
+      "upstream_url": "https://www.authelia.com",
+      "summary": "Authelia SSO, 2FA and OpenID Connect portal with its embedded web UI, built from source via melange.",
+      "description": "Authelia single sign-on and two-factor portal and OpenID Connect provider for reverse proxies, web UI built in. Built from source, shell-less, non-root.",
+      "seo_noun": "SSO portal"
+    },
+    {
+      "name": "adguardhome",
+      "category": "Infrastructure",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "adguardhome",
+      "upstream_url": "https://adguard.com/en/adguard-home/overview.html",
+      "summary": "AdGuard Home DNS ad and tracker blocker with its embedded admin UI, built from source via melange.",
+      "description": "AdGuard Home network-wide DNS ad and tracker blocker with DoH, DoT and its admin UI built in. Built from upstream source, shell-less, non-root and signed.",
+      "seo_noun": "DNS ad blocker"
     }
   ]
 }

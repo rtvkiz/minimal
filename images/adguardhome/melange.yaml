@@ -1,0 +1,125 @@
+# Melange build configuration for minimal adguardhome
+# AdGuard Home network-wide ad/tracker-blocking DNS server: the Go server with
+# its React admin UI embedded (main.go `//go:embed build`), built from source
+# the way upstream's `make build` does:
+#   1. client_v2/: npm ci + `npm run build-prod` (webpack -> build/static)
+#   2. scripts/make/go-build.sh: CGO off, version.{version,channel,committime}
+#      ldflags, channel=release
+# Nothing from the Node toolchain reaches the image.
+#
+# Not in Wolfi. License: GPL-3.0-only (precedent: jellyfin).
+
+package:
+  # Named what upstream and NVD call it (cpe:2.3:a:adguard:adguardhome) — see
+  # docs/onboarding.md "Package naming and scanner visibility".
+  name: adguardhome
+  version: 1.0.3
+  epoch: 0
+  description: "Minimal AdGuard Home DNS server (Go + embedded web UI) built from source"
+  copyright:
+    - license: GPL-3.0-only
+  dependencies:
+    provider-priority: 100
+
+vars:
+  # SHA256 of the source tarball - updated by update-versions.yml workflow
+  sha256: 2e93c47d6efb85d0be46bca4d7de4d42fcdaefba192d5d0ec462c07fb5b495bf
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - go-1.27
+      - git
+      # Build-time only (npm ships with nodejs).
+      - nodejs-26
+      - npm
+      - patch
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build/adguardhome-${{package.version}}
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/AdguardTeam/AdGuardHome/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/adguardhome.tar.gz
+      echo "${{vars.sha256}}  /home/build/adguardhome.tar.gz" | sha256sum -c -
+      tar xzf /home/build/adguardhome.tar.gz -C /home/build/adguardhome-${{package.version}} --strip-components=1
+      rm /home/build/adguardhome.tar.gz
+
+  # First launch (no config yet) exits unless the process is root or holds an
+  # ambient CAP_NET_BIND_SERVICE, ignoring net.ipv4.ip_unprivileged_port_start,
+  # which Docker and containerd set to 0 in the container netns. That would
+  # force this image to run as root just to reach the setup wizard. Also
+  # accept the sysctl; upstream's real port-53 bind probe still runs after.
+  - runs: |
+      cd /home/build/adguardhome-${{package.version}}
+      patch -p1 <<'AGH_UNPRIV_PORTS_PATCH'
+      --- a/internal/aghnet/net_linux.go
+      +++ b/internal/aghnet/net_linux.go
+      @@ -10,6 +10,7 @@
+       	"log/slog"
+       	"net/netip"
+       	"os"
+      +	"strconv"
+       	"strings"
+       
+       	"github.com/AdguardTeam/AdGuardHome/internal/aghos"
+      @@ -49,7 +50,22 @@
+       	// Don't check the error because it's always nil on Linux.
+       	adm, _ := aghos.HaveAdminRights()
+       
+      -	return res == 1 || adm, nil
+      +	return res == 1 || adm || unprivilegedPortStartAllowsDNS(), nil
+      +}
+      +
+      +// unprivilegedPortStartAllowsDNS reports whether net.ipv4.ip_unprivileged_port_start
+      +// lets any user bind port 53, which Docker and containerd set (to 0) inside a
+      +// container's network namespace.  The port-53 bind probe that follows this
+      +// check still verifies it for real.
+      +func unprivilegedPortStartAllowsDNS() (ok bool) {
+      +	b, err := os.ReadFile("/proc/sys/net/ipv4/ip_unprivileged_port_start")
+      +	if err != nil {
+      +		return false
+      +	}
+      +
+      +	start, err := strconv.Atoi(strings.TrimSpace(string(b)))
+      +
+      +	return err == nil && start <= 53
+       }
+       
+       // dhcpcdStaticConfig checks if interface is configured by /etc/dhcpcd.conf to
+      AGH_UNPRIV_PORTS_PATCH
+
+  # UI: upstream `make js-deps js-build`.
+  - runs: |
+      cd /home/build/adguardhome-${{package.version}}
+      npm --prefix client_v2 --quiet --no-progress ci
+      npm --prefix client_v2 run build-prod
+      [ -s build/static/index.html ] || { echo "FAIL: UI build produced no build/static/index.html"; exit 1; }
+      rm -rf client_v2/node_modules
+
+  # Server: upstream scripts/make/go-build.sh with CHANNEL=release.
+  - runs: |
+      cd /home/build/adguardhome-${{package.version}}
+      P=github.com/AdguardTeam/AdGuardHome/internal/version
+      GOTOOLCHAIN=local CGO_ENABLED=0 go build \
+        -buildvcs=false \
+        -trimpath \
+        -ldflags="-s -w \
+          -X $P.version=v${{package.version}} \
+          -X $P.channel=release \
+          -X $P.committime=${SOURCE_DATE_EPOCH:-0}" \
+        -o "${{targets.destdir}}/usr/bin/AdGuardHome" \
+        .
+
+  - runs: |
+      echo "Verifying AdGuardHome binary and injected version..."
+      "${{targets.destdir}}/usr/bin/AdGuardHome" --version 2>&1 | grep -q "v${{package.version}}" \
+        || { echo "FAIL: version v${{package.version}} not reported - ldflag wrong?"; exit 1; }
