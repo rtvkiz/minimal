@@ -9,7 +9,7 @@ package:
   # nothing in NVD and has no Wolfi secdb entry, and grype then reports zero
   # findings for an unscanned image.
   name: vaultwarden
-  version: 1.37.5
+  version: 1.38.0
   epoch: 0
   description: "Minimal Vaultwarden (Bitwarden-compatible server) built from source"
   copyright:
@@ -30,7 +30,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 6be37dcc95b91a058ecbe614f1a7acff68ca8d23dc2c016cec18517c7173e4cc
+  sha256: 0a619473e7b66bad9e8c6005a55591a2cd99de21b88fe586b60dd473e46b8c92
   # The web vault is a separate prebuilt release, not built here. Building it
   # would mean running the Bitwarden npm/Angular toolchain inside bwrap — the
   # frontend quagmire that keeps grafana and argocd off the catalog. Upstream

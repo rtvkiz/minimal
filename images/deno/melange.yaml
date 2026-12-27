@@ -14,7 +14,7 @@ package:
   # ...). NVD indexes this product bare, as cpe:2.3:a:deno:deno:*, so none of
   # them matched, and the Wolfi secdb missed it too.
   name: deno
-  version: 2.9.9
+  version: 2.9.10
   epoch: 0
   description: "Minimal Deno from the official upstream release binary"
   copyright:
@@ -33,8 +33,8 @@ vars:
   # SHA256 of the official deno-<arch>-unknown-linux-gnu.zip release assets,
   # updated by update-versions.yml. From:
   #   https://github.com/denoland/deno/releases/download/v<ver>/deno-<arch>-unknown-linux-gnu.zip.sha256sum
-  sha256_x86: 96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909
-  sha256_arm: 038787cef2029b4c8260abfea17bbfd7b7af2d62e023d4d629d0006848c36df1
+  sha256_x86: 8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63
+  sha256_arm: 1bd35139f9c0834e9b79d251584109cbe645954262f6378de313dae527d98e2c
 
 environment:
   contents:

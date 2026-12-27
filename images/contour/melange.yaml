@@ -8,7 +8,7 @@ package:
   # Named exactly what upstream calls it, not `contour-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: contour
-  version: 1.33.8
+  version: 1.34.0
   epoch: 0
   description: "Minimal Contour ingress controller built from source"
   copyright:
@@ -16,7 +16,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 2bc930ce1e42e021f962e18c8fac290f203e7621232b37397449963872b64ef8
+  sha256: 52a83e0b3d68d224d1322665391caa44941cdb0b201dbc886fd380ba22fe3d17
 
 environment:
   contents:

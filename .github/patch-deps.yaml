@@ -36,6 +36,10 @@
 #                         eating the expression on the way through toJson)
 #                       - build-marker is grepped in melange.yaml; the patch
 #                         block is inserted before the `- runs:` containing it
+#                       - hold: (optional) package names this image must NOT
+#                         be bumped on, each with a comment saying why and
+#                         what lifts it — for fixes that only exist on a major
+#                         line the pinned upstream release does not support
 
 - name: bundler
   artifact-type: gem
@@ -111,7 +115,11 @@
     - { name: locust, src-root: "/home/build", build-marker: "cp -a /opt/locust", update-template: "/opt/locust/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
     # superset (/opt/superset): same placement rule — the marker names the
     # trim/stage step after the requirements/base.txt-constrained install.
-    - { name: superset, src-root: "/home/build", build-marker: "cp -a /opt/superset", update-template: "/opt/superset/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"" }
+    # hold flask: its CVE fix exists only on 3.1.x, and superset 6.1.0 pins
+    # flask==2.3.3 (3.x removed flask.helpers.locked_cached_property, so the
+    # app fails to import — #1459). Superset master is already on 3.1.3; drop
+    # the hold when the next release ships it.
+    - { name: superset, src-root: "/home/build", build-marker: "cp -a /opt/superset", update-template: "/opt/superset/bin/pip install --no-cache-dir --no-deps \"{pkg}=={ver}\"", hold: [flask] }
 
 - name: maven
   artifact-type: java-archive

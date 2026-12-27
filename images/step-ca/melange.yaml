@@ -28,8 +28,11 @@ package:
     provider-priority: 100
 
 vars:
-  # SHA256 of step-ca (smallstep/certificates) source tarball - updated by update-versions.yml
-  sha256: fbdcfd45d7e394d71e6f3970a516a1dc3be6b7b2fe4b55c2f91ad6009b72cec8
+  # SHA256 of the step-ca source release asset - updated by update-versions.yml.
+  # Not the /archive/refs/tags auto-tarball: upstream marks .VERSION
+  # export-subst ($Format:%d$), so that tarball embeds whichever branches point
+  # at the tag commit and its hash changes as soon as master moves on.
+  sha256: c277ade8af29ecfea4cf066b87b6633b572ae7130ec0d0699e0959d7443cda18
 
 environment:
   contents:
@@ -50,12 +53,13 @@ pipeline:
   - runs: |
       mkdir -p /home/build/step-ca-${{package.version}}
       curl -fsSL --retry 8 --retry-all-errors \
-        "https://github.com/smallstep/certificates/archive/refs/tags/v${{package.version}}.tar.gz" \
+        "https://github.com/smallstep/certificates/releases/download/v${{package.version}}/step-ca_${{package.version}}.tar.gz" \
         -o /home/build/step-ca.tar.gz
 
       echo "${{vars.sha256}}  /home/build/step-ca.tar.gz" | sha256sum -c -
 
-      tar xzf /home/build/step-ca.tar.gz -C /home/build/step-ca-${{package.version}} --strip-components=1
+      # The release asset is flat (no top-level directory).
+      tar xzf /home/build/step-ca.tar.gz -C /home/build/step-ca-${{package.version}}
       rm /home/build/step-ca.tar.gz
 
   # CGO_ENABLED=0 → static binary; the PKCS#11/HSM KMS (which needs cgo) is

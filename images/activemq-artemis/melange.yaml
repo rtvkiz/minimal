@@ -20,7 +20,7 @@ package:
   # (cpe:2.3:a:apache:activemq_artemis) — see docs/onboarding.md
   # "Package naming and scanner visibility".
   name: activemq-artemis
-  version: 2.57.0
+  version: 2.58.0
   epoch: 0
   description: "Minimal Apache ActiveMQ Artemis broker from the official release"
   copyright:
@@ -28,7 +28,7 @@ package:
 
 vars:
   # SHA256 of the bin tarball - updated by update-versions.yml workflow
-  sha256: c2930af01e234c6bc3c824deacb119c31385f1611d7675b4e9740f38b9a960d3
+  sha256: abbb81916e062386de2ed45aeaaf5edcc0b8ebd9d156810f9bfe56d2fc134b37
 
 environment:
   contents:

@@ -12,7 +12,7 @@ package:
   # Named exactly what upstream calls it, not `karpenter-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: karpenter
-  version: 1.15.5
+  version: 1.16.0
   epoch: 0
   description: "Minimal Karpenter controller (AWS provider) built from source"
   copyright:
@@ -25,7 +25,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: c8aee4503fa2af517b9535f24ba371cf5f264cd0ff173e47b1b1e04e3be6ca87
+  sha256: 7d6653e889546ab8ea62fb0dcd8895af1e73e690a892b0c6edba20883be6144e
 
 environment:
   contents:

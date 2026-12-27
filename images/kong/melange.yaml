@@ -236,6 +236,14 @@ pipeline:
       # 0700 server dir) out of /home/build: melange scans the workspace as
       # the unprivileged host user after the build and fails with
       # "failed to store workspace xattrs: ... server: permission denied".
+      #
+      # lua-resty-lmdb's `lmdb` submodule points at git.openldap.org, which
+      # stopped serving GitHub Actions runners (2026-12-20: the clone silently
+      # left lmdb/ empty, so lua-resty-lmdb-cross.patch found no Makefile).
+      # Fetch it from the official GitHub mirror instead; the submodule is
+      # pinned by commit SHA, so git still verifies the content.
+      git config --global url."https://github.com/openldap/openldap.git".insteadOf \
+        "https://git.openldap.org/openldap/openldap.git"
       bazel --output_user_root=/tmp/bazel build //build:kong --config release --verbose_failures
 
   - runs: |

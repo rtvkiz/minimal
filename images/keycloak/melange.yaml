@@ -11,7 +11,7 @@ package:
   # product bare, as cpe:2.3:a:keycloak:keycloak:*, so none of them matched,
   # and the Wolfi secdb missed it too.
   name: keycloak
-  version: 26.8.3
+  version: 26.8.4
   epoch: 0
   description: "Minimal Keycloak identity and access management server"
   copyright:
@@ -27,7 +27,7 @@ package:
     provider-priority: 100
 
 vars:
-  sha256: 93c1f35fe34d210332c54f16ce7feb6e01b4da456baa5d6700d18125b98e2641
+  sha256: 2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd
 
 environment:
   contents:

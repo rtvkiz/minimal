@@ -11,7 +11,7 @@ package:
   # Named exactly what upstream calls it, not `nginx-prometheus-exporter-minimal` — see
   # docs/onboarding.md "Package naming and scanner visibility".
   name: nginx-prometheus-exporter
-  version: 1.5.4
+  version: 1.5.5
   epoch: 0
   description: "Minimal NGINX Prometheus Exporter built from source"
   copyright:
@@ -23,7 +23,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: 5363bddc36d4b866d085eb5212a40b863f680629bf77cf2a8e19b8854171f139
+  sha256: 7675f847945e0e917441ddcfd2a2e17b36b21bce7f803b093465213c5335887a
 
 environment:
   contents:

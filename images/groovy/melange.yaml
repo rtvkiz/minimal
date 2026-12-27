@@ -8,7 +8,7 @@
 
 package:
   name: groovy
-  version: 6.0.1
+  version: 6.0.2
   epoch: 0
   description: "Apache Groovy language runtime from the official ASF binary distribution"
   copyright:
@@ -20,7 +20,7 @@ package:
 
 vars:
   # SHA256 of the binary distribution zip - updated by update-versions.yml workflow
-  sha256: aa04f3eded7761171c2d4260d352bd72ce742b2b6aa3284e5d531e5355ede881
+  sha256: b8556abcdd2b9b397b0ae66ca60a9d6ef4ff8002b62dce4d6083964f29005ad2
 
 environment:
   contents:
