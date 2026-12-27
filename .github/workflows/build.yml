@@ -179,7 +179,7 @@ jobs:
             {"name":"vector","variants":["prod","dev"]},
             {"name":"fluentd","variants":["prod","dev"]},
             {"name":"azure-cli","variants":["prod","dev"]},
-            {"name":"ghost","variants":["prod","dev"]},
+            {"name":"ghost","variants":["prod","dev"]},{"name":"uptime-kuma","variants":["prod","dev"]},
             {"name":"percona-xtradb-cluster-operator","variants":["prod","dev"]},
             {"name":"kong-ingress-controller","variants":["prod","dev"]},
             {"name":"jruby","variants":["prod","dev"]},

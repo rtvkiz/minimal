@@ -2108,6 +2108,19 @@
       "description": "Ghost open-source publishing platform for blogs, newsletters and paid memberships, on Node.js 24. Shell-less, non-root, SQLite by default, MySQL in production."
     },
     {
+      "name": "uptime-kuma",
+      "category": "Observability",
+      "variants": [
+        "prod",
+        "dev"
+      ],
+      "primary_package": "uptime-kuma",
+      "upstream_url": "https://github.com/louislam/uptime-kuma",
+      "seo_noun": "uptime monitor",
+      "summary": "Shell-less Uptime Kuma monitoring tool on Node.js.",
+      "description": "Uptime Kuma self-hosted uptime monitor for HTTP, TCP, ping, DNS and Docker checks. Shell-less, non-root, no Chromium or Debian, SQLite data in /app/data."
+    },
+    {
       "name": "bash",
       "category": "Languages & Runtimes",
       "variants": [

@@ -1,0 +1,205 @@
+# Uptime Kuma, built from the GitHub release.
+#
+# SOURCE. The release tag's source tarball (server, migrations, extra/) plus the
+# release asset dist.tar.gz, which is the pre-built Vue frontend. That is what
+# upstream's own docker build copies in, so no frontend toolchain is needed.
+# Both are sha256-verified and move together in versions.yaml.
+#
+# NATIVE ADDON. @louislam/sqlite3 (Uptime Kuma's SQLite driver) is built here
+# against the image's Node line via node-gyp, so the runtime needs no prebuilt
+# binary for a specific Node ABI.
+#
+# WHAT IS LEFT OUT vs. louislam/uptime-kuma: Debian, Chromium (only for the
+# "real browser" monitor), the embedded MariaDB, Python/Apprise (only for the
+# Apprise notification type) and cloudflared (only for the built-in tunnel).
+# Monitors that shell out need only `ping`, which the apko config adds.
+#
+# NODE LINE. nodejs-26 is pinned like every toolchain and moved by
+# bump-toolchain-pins.sh. The smoke test asserts the runtime satisfies Uptime
+# Kuma's engines.node, so an unsupported line fails the probe.
+package:
+  name: uptime-kuma
+  version: 2.5.13
+  epoch: 0
+  description: "Uptime Kuma self-hosted monitoring tool"
+  copyright:
+    - license: MIT
+  dependencies:
+    # Wolfi ships no uptime-kuma today; guard against one appearing at a higher
+    # version and replacing this build.
+    provider-priority: 100
+    runtime:
+      - nodejs-26
+
+vars:
+  # SHA256 of the source tarball and of the frontend asset - updated by
+  # update-versions.yml workflow
+  sha256: 9968240ba82b8d2de27debf1f8031d3f75106db53df4f283997a6425c4140d1e
+  dist-sha256: 1b31b32c0973ddab317f1cad577bc4a24f5de836b325c1679cfdedb84ef1bc55
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - build-base
+      - nodejs-26
+      - npm
+      # node-gyp, to build @louislam/sqlite3 from source
+      - python-3.14
+
+pipeline:
+  - runs: |
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/louislam/uptime-kuma/archive/refs/tags/${{package.version}}.tar.gz" \
+        -o /home/build/src.tgz
+      echo "${{vars.sha256}}  /home/build/src.tgz" | sha256sum -c -
+      curl -fsSL --retry 8 --retry-all-errors \
+        "https://github.com/louislam/uptime-kuma/releases/download/${{package.version}}/dist.tar.gz" \
+        -o /home/build/dist.tgz
+      echo "${{vars.dist-sha256}}  /home/build/dist.tgz" | sha256sum -c -
+      mkdir -p /usr/lib/uptime-kuma
+      tar xzf /home/build/src.tgz -C /usr/lib/uptime-kuma --strip-components=1
+      tar xzf /home/build/dist.tgz -C /usr/lib/uptime-kuma
+      rm /home/build/src.tgz /home/build/dist.tgz
+
+  - runs: |
+      # Install at the FINAL runtime path, production dependencies only.
+      cd /usr/lib/uptime-kuma
+
+      # Raise vulnerable dependencies to an EXACT, tested release. Pins are
+      # exact on purpose: the daily rebuild must not drift onto versions nobody
+      # tested; moving a pin is a reviewed change to this list. A pin only ever
+      # raises: the override matches only copies older than the pin
+      # (name@">=MAJOR <pin"), and a direct dependency is only rewritten while
+      # upstream's range is below it, so once upstream catches up an entry is a
+      # no-op and can never cause a downgrade.
+      # Same major line only, except `major` entries (reviewed API-compatible):
+      #   mongodb 4.17 -> 7: the monitor uses only MongoClient.connect(),
+      #   db().command() and close(), unchanged across 5-7. 4.x is EOL and
+      #   carries GHSA-qmhq-mh7j-xr7c (critical, fixed in 7.8.0).
+      node - <<'JS'
+      const fs = require('fs');
+      const semver = require('/usr/lib/node_modules/npm/node_modules/semver');
+      const pins = {
+        'axios': '0.34.0',
+        'jsonata': '2.3.3',
+        'mysql2': '3.27.0',
+        'ws': '8.23.4',
+        'cross-spawn': '7.1.2',
+        'protobufjs': '7.6.6',
+        'lodash': '4.18.1',
+        'minimatch': '9.0.9',
+        'engine.io': '6.6.13',
+        'glob': '10.5.0',
+        '@grpc/grpc-js': '1.14.7',
+        'mongodb': { version: '7.10.1', major: true },
+      };
+      const p = JSON.parse(fs.readFileSync('package.json'));
+      p.overrides = p.overrides || {};
+      for (const [name, pin] of Object.entries(pins)) {
+        const v = typeof pin === 'string' ? pin : pin.version;
+        const allowMajor = typeof pin === 'object' && pin.major;
+        const major = semver.major(v);
+        const lower = major === 0 ? `${major}.${semver.minor(v)}.0` : `${major}.0.0`;
+        const spec = p.dependencies && p.dependencies[name];
+        if (spec) {
+          const cur = semver.minVersion(spec);
+          if (cur && (allowMajor || semver.major(cur) === major) && semver.lt(cur, v)) {
+            p.dependencies[name] = v;
+            console.log(`pin ${name}: ${spec} -> ${v}`);
+          }
+        }
+        if (!allowMajor) p.overrides[`${name}@>=${lower} <${v}`] = v;
+      }
+      fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+      JS
+
+      # npm 12 runs no dependency install scripts unless allowlisted; upstream's
+      # package.json carries its own `allowScripts` (incl. @louislam/sqlite3),
+      # which npm uses instead of any .npmrc list. npm reports protobufjs as
+      # blocked once raised past the allowlisted 7.2.6: its postinstall only
+      # checks the version of the optional protobufjs CLI, nothing the runtime
+      # uses. legacy-peer-deps matches upstream's own .npmrc.
+      printf 'legacy-peer-deps=true\n' > .npmrc
+      npm install --omit=dev --no-audit --no-fund 2>&1 | tee /home/build/npm-install.log
+      grep -iE "allow-?scripts|scripts? (were )?(not run|skipped)" /home/build/npm-install.log || true
+      rm -f .npmrc
+      npm cache clean --force
+
+      # Every installed copy of a pinned package must be at or above its pin.
+      node - <<'JS'
+      const fs = require('fs'), path = require('path');
+      const semver = require('/usr/lib/node_modules/npm/node_modules/semver');
+      const pins = JSON.parse(fs.readFileSync('package.json')).overrides;
+      const floor = {};
+      for (const [k, v] of Object.entries(pins)) {
+        const m = k.match(/^(@?[^@]+)@>=/); if (m) floor[m[1]] = v;
+      }
+      let bad = 0;
+      (function walk(dir) {
+        if (!fs.existsSync(dir)) return;
+        for (const e of fs.readdirSync(dir)) {
+          if (e.startsWith('@')) { walk(path.join(dir, e)); continue; }
+          const d = path.join(dir, e), pj = path.join(d, 'package.json');
+          if (fs.existsSync(pj)) {
+            const { name, version } = JSON.parse(fs.readFileSync(pj));
+            const f = floor[name];
+            if (f && semver.major(version) === semver.major(f) && semver.lt(version, f)) {
+              console.log(`BELOW PIN: ${name}@${version} < ${f} (${d})`); bad++;
+            }
+          }
+          walk(path.join(d, 'node_modules'));
+        }
+      })('node_modules');
+      process.exit(bad ? 1 : 0);
+      JS
+
+  - runs: |
+      cd /usr/lib/uptime-kuma
+
+      # Build/release tooling a running server never loads. tar, node-gyp and
+      # their downloader are production deps only because @louislam/sqlite3
+      # needs them to INSTALL; at runtime it only resolves its built binary.
+      rm -rf .github .devcontainer docker test public \
+        extra/healthcheck extra/healthcheck.go extra/release extra/download-dist.js \
+        ./*.md
+      for d in tar node-gyp make-fetch-happen cacache; do
+        find ./node_modules -type d -path "*/node_modules/$d" -prune -exec rm -rf {} +
+      done
+      find ./node_modules -type d \( -name test -o -name tests -o -name __tests__ -o -name docs -o -name example -o -name examples \) -prune -exec rm -rf {} + 2>/dev/null || true
+      find ./node_modules -type f \( -name '*.md' -o -name '*.map' \) -delete 2>/dev/null || true
+
+      # Keep only this arch's glibc prebuilds (see images/ghost/melange.yaml:
+      # foreign-arch prebuilds make melange's SCA add unresolvable deps).
+      case "$(uname -m)" in
+        x86_64) NODE_ARCH=x64 ;;
+        aarch64) NODE_ARCH=arm64 ;;
+      esac
+      find ./node_modules -type d -name prebuilds -prune | while read -r d; do
+        for e in "$d"/*; do
+          [ -e "$e" ] || continue
+          case "${e##*/}" in
+            linux-"$NODE_ARCH"|linux-"$NODE_ARCH".*) ;;
+            *) rm -rf "$e" ;;
+          esac
+        done
+        find "$d" -name '*musl*' -exec rm -rf {} + 2>/dev/null || true
+      done
+
+      mkdir -p "${{targets.destdir}}/usr/lib"
+      cp -a /usr/lib/uptime-kuma "${{targets.destdir}}/usr/lib/uptime-kuma"
+
+  - runs: |
+      echo "Verifying Uptime Kuma build..."
+      node -e "const p=require('/usr/lib/uptime-kuma/package.json'); if (p.version !== '${{package.version}}') process.exit(1)"
+      test -f "${{targets.destdir}}/usr/lib/uptime-kuma/dist/index.html"
+      test -f "${{targets.destdir}}/usr/lib/uptime-kuma/server/server.js"
+      test -d "${{targets.destdir}}/usr/lib/uptime-kuma/db/knex_migrations"
+      # The native SQLite driver must have built and load.
+      node -e "const s=require('/usr/lib/uptime-kuma/node_modules/@louislam/sqlite3'); new s.Database(':memory:').get('select 1 as x', (e) => process.exit(e ? 1 : 0))"
