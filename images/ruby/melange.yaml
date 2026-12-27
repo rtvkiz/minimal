@@ -10,7 +10,7 @@ package:
   # ...). NVD indexes this product bare, as cpe:2.3:a:ruby:ruby:*, so none of
   # them matched, and the Wolfi secdb missed it too.
   name: ruby
-  version: 4.0.10
+  version: 4.1.0
   epoch: 0
   description: "Minimal Ruby runtime built from source"
   copyright:
@@ -29,9 +29,9 @@ package:
     provider-priority: 100
 
 vars:
-  ruby_version: 4.0.10
-  # SHA256 from https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.4.tar.gz
-  sha256: b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
+  ruby_version: 4.1.0
+  # SHA256 from https://cache.ruby-lang.org/pub/ruby/<minor>/ruby-<ruby_version>.tar.gz
+  sha256: 26d71377347b7d8c608b562684ebdcd052737586da1b0891c4766ec65a6be2d3
 
 environment:
   contents:
@@ -56,7 +56,8 @@ pipeline:
   # Download and verify Ruby source
   - runs: |
       mkdir -p /home/build
-      curl -fsSL --retry 8 --retry-all-errors "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-${{vars.ruby_version}}.tar.gz" \
+      ruby_minor=$(echo "${{vars.ruby_version}}" | cut -d. -f1,2)
+      curl -fsSL --retry 8 --retry-all-errors "https://cache.ruby-lang.org/pub/ruby/${ruby_minor}/ruby-${{vars.ruby_version}}.tar.gz" \
         -o /home/build/ruby.tar.gz
       echo "${{vars.sha256}}  /home/build/ruby.tar.gz" | sha256sum -c -
       cd /home/build
@@ -101,13 +102,15 @@ pipeline:
   #   - remove bundler (Chainguard removes it; users add via `gem install bundler`)
   #   - remove rexml (historical XML CVE risk, niche use)
   # Ruby keeps two copies of default gems — one in the gems registry and one
-  # in stdlib (/usr/lib/ruby/4.0.0/<gem>.rb). require uses stdlib first, so
+  # in stdlib (/usr/lib/ruby/<abi>/<gem>.rb). require uses stdlib first, so
   # both copies must be removed for the bump or strip to take effect.
   # Documented in ruby/README.md.
   - runs: |
       DEST="${{targets.destdir}}"
-      GEMDIR="${DEST}/usr/lib/ruby/gems/4.0.0"
-      STDLIB="${DEST}/usr/lib/ruby/4.0.0"
+      # Ruby's ABI dir is MAJOR.MINOR.0 regardless of the patch release
+      RUBY_ABI="$(echo "${{vars.ruby_version}}" | cut -d. -f1,2).0"
+      GEMDIR="${DEST}/usr/lib/ruby/gems/${RUBY_ABI}"
+      STDLIB="${DEST}/usr/lib/ruby/${RUBY_ABI}"
 
       # Strip vulnerable / unused default + bundled gems from BOTH locations
       for gem in json net-imap bundler rexml; do
@@ -154,7 +157,8 @@ subpackages:
     pipeline:
       - runs: |
           SUBPKG="${{targets.subpkgdir}}"
-          GEMDIR="${SUBPKG}/usr/lib/ruby/gems/4.0.0"
+          RUBY_ABI="$(echo "${{vars.ruby_version}}" | cut -d. -f1,2).0"
+          GEMDIR="${SUBPKG}/usr/lib/ruby/gems/${RUBY_ABI}"
           mkdir -p "${GEMDIR}" "${SUBPKG}/usr/bin"
 
           # Loose pin — picks up whatever bundler is current at build time.
@@ -174,4 +178,4 @@ update:
   github:
     identifier: ruby/ruby
     use-tag: true
-    tag-filter: "v4_0_"
+    tag-filter: "v4_"
