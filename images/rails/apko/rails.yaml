@@ -48,8 +48,8 @@ entrypoint:
 work-dir: /app
 
 environment:
-  PATH: /usr/lib/ruby/gems/4.0.0/bin:/usr/bin:/bin
-  GEM_HOME: /usr/lib/ruby/gems/4.0.0
+  PATH: /usr/lib/ruby/gems/4.1.0/bin:/usr/bin:/bin
+  GEM_HOME: /usr/lib/ruby/gems/4.1.0
   BUNDLE_SILENCE_ROOT_WARNING: "1"
   LANG: C.UTF-8
 
