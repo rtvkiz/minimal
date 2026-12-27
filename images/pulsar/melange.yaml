@@ -12,7 +12,7 @@ package:
   # bare, as cpe:2.3:a:pulsar:pulsar:*, so none of them matched, and the Wolfi
   # secdb missed it too.
   name: pulsar
-  version: 5.0.1
+  version: 5.0.2
   epoch: 0
   description: "Minimal Apache Pulsar messaging/streaming server with custom JRE (jlink)"
   copyright:
@@ -30,7 +30,7 @@ package:
 
 vars:
   # SHA512 of apache-pulsar-{version}-bin.tar.gz - updated by update-versions.yml
-  sha512: 97baef9c5d04d906b1a5fb7b9a8905fd8f9db5e639c400bcedf0e5092dcde56d5b036bef4d9213fbe52fcc0030708689db1d7c8bffe13e4781d5659ca2637f27
+  sha512: ce6336e54b62e786e6c444a4af4aeafb413f6db52a968e92548327e08456347f67d58427cc36c307691e2e5e35b05fd63736a91e0a105c79747de825fd96c06f
 
 environment:
   contents:

@@ -268,6 +268,9 @@ pipeline:
       _swap jetty-websocket-core-server org/eclipse/jetty/websocket 12.1.8 12.1.10 ca9e5cdecde06d21d0637f7b0c15e40b90463290fa8c75d2c66b4bad6910608d rename -
       _swap jetty-xml org/eclipse/jetty 12.1.8 12.1.10 d4660c9fa82eabfa9e5996eff5b36ae22e5e14430c3dcc485920aef889149a89 rename -
       _swap mina-core org/apache/mina 2.2.7 2.2.8 07a62c5b2fae3a61da693f7a5c6d6711a7ea09f318972d3e76ae8a5f032329f3 rename -
+      _swap spring-security-core org/springframework/security 7.1.2 7.1.3 3c04940e60549165b239536b4028c4d9631a30d4e04219f4030133f2dd950d53 rename -
+      _swap spring-security-crypto org/springframework/security 7.1.2 7.1.3 94464a2d5f1cf2463f4a36d87a0b545e05c5d9beec00f77a400ed13f830e87d4 rename -
+      _swap spring-security-web org/springframework/security 7.1.2 7.1.3 921e3baaf6994ab9f3b9da191a589890cd0072ed74925e6495735cdc380f0bd6 rename -
       _bj_older() {  # $1=series ERE $2=fixv; pass through jars older than $2
         while IFS= read -r _f; do
           _v=$(basename "$_f" .jar | grep -oE -- "-$1([.][0-9A-Za-z]+)*" | head -1); _v=${_v#-}
@@ -279,6 +282,7 @@ pipeline:
       find "${{targets.destdir}}/usr/share/jenkins" \( -name "jackson*-3.1.*.jar" -o -name "jackson*-3.1.jar" \) ! -name "*-3.1.4.jar" ! -name "*-3.1.4-*.jar" 2>/dev/null | _bj_older "3[.]1" "3.1.4" >> "$_strag" || true
       find "${{targets.destdir}}/usr/share/jenkins" \( -name "jetty*-12.1.*.jar" -o -name "jetty*-12.1.jar" \) ! -name "*-12.1.10.jar" ! -name "*-12.1.10-*.jar" 2>/dev/null | _bj_older "12[.]1" "12.1.10" >> "$_strag" || true
       find "${{targets.destdir}}/usr/share/jenkins" \( -name "mina*-2.2.*.jar" -o -name "mina*-2.2.jar" \) ! -name "*-2.2.8.jar" ! -name "*-2.2.8-*.jar" 2>/dev/null | _bj_older "2[.]2" "2.2.8" >> "$_strag" || true
+      find "${{targets.destdir}}/usr/share/jenkins" \( -name "spring*-7.1.*.jar" -o -name "spring*-7.1.jar" \) ! -name "*-7.1.3.jar" ! -name "*-7.1.3-*.jar" 2>/dev/null | _bj_older "7[.]1" "7.1.3" >> "$_strag" || true
       if [ -s "$_strag" ]; then
         echo "patch-bundled-jars: jars left on a superseded version:" >&2
         sort -u "$_strag" >&2
