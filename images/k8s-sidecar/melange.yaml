@@ -12,7 +12,7 @@ package:
   # Named exactly what upstream calls it — see docs/onboarding.md
   # "Package naming and scanner visibility".
   name: k8s-sidecar
-  version: 2.20.0
+  version: 2.20.1
   epoch: 0
   description: "Minimal k8s-sidecar built from source"
   copyright:
@@ -26,7 +26,7 @@ package:
 
 vars:
   # SHA256 of the source tarball - updated by update-versions.yml workflow
-  sha256: a43126faab547bd4c1581669419a997f80687b59a3583a0f46afb901ae826f2c
+  sha256: 1a2685a7673405ee57485a4f36c948218a832477de339d85904d21970e793286
 
 environment:
   contents:
