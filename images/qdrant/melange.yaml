@@ -40,7 +40,7 @@ environment:
       - ca-certificates-bundle
       - curl
       - build-base
-      - rust-1.100
+      - rust-1.101
       - cmake
       - protoc
       - protobuf-dev
