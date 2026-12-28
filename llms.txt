@@ -1,0 +1,309 @@
+# Minimal Containers
+
+> Free, hardened container images: 252 images built from source or Wolfi packages with melange and apko, cosign-signed with SBOM and SLSA provenance attestations, rebuilt daily. Pulled from ghcr.io/rtvkiz/minimal-<name> with no account and no Docker Hub pull limits. 248 of 252 production images run as non-root, most have no shell, and 252 have a -dev variant with a shell and package manager.
+
+Build recipes are MIT-licensed in https://github.com/rtvkiz/minimal. Each image contains upstream software under its own license.
+
+## Key pages
+
+- [Image catalog](https://minimalcontainers.com/images/): all 252 images by category
+- [Zero-CVE images](https://minimalcontainers.com/images/zero-cve/): images whose latest scan found no known CVEs
+- [Bitnami alternatives](https://minimalcontainers.com/compare/bitnami/): replacements for 114 deprecated Bitnami images, with per-image migration notes
+- [Compare](https://minimalcontainers.com/compare/): how Minimal compares with Chainguard, distroless and Docker Hardened Images
+- [Docs](https://minimalcontainers.com/docs/): tags, dev variants, vulnerability handling, scanners
+- [Verify](https://minimalcontainers.com/about/): how to check signatures, SBOMs and provenance yourself
+
+## Blog
+
+- [Redis 8.12 cluster nodes refuse to start without TLS on the cluster bus](https://minimalcontainers.com/blog/redis-8-12-cluster-bus-protected-mode/): Redis 8.12 flipped cluster-bus-port-protected-mode to yes, so a cluster node with no TLS on its bus exits at startup. Why, where it came from, and the two ways to fix it.
+- [Redis Sentinel on Kubernetes: three errors between a ConfigMap and a running Sentinel](https://minimalcontainers.com/blog/redis-sentinel-config-not-writable-kubernetes/): Sentinel exits if its config is read-only, rejects hostnames by default, and can report an empty master address on Kubernetes DNS. What each looks like and the manifest that avoids all three.
+- [A bash array that remembered every image it had seen](https://minimalcontainers.com/blog/a-bash-array-that-remembered-every-image/): Re-declaring an associative array in a bash loop does not empty it. Our CVE patcher did that once per image, and temporal-server got pins from images it had never heard of.
+- [Half our CVE count was two distros' build counters compared](https://minimalcontainers.com/blog/half-our-cve-count-was-a-build-counter/): 53% of the findings across our catalog were a scanner comparing our -r0 against another distro's -r13. Fixing it took evidence rules, not suppression, and the first version still overcorrected.
+- [The x86_64 package that needed an ARM dynamic loader](https://minimalcontainers.com/blog/the-x86-package-that-needed-an-arm-loader/): Ghost 6.78.0 compiled cleanly and then could not be installed on amd64: its package declared a runtime dependency on the aarch64 loader. The cause was a binary nobody on x86 would ever run.
+- [The Redis license field nobody rechecked for nine months](https://minimalcontainers.com/blog/the-redis-license-field-nobody-rechecked/): Our redis-slim build has declared SSPL-1.0 since it was created in January. Redis stopped being SSPL-only in May. The field was correct on day one, which is how it stayed wrong for nine months.
+- [Why kaniko has 132 CVEs and haproxy has zero, in the same catalog](https://minimalcontainers.com/blog/why-kaniko-has-132-cves-and-haproxy-has-zero/): 43% of our images scan clean. One of the rest has 132 unique CVEs. Both numbers are honest; the gap is about what the scanner can see, not how carefully either image was built.
+- [A dependency bump that fixed nothing and broke four builds](https://minimalcontainers.com/blog/a-dependency-bump-that-fixed-nothing-and-broke-four-builds/): An automated CVE patcher bumped a module nobody had a vulnerability in, and four builds broke the same way. Harmonizing a dependency family's versions is not the same thing as patching one.
+- [Kafka 4.x moved your config paths and didn't make a fuss about it](https://minimalcontainers.com/blog/kafka-4-config-paths-changed/): KRaft, Log4j 2, a renamed StorageTool class: Kafka 4.x changed four things upgraders hit blind, because the errors don't mention that a major version happened.
+- [A red build is usually not your bug](https://minimalcontainers.com/blog/a-red-build-is-usually-not-your-bug/): Most CI failures in a dependency-heavy pipeline are someone else's outage wearing a convincing error message. How to classify one in about two minutes before you start debugging.
+- [Debugging a container that has no shell](https://minimalcontainers.com/blog/debugging-a-container-with-no-shell/): Distroless images remove the shell an attacker would use, and the one you would use. Here are the techniques that still work, in the order you should reach for them.
+- [Permission denied: running containers as a non-root user](https://minimalcontainers.com/blog/permission-denied-non-root-containers/): Almost every non-root container failure is one of four things. What each looks like, why the fix is not chmod 777, and how to make a directory writable in the image itself.
+- [Why your scanner reports zero CVEs](https://minimalcontainers.com/blog/why-your-scanner-reports-zero-cves/): A clean Grype report can mean your image is clean, or it can mean the scanner never identified the software inside it. Here is the difference, and how to tell which one you have.
+- [Minimus alternatives: free options, and migrating to Minimal](https://minimalcontainers.com/blog/migrating-from-minimus-to-minimal/): Minimus shut down in October 2026. The free alternatives, and what actually breaks when you move an image to Minimal: the missing shell, the non-root UID, and the tag you should not have pinned.
+
+## Images
+
+### Languages & Runtimes
+
+- [bash](https://minimalcontainers.com/images/bash/): GNU Bash with busybox utilities for running shell scripts in CI jobs, init containers and multi-stage builds.
+- [bun](https://minimalcontainers.com/images/bun/): Bun, the fast all-in-one JavaScript runtime and bundler.
+- [busybox](https://minimalcontainers.com/images/busybox/): BusyBox shell and core utilities as a drop-in for library/busybox in init containers and CI jobs.
+- [composer](https://minimalcontainers.com/images/composer/): Composer dependency manager on PHP 8.5 with git, for resolving and installing PHP packages in CI and multi-stage builds.
+- [deno](https://minimalcontainers.com/images/deno/): Deno, the secure TypeScript and JavaScript runtime with sandboxed permissions.
+- [dotnet](https://minimalcontainers.com/images/dotnet/): .NET runtime for running compiled C# and F# services.
+- [elixir](https://minimalcontainers.com/images/elixir/): Elixir language on Erlang/OTP 29 with mix and iex, from the official release, for Phoenix apps and OTP services.
+- [erlang](https://minimalcontainers.com/images/erlang/): Erlang/OTP runtime for concurrent, fault-tolerant applications, built from source (not Wolfi's package).
+- [gcc](https://minimalcontainers.com/images/gcc/): GCC C and C++ compilers with binutils, glibc headers and make, as a builder stage for native binaries.
+- [go](https://minimalcontainers.com/images/go/): Go toolchain image for compiling Go services in CI and multi-stage builds.
+- [gradle](https://minimalcontainers.com/images/gradle/): Gradle build automation on a full OpenJDK for Java, Kotlin and Groovy projects in CI pipelines and multi-stage builds.
+- [groovy](https://minimalcontainers.com/images/groovy/): Apache Groovy language runtime on OpenJDK 25 for running Groovy scripts and build logic in CI, with the JSON and XML modules bundled.
+- [java](https://minimalcontainers.com/images/java/): OpenJDK 21 JRE for running JVM services.
+- [jruby](https://minimalcontainers.com/images/jruby/): JRuby, the Ruby implementation on the JVM, from the official jruby-dist release on OpenJDK 25 with Java interop and gems in /usr/local/bundle.
+- [julia](https://minimalcontainers.com/images/julia/): Julia language for numerical computing and data science, from the official binary release with the precompiled standard library.
+- [maven](https://minimalcontainers.com/images/maven/): Apache Maven build tool on a full OpenJDK for compiling, testing and packaging Java projects in CI and multi-stage builds.
+- [Node.js](https://minimalcontainers.com/images/node/): Node.js JavaScript runtime for server-side apps and APIs.
+- [perl](https://minimalcontainers.com/images/perl/): Perl interpreter for scripting, text processing, and CPAN modules, built from source (not Wolfi's package).
+- [php](https://minimalcontainers.com/images/php/): PHP runtime for web applications and CLI scripts.
+- [python](https://minimalcontainers.com/images/python/): CPython 3 runtime for running Python services in production.
+- [r-base](https://minimalcontainers.com/images/r-base/): R language runtime with Rscript and the C, C++ and Fortran toolchain install.packages() needs to build from source.
+- [ruby](https://minimalcontainers.com/images/ruby/): Ruby interpreter for running Rack, Sinatra and Rails workloads.
+- [rust](https://minimalcontainers.com/images/rust/): Rust toolchain with rustc, cargo, clippy and rustfmt plus a working linker, for compiling Rust binaries in CI and multi-stage builds.
+
+### Databases
+
+- [cassandra](https://minimalcontainers.com/images/cassandra/): Apache Cassandra distributed wide-column database for high-write workloads.
+- [cloudnative-pg](https://minimalcontainers.com/images/cloudnative-pg/): CloudNativePG operator running highly available PostgreSQL clusters on Kubernetes with failover, backups and rolling updates.
+- [couchdb](https://minimalcontainers.com/images/couchdb/): Apache CouchDB document-oriented database with a native HTTP/JSON API and multi-master replication.
+- [crate](https://minimalcontainers.com/images/crate/): CrateDB distributed SQL database for time series and search, from the official release on a patched OpenJDK 26 instead of its bundled JDK.
+- [mariadb](https://minimalcontainers.com/images/mariadb/): MariaDB LTS relational database, a drop-in MySQL alternative.
+- [meilisearch](https://minimalcontainers.com/images/meilisearch/): Meilisearch fast, developer-friendly search engine with typo tolerance and REST APIs.
+- [mysql](https://minimalcontainers.com/images/mysql/): MySQL LTS relational database server.
+- [neo4j](https://minimalcontainers.com/images/neo4j/): Neo4j Community Edition graph database with Cypher query support, built from the official binary release.
+- [opensearch](https://minimalcontainers.com/images/opensearch/): OpenSearch 3.x search and analytics engine on OpenJDK 21.
+- [patroni](https://minimalcontainers.com/images/patroni/): Patroni supervisor for PostgreSQL high availability with automatic failover.
+- [percona-xtradb-cluster-operator](https://minimalcontainers.com/images/percona-xtradb-cluster-operator/): Percona Operator for MySQL runs Galera-replicated XtraDB Cluster on Kubernetes with HAProxy or ProxySQL, backups and PITR.
+- [pgbouncer](https://minimalcontainers.com/images/pgbouncer/): PgBouncer lightweight connection pooler for PostgreSQL.
+- [pgpool](https://minimalcontainers.com/images/pgpool/): Pgpool-II connection pooler, load balancer and failover manager for PostgreSQL.
+- [postgis](https://minimalcontainers.com/images/postgis/): PostGIS spatial database: PostgreSQL 18 with the PostGIS extension plus GEOS, PROJ and GDAL for vector and raster queries.
+- [Postgres](https://minimalcontainers.com/images/postgres/): PostgreSQL relational database server, slimmed to the runtime essentials.
+- [rethinkdb](https://minimalcontainers.com/images/rethinkdb/): RethinkDB realtime JSON document database with changefeeds, web admin UI and clustering.
+- [solr](https://minimalcontainers.com/images/solr/): Apache Solr enterprise search platform built on Lucene.
+- [sqlite](https://minimalcontainers.com/images/sqlite/): SQLite embedded SQL database engine and CLI shell.
+- [timescaledb](https://minimalcontainers.com/images/timescaledb/): TimescaleDB time-series extension for Postgres, built Apache-2.0-only from source.
+
+### Caches, Queues & Messaging
+
+- [activemq-artemis](https://minimalcontainers.com/images/activemq-artemis/): Apache ActiveMQ Artemis message broker speaking AMQP, MQTT, STOMP, OpenWire and Core, with a pre-created shell-free instance.
+- [flink](https://minimalcontainers.com/images/flink/): Apache Flink stateful stream processing engine for real-time pipelines.
+- [kafka](https://minimalcontainers.com/images/kafka/): Apache Kafka event streaming platform in KRaft mode, no ZooKeeper required.
+- [kafka-ui](https://minimalcontainers.com/images/kafka-ui/): Kafbat UI, the web console for Apache Kafka topics, consumer groups, schemas and connectors, from its official release jar on OpenJDK 25.
+- [kvrocks](https://minimalcontainers.com/images/kvrocks/): Kvrocks is a Redis-protocol store backed by RocksDB, for datasets larger than RAM.
+- [memcached](https://minimalcontainers.com/images/memcached/): Memcached distributed memory object caching system.
+- [mosquitto](https://minimalcontainers.com/images/mosquitto/): Eclipse Mosquitto MQTT broker for IoT and device messaging.
+- [nats](https://minimalcontainers.com/images/nats/): NATS server for high-throughput cloud-native messaging and JetStream persistence.
+- [nsq](https://minimalcontainers.com/images/nsq/): NSQ realtime distributed messaging: nsqd, nsqlookupd and nsqadmin in one shell-less non-root image.
+- [pulsar](https://minimalcontainers.com/images/pulsar/): Apache Pulsar distributed messaging and event streaming with tiered storage.
+- [rabbitmq](https://minimalcontainers.com/images/rabbitmq/): RabbitMQ message broker speaking AMQP, MQTT and STOMP.
+- [Redis](https://minimalcontainers.com/images/redis/): Redis in-memory data store for caching, queues and pub/sub.
+- [valkey](https://minimalcontainers.com/images/valkey/): Valkey in-memory data store, the BSD-licensed Redis fork.
+- [zookeeper](https://minimalcontainers.com/images/zookeeper/): Apache ZooKeeper coordination service for distributed configuration and leader election.
+
+### Web Servers & Proxies
+
+- [caddy](https://minimalcontainers.com/images/caddy/): Caddy web server with automatic HTTPS and Let's Encrypt certificates.
+- [certbot](https://minimalcontainers.com/images/certbot/): Certbot, the EFF's ACME client for Let's Encrypt TLS certificates, with standalone and webroot authenticators.
+- [cloudflared](https://minimalcontainers.com/images/cloudflared/): Cloudflare Tunnel client that connects private services to Cloudflare's edge without inbound ports, built from source, auto-update off.
+- [contour](https://minimalcontainers.com/images/contour/): Contour, the CNCF Envoy-based Kubernetes ingress controller with HTTPProxy routing.
+- [envoy](https://minimalcontainers.com/images/envoy/): Envoy L7 proxy and service-mesh data plane with gRPC and observability built in.
+- [envoy-gateway](https://minimalcontainers.com/images/envoy-gateway/): Envoy Gateway control plane: implements the Kubernetes Gateway API by provisioning and configuring Envoy proxies.
+- [haproxy](https://minimalcontainers.com/images/haproxy/): HAProxy TCP and HTTP load balancer for high-traffic sites.
+- [httpd](https://minimalcontainers.com/images/httpd/): Apache HTTP Server for static sites, reverse proxying and mod_* workloads.
+- [jetty](https://minimalcontainers.com/images/jetty/): Eclipse Jetty web server and servlet container on OpenJDK 25, deploying WARs or exploded webapps from a mounted directory.
+- [kong](https://minimalcontainers.com/images/kong/): Kong API Gateway built on Nginx and OpenResty, compiled from source against maintained OpenSSL.
+- [kong-ingress-controller](https://minimalcontainers.com/images/kong-ingress-controller/): Kong Ingress Controller configures Kong Gateway from Kubernetes Ingress, Gateway API and Kong CRDs.
+- [nginx](https://minimalcontainers.com/images/nginx/): Nginx web server, reverse proxy and load balancer on the mainline branch.
+- [oauth2-proxy](https://minimalcontainers.com/images/oauth2-proxy/): OAuth2 Proxy adding OIDC and OAuth2 authentication in front of any upstream app.
+- [openresty](https://minimalcontainers.com/images/openresty/): OpenResty web platform: nginx with LuaJIT, ngx_lua and the lua-resty libraries, built from source without Perl tooling or image modules.
+- [swagger-ui](https://minimalcontainers.com/images/swagger-ui/): Swagger UI for browsing and trying OpenAPI specs, served by nginx on :8080 from a mounted spec or config file.
+- [tomcat](https://minimalcontainers.com/images/tomcat/): Apache Tomcat servlet container with the default webapps removed.
+- [tomee](https://minimalcontainers.com/images/tomee/): Apache TomEE Jakarta EE Web Profile server on OpenJDK 25: Tomcat plus CDI, JPA, JAX-RS and EJB Lite for WAR deployments.
+- [traefik](https://minimalcontainers.com/images/traefik/): Traefik cloud-native reverse proxy with automatic service discovery and TLS.
+- [whoami](https://minimalcontainers.com/images/whoami/): Traefik whoami: tiny HTTP server echoing request headers, client IP and hostname, for testing ingress, proxies and load balancers.
+- [wildfly](https://minimalcontainers.com/images/wildfly/): WildFly Jakarta EE 11 and MicroProfile application server on OpenJDK 25, booted read-only with hot deploys from a volume.
+
+### Observability
+
+- [alertmanager](https://minimalcontainers.com/images/alertmanager/): Prometheus Alertmanager handling alert dedup, grouping, silencing and routing.
+- [amazon-cloudwatch-agent](https://minimalcontainers.com/images/amazon-cloudwatch-agent/): Amazon CloudWatch Agent ships host and container metrics, logs and traces to CloudWatch, incl.
+- [apache-exporter](https://minimalcontainers.com/images/apache-exporter/): Prometheus exporter for Apache httpd mod_status: workers, scoreboard, traffic and uptime.
+- [aws-xray-daemon](https://minimalcontainers.com/images/aws-xray-daemon/): AWS X-Ray daemon: receives trace segments from X-Ray SDKs over UDP 2000 and relays them to the X-Ray API.
+- [blackbox-exporter](https://minimalcontainers.com/images/blackbox-exporter/): Prometheus Blackbox Exporter probing endpoints over HTTP, TCP, DNS and ICMP.
+- [cadvisor](https://minimalcontainers.com/images/cadvisor/): cAdvisor (Container Advisor) exporting per-container CPU, memory, filesystem and network usage as Prometheus metrics.
+- [consul-exporter](https://minimalcontainers.com/images/consul-exporter/): Prometheus consul_exporter publishing Consul service health, catalog nodes, raft peers and KV values on :9107.
+- [elasticsearch-exporter](https://minimalcontainers.com/images/elasticsearch-exporter/): Prometheus exporter for Elasticsearch and OpenSearch cluster, node and index health metrics.
+- [falcosidekick](https://minimalcontainers.com/images/falcosidekick/): Falcosidekick routes Falco runtime-security alerts to Slack, Loki, Kafka, webhooks, SIEMs and cloud queues.
+- [fluent-bit](https://minimalcontainers.com/images/fluent-bit/): Fluent Bit lightweight log and metrics processor and forwarder for edge and Kubernetes.
+- [fluentd](https://minimalcontainers.com/images/fluentd/): Fluentd unified logging layer that collects, filters and routes logs to any backend.
+- [gatus](https://minimalcontainers.com/images/gatus/): Gatus health dashboard and status page that checks HTTP, TCP, DNS and ICMP endpoints against conditions and alerts on failures.
+- [grafana](https://minimalcontainers.com/images/grafana/): Grafana OSS dashboards, alerting and exploration for metrics, logs and traces, server and frontend built from source.
+- [graphite-exporter](https://minimalcontainers.com/images/graphite-exporter/): Prometheus graphite_exporter accepting the Graphite plaintext protocol on :9109 and serving it as Prometheus metrics on :9108.
+- [helm-exporter](https://minimalcontainers.com/images/helm-exporter/): Prometheus exporter for Helm releases: chart and app versions, release status and outdated-chart detection per namespace on :9571.
+- [jaeger](https://minimalcontainers.com/images/jaeger/): Jaeger distributed tracing backend for collecting, storing and querying spans.
+- [jmx-exporter](https://minimalcontainers.com/images/jmx-exporter/): Prometheus JMX Exporter turning Java MBeans into metrics, standalone server plus javaagent jar.
+- [kafka-exporter](https://minimalcontainers.com/images/kafka-exporter/): Kafka exporter for Prometheus reporting broker, topic, partition offsets and consumer-group lag on :9308.
+- [kube-state-metrics](https://minimalcontainers.com/images/kube-state-metrics/): kube-state-metrics exposing Prometheus metrics about Kubernetes object state.
+- [loki](https://minimalcontainers.com/images/loki/): Grafana Loki log aggregation indexing labels instead of full text.
+- [memcached-exporter](https://minimalcontainers.com/images/memcached-exporter/): Prometheus memcached_exporter publishing Memcached hit ratios, evictions, connections and slab stats on :9150.
+- [mimir](https://minimalcontainers.com/images/mimir/): Grafana Mimir horizontally scalable long-term Prometheus storage.
+- [mongodb-exporter](https://minimalcontainers.com/images/mongodb-exporter/): Percona MongoDB Exporter exposing replica-set, sharding and server metrics to Prometheus.
+- [mysqld-exporter](https://minimalcontainers.com/images/mysqld-exporter/): Prometheus MySQL Server Exporter for MySQL and MariaDB metrics.
+- [nginx-prometheus-exporter](https://minimalcontainers.com/images/nginx-prometheus-exporter/): NGINX Prometheus exporter turning stub_status or NGINX Plus API stats into Prometheus metrics on :9113.
+- [node-exporter](https://minimalcontainers.com/images/node-exporter/): Prometheus Node Exporter publishing hardware and OS metrics from Linux hosts.
+- [otelcol](https://minimalcontainers.com/images/otelcol/): OpenTelemetry Collector receiving, processing and exporting traces, metrics and logs.
+- [otelcol-contrib](https://minimalcontainers.com/images/otelcol-contrib/): OpenTelemetry Collector Contrib with all 258 receivers, processors and exporters, as a drop-in for otel/opentelemetry-collector-contrib.
+- [postgres-exporter](https://minimalcontainers.com/images/postgres-exporter/): Prometheus exporter for PostgreSQL server metrics, pairing with postgres-slim and prometheus.
+- [prometheus](https://minimalcontainers.com/images/prometheus/): Prometheus monitoring server scraping and storing time-series metrics with PromQL.
+- [prometheus-nats-exporter](https://minimalcontainers.com/images/prometheus-nats-exporter/): Prometheus exporter for NATS: server varz, connections, routes and JetStream stats from the monitoring port, served on :7777.
+- [pushgateway](https://minimalcontainers.com/images/pushgateway/): Prometheus Pushgateway accepting metrics from ephemeral and batch jobs.
+- [redis-exporter](https://minimalcontainers.com/images/redis-exporter/): Redis Exporter publishing Redis and Valkey instance metrics to Prometheus.
+- [snmp-exporter](https://minimalcontainers.com/images/snmp-exporter/): Prometheus snmp_exporter polling switches, routers and UPSes over SNMP v1/v2c/v3 with upstream's generated snmp.yml modules.
+- [statsd-exporter](https://minimalcontainers.com/images/statsd-exporter/): Prometheus statsd_exporter bridging StatsD and DogStatsD counters, gauges and timers to Prometheus on :9102.
+- [telegraf](https://minimalcontainers.com/images/telegraf/): Telegraf plugin-driven agent collecting metrics from systems, containers and APIs.
+- [tempo](https://minimalcontainers.com/images/tempo/): Grafana Tempo distributed tracing backend storing traces in object storage.
+- [thanos](https://minimalcontainers.com/images/thanos/): Thanos adding HA, global query and unlimited retention to Prometheus via object storage.
+- [vector](https://minimalcontainers.com/images/vector/): Vector high-performance observability pipeline for logs, metrics and traces.
+- [victoria-logs](https://minimalcontainers.com/images/victoria-logs/): VictoriaLogs is a fast, resource-efficient log database from the VictoriaMetrics team.
+- [victoria-metrics](https://minimalcontainers.com/images/victoria-metrics/): VictoriaMetrics fast time-series database and Prometheus long-term storage.
+- [vmagent](https://minimalcontainers.com/images/vmagent/): VictoriaMetrics vmagent scrapes Prometheus targets and relays metrics via remote-write with an on-disk buffer during outages.
+- [vmalert](https://minimalcontainers.com/images/vmalert/): VictoriaMetrics vmalert evaluates Prometheus-compatible alerting and recording rules against any MetricsQL or PromQL datasource.
+- [vmauth](https://minimalcontainers.com/images/vmauth/): VictoriaMetrics vmauth is an authenticating proxy that routes and load-balances requests across VictoriaMetrics backends by user and path.
+- [vminsert](https://minimalcontainers.com/images/vminsert/): VictoriaMetrics cluster vminsert accepts Prometheus remote-write, InfluxDB and other ingestion and shards it across vmstorage nodes.
+- [vmselect](https://minimalcontainers.com/images/vmselect/): VictoriaMetrics cluster vmselect answers PromQL and MetricsQL queries by fanning out to vmstorage nodes, with the vmui explorer built in.
+- [vmstorage](https://minimalcontainers.com/images/vmstorage/): VictoriaMetrics cluster vmstorage is the stateful node that stores raw samples for vminsert and serves them to vmselect, with snapshots.
+- [zipkin](https://minimalcontainers.com/images/zipkin/): Zipkin distributed tracing server for latency analysis across microservices.
+
+### Infrastructure
+
+- [chartmuseum](https://minimalcontainers.com/images/chartmuseum/): ChartMuseum: Helm chart repository server with local, S3, GCS and Azure storage backends and an upload API.
+- [consul](https://minimalcontainers.com/images/consul/): HashiCorp Consul service discovery, health checking and service mesh.
+- [coredns](https://minimalcontainers.com/images/coredns/): CoreDNS pluggable DNS server and the default Kubernetes cluster resolver.
+- [curl](https://minimalcontainers.com/images/curl/): curl command-line HTTP client with HTTP/2, HTTP/3, brotli and OpenSSL, as a drop-in for curlimages/curl in CI jobs and init containers.
+- [dnsmasq](https://minimalcontainers.com/images/dnsmasq/): dnsmasq lightweight DNS forwarder, cache and DHCP server for small networks.
+- [etcd](https://minimalcontainers.com/images/etcd/): etcd distributed key-value store backing Kubernetes control planes.
+- [headscale](https://minimalcontainers.com/images/headscale/): Headscale is a self-hosted open source implementation of the Tailscale control server.
+- [hydra](https://minimalcontainers.com/images/hydra/): Ory Hydra, the OpenID Certified OAuth 2.0 and OpenID Connect server, built with SQLite, Postgres and MySQL drivers.
+- [keepalived](https://minimalcontainers.com/images/keepalived/): Keepalived VRRP failover and LVS load balancing for high-availability clusters.
+- [keto](https://minimalcontainers.com/images/keto/): Ory Keto, an open source implementation of Google Zanzibar for relationship-based access control checks at scale.
+- [keycloak](https://minimalcontainers.com/images/keycloak/): Keycloak identity and access management with OIDC, SAML and social login.
+- [kratos](https://minimalcontainers.com/images/kratos/): Ory Kratos headless identity server for login, registration, MFA, account recovery and profile management over an API.
+- [metallb](https://minimalcontainers.com/images/metallb/): MetalLB provides LoadBalancer services for bare-metal Kubernetes clusters via ARP and BGP.
+- [nacos](https://minimalcontainers.com/images/nacos/): Nacos service discovery, configuration management and service registry, the official server release on OpenJDK 25.
+- [oathkeeper](https://minimalcontainers.com/images/oathkeeper/): Ory Oathkeeper identity and access proxy that authenticates, authorizes and mutates HTTP requests, or answers as a decision API.
+- [openbao](https://minimalcontainers.com/images/openbao/): OpenBao secrets management and encryption service, the MPL-2.0 Vault fork.
+- [openldap](https://minimalcontainers.com/images/openldap/): OpenLDAP slapd directory server with MDB backend, common overlays and LDAP clients.
+- [qdrant](https://minimalcontainers.com/images/qdrant/): Qdrant vector search engine for embeddings, semantic search and RAG.
+- [rclone](https://minimalcontainers.com/images/rclone/): rclone syncing files across 70+ object stores and cloud drives.
+- [registry](https://minimalcontainers.com/images/registry/): OCI distribution registry (Docker Registry v2) for hosting container images.
+- [restic](https://minimalcontainers.com/images/restic/): restic fast, deduplicating, encrypted backup program for servers and volumes.
+- [seaweedfs](https://minimalcontainers.com/images/seaweedfs/): SeaweedFS distributed object store and filesystem for billions of small files.
+- [socat](https://minimalcontainers.com/images/socat/): socat bidirectional relay for TCP, UDP, UNIX sockets and TLS, built from source without readline or helper scripts, for port forwards and sidecars.
+- [step-ca](https://minimalcontainers.com/images/step-ca/): step-ca online certificate authority issuing short-lived X.509 and SSH certificates.
+- [syncthing](https://minimalcontainers.com/images/syncthing/): Continuous peer-to-peer file synchronisation between your own devices, no cloud account.
+- [tailscale](https://minimalcontainers.com/images/tailscale/): Tailscale WireGuard mesh VPN with the tailscaled daemon and CLI.
+- [toxiproxy](https://minimalcontainers.com/images/toxiproxy/): Toxiproxy TCP proxy for resilience testing that injects latency, bandwidth limits, timeouts and resets via a REST API and CLI.
+- [unbound](https://minimalcontainers.com/images/unbound/): Unbound validating, recursive, caching DNS resolver with DNSSEC.
+- [zot](https://minimalcontainers.com/images/zot/): Minimal OCI-native container registry (zot) implementing the OCI distribution spec, with the zli client.
+
+### Kubernetes, CI & IaC
+
+- [airflow](https://minimalcontainers.com/images/airflow/): Apache Airflow workflow orchestration platform.
+- [argo-cd](https://minimalcontainers.com/images/argo-cd/): Argo CD declarative GitOps continuous delivery for Kubernetes: the server, controller and notifications binary.
+- [argo-cd-repo-server](https://minimalcontainers.com/images/argo-cd-repo-server/): Argo CD repo-server rendering manifests from git with bundled Helm and Kustomize.
+- [argo-rollouts](https://minimalcontainers.com/images/argo-rollouts/): Argo Rollouts controller adding blue-green and canary deployments with automated analysis and promotion on Kubernetes.
+- [aws-cli](https://minimalcontainers.com/images/aws-cli/): AWS CLI v2 command-line client for managing Amazon Web Services from scripts and CI.
+- [aws-ebs-csi-driver](https://minimalcontainers.com/images/aws-ebs-csi-driver/): Amazon EBS CSI driver: controller and node plugin that create, attach, format, mount and resize EBS volumes for EKS.
+- [aws-load-balancer-controller](https://minimalcontainers.com/images/aws-load-balancer-controller/): AWS Load Balancer Controller provisions ALBs for Kubernetes Ingress and NLBs for LoadBalancer Services on EKS.
+- [aws-node-termination-handler](https://minimalcontainers.com/images/aws-node-termination-handler/): AWS Node Termination Handler drains EKS nodes before EC2 Spot interruptions, scheduled events and ASG scale-in.
+- [azure-cli](https://minimalcontainers.com/images/azure-cli/): Microsoft Azure command-line interface for managing Azure resources from CI pipelines and scripts.
+- [buildkit](https://minimalcontainers.com/images/buildkit/): BuildKit concurrent container image builder, buildkitd plus buildctl.
+- [cluster-autoscaler](https://minimalcontainers.com/images/cluster-autoscaler/): Kubernetes Cluster Autoscaler resizing node groups on AWS, GCP, Azure and more.
+- [cmctl](https://minimalcontainers.com/images/cmctl/): cmctl is the cert-manager CLI: approve CertificateRequests, renew certs, check issuer health.
+- [configmap-reload](https://minimalcontainers.com/images/configmap-reload/): configmap-reload sidecar that fires a webhook when a mounted ConfigMap or Secret changes.
+- [conftest](https://minimalcontainers.com/images/conftest/): Conftest testing configuration files against Rego policies with Open Policy Agent.
+- [cosign](https://minimalcontainers.com/images/cosign/): Sigstore Cosign for signing and verifying container images and OCI artifacts.
+- [crane](https://minimalcontainers.com/images/crane/): crane inspecting, copying and mutating images in OCI registries via go-containerregistry.
+- [crossplane](https://minimalcontainers.com/images/crossplane/): Crossplane control-plane framework that manages cloud infrastructure as Kubernetes resources, a drop-in for the upstream Helm chart.
+- [descheduler](https://minimalcontainers.com/images/descheduler/): Kubernetes descheduler evicting pods to rebalance nodes against your policies.
+- [dex](https://minimalcontainers.com/images/dex/): Dex OpenID Connect identity provider federating LDAP, SAML and GitHub logins.
+- [docker](https://minimalcontainers.com/images/docker/): Docker CLI with buildx and compose for CI jobs that drive a daemon over a socket, non-root and shell-less.
+- [external-dns](https://minimalcontainers.com/images/external-dns/): ExternalDNS controller syncing Kubernetes Services and Ingresses to your DNS provider.
+- [external-secrets](https://minimalcontainers.com/images/external-secrets/): External Secrets Operator syncs secrets from AWS, Vault, GCP and Azure into Kubernetes.
+- [flagger](https://minimalcontainers.com/images/flagger/): Flagger automates canary, A/B and blue-green rollouts for Kubernetes using service mesh metrics.
+- [flux](https://minimalcontainers.com/images/flux/): Flux CD GitOps CLI for bootstrapping and reconciling Kubernetes from git.
+- [gatekeeper](https://minimalcontainers.com/images/gatekeeper/): OPA Gatekeeper: Kubernetes admission webhook and audit controller enforcing Rego ConstraintTemplates.
+- [git](https://minimalcontainers.com/images/git/): Git version control CLI with OpenSSH and HTTPS transports, a drop-in for alpine/git in CI clone and mirror steps.
+- [gitlab-runner](https://minimalcontainers.com/images/gitlab-runner/): GitLab Runner executes CI/CD jobs from your GitLab pipelines on your own infrastructure.
+- [gitlab-runner-helper](https://minimalcontainers.com/images/gitlab-runner-helper/): GitLab Runner helper that clones, caches and uploads artifacts beside every CI job, built from the runner's own source at its exact version.
+- [gitleaks](https://minimalcontainers.com/images/gitleaks/): Gitleaks detecting hardcoded secrets and credentials in git repositories.
+- [grype](https://minimalcontainers.com/images/grype/): Grype scanning container images and filesystems for known vulnerabilities.
+- [harbor-portal](https://minimalcontainers.com/images/harbor-portal/): Harbor portal: the Angular UI and nginx reverse proxy fronting the Harbor container registry.
+- [helm](https://minimalcontainers.com/images/helm/): Helm CLI for templating, installing and upgrading Kubernetes chart releases.
+- [helmfile](https://minimalcontainers.com/images/helmfile/): Helmfile declaratively managing many Helm releases across environments.
+- [k6](https://minimalcontainers.com/images/k6/): Grafana k6 load-testing tool that runs JavaScript scenarios with checks and thresholds for HTTP, gRPC and WebSocket APIs.
+- [k8s-sidecar](https://minimalcontainers.com/images/k8s-sidecar/): kiwigrid k8s-sidecar syncing labelled ConfigMaps and Secrets into a shared folder, the Grafana Helm chart's dashboard loader.
+- [kaniko](https://minimalcontainers.com/images/kaniko/): Kaniko executor for building container images inside Kubernetes without a Docker daemon.
+- [karpenter](https://minimalcontainers.com/images/karpenter/): Karpenter controller provisioning right-sized Kubernetes nodes on AWS from pending pod demand.
+- [keda](https://minimalcontainers.com/images/keda/): KEDA operator scaling Kubernetes workloads on external event metrics from queues, streams and databases.
+- [kube-bench](https://minimalcontainers.com/images/kube-bench/): kube-bench checking Kubernetes clusters against the CIS Kubernetes Benchmark.
+- [kube-rbac-proxy](https://minimalcontainers.com/images/kube-rbac-proxy/): kube-rbac-proxy: sidecar that guards a metrics or API endpoint with Kubernetes TokenReview and SubjectAccessReview.
+- [kube-vip](https://minimalcontainers.com/images/kube-vip/): kube-vip providing a control-plane virtual IP and service load balancer for Kubernetes.
+- [kubeconform](https://minimalcontainers.com/images/kubeconform/): Kubeconform validating Kubernetes manifests against the schema fast and offline.
+- [kubectl](https://minimalcontainers.com/images/kubectl/): kubectl command-line client for managing Kubernetes clusters.
+- [kubeseal](https://minimalcontainers.com/images/kubeseal/): kubeseal encrypting Kubernetes Secrets into SealedSecrets safe to commit to git.
+- [kustomize](https://minimalcontainers.com/images/kustomize/): Kustomize building Kubernetes manifests with overlays and patches, no templating.
+- [kyverno](https://minimalcontainers.com/images/kyverno/): Kyverno Kubernetes-native policy engine validating, mutating and generating resources with no new language.
+- [local-path-provisioner](https://minimalcontainers.com/images/local-path-provisioner/): Rancher local-path-provisioner creating hostPath PersistentVolumes on node disks, the default StorageClass in k3s and kind.
+- [locust](https://minimalcontainers.com/images/locust/): Locust load testing framework: Python locustfiles, a web UI on :8089 and master/worker runs.
+- [metrics-server](https://minimalcontainers.com/images/metrics-server/): Kubernetes metrics-server supplying resource metrics for kubectl top and HPA.
+- [notation](https://minimalcontainers.com/images/notation/): Notation CLI signing and verifying OCI artifacts under the Notary Project spec.
+- [opa](https://minimalcontainers.com/images/opa/): Open Policy Agent evaluating Rego policies for admission control and authorization.
+- [opentofu](https://minimalcontainers.com/images/opentofu/): OpenTofu Terraform-compatible infrastructure-as-code CLI under MPL 2.0.
+- [oras](https://minimalcontainers.com/images/oras/): ORAS CLI for pushing and pulling arbitrary artifacts to OCI registries.
+- [osv-scanner](https://minimalcontainers.com/images/osv-scanner/): OSV-Scanner matching project dependencies against the OSV vulnerability database.
+- [prometheus-operator](https://minimalcontainers.com/images/prometheus-operator/): Prometheus Operator managing Prometheus, Alertmanager and ServiceMonitor CRDs on Kubernetes.
+- [regctl](https://minimalcontainers.com/images/regctl/): regctl querying and managing OCI registries and image manifests via regclient.
+- [reloader](https://minimalcontainers.com/images/reloader/): Reloader watches ConfigMaps and Secrets and rolls the Deployments that mount them.
+- [ryuk](https://minimalcontainers.com/images/ryuk/): Testcontainers Ryuk resource reaper that removes a test session's labelled containers, networks and volumes via the Docker socket.
+- [sealed-secrets](https://minimalcontainers.com/images/sealed-secrets/): Sealed Secrets controller decrypting SealedSecret resources into Kubernetes Secrets in-cluster; server half of our kubeseal image.
+- [skopeo](https://minimalcontainers.com/images/skopeo/): Skopeo for inspecting, copying and signing container images between registries.
+- [sops](https://minimalcontainers.com/images/sops/): SOPS encrypting secrets in YAML, JSON and env files with KMS, age and PGP.
+- [step-cli](https://minimalcontainers.com/images/step-cli/): smallstep step CLI for PKI, certificate issuance, JWTs and OAuth flows.
+- [stern](https://minimalcontainers.com/images/stern/): Stern tailing logs from multiple Kubernetes pods and containers at once.
+- [syft](https://minimalcontainers.com/images/syft/): Syft generating SBOMs in SPDX and CycloneDX from images and filesystems.
+- [trivy](https://minimalcontainers.com/images/trivy/): Trivy scanner for vulnerabilities, misconfiguration, secrets and licences.
+- [trufflehog](https://minimalcontainers.com/images/trufflehog/): TruffleHog finding and verifying leaked credentials across git history and files.
+- [trust-manager](https://minimalcontainers.com/images/trust-manager/): trust-manager from the cert-manager project, distributing CA trust bundles to ConfigMaps and Secrets across namespaces.
+- [velero](https://minimalcontainers.com/images/velero/): Velero backup, restore and migration for Kubernetes clusters and persistent volumes.
+- [velero-plugin-for-aws](https://minimalcontainers.com/images/velero-plugin-for-aws/): Velero plugin for AWS: S3 object-store and EBS volume-snapshot support for Kubernetes backups, as a non-root init container.
+- [yq](https://minimalcontainers.com/images/yq/): yq YAML, JSON, XML and TOML processor with jq-like syntax and in-place edits, a drop-in for mikefarah/yq in pipelines and init steps.
+
+### Apps
+
+- [adminer](https://minimalcontainers.com/images/adminer/): Adminer web database manager for MySQL, MariaDB, PostgreSQL and SQLite, served by PHP's built-in server on port 8080.
+- [drupal](https://minimalcontainers.com/images/drupal/): Drupal content management framework on PHP-FPM from the official drupal.org release, configured from env with a read-only settings.php.
+- [element-web](https://minimalcontainers.com/images/element-web/): Element Web, the Matrix chat and collaboration client, served by nginx on :8080 with a mounted config.json.
+- [fake-gcs-server](https://minimalcontainers.com/images/fake-gcs-server/): Google Cloud Storage API emulator for integration tests, serving the JSON, XML and resumable upload APIs the official clients use.
+- [ghost](https://minimalcontainers.com/images/ghost/): Ghost open-source publishing platform for blogs, newsletters and paid memberships, on Node.js 24.
+- [gitea](https://minimalcontainers.com/images/gitea/): Gitea lightweight self-hosted git service with issues, CI and a package registry.
+- [jellyfin](https://minimalcontainers.com/images/jellyfin/): Jellyfin media server: streams and transcodes your film, TV and music libraries from :8096 with the web client built in.
+- [jenkins](https://minimalcontainers.com/images/jenkins/): Jenkins automation server for CI/CD pipelines.
+- [joomla](https://minimalcontainers.com/images/joomla/): Joomla 6 content management system on PHP-FPM 8.4 with MySQL and PostgreSQL drivers, from the official Full Package release.
+- [mailpit](https://minimalcontainers.com/images/mailpit/): Mailpit SMTP testing server capturing outbound mail with a web UI and API.
+- [matomo](https://minimalcontainers.com/images/matomo/): Matomo self-hosted web analytics, a privacy-first Google Analytics alternative, on PHP-FPM with its config and caches kept out of the docroot.
+- [mediawiki](https://minimalcontainers.com/images/mediawiki/): MediaWiki, the wiki engine behind Wikipedia, on PHP-FPM 8.4 with read-only code and LocalSettings.php mounted from a volume.
+- [metabase](https://minimalcontainers.com/images/metabase/): Metabase open-source business intelligence for dashboards and SQL questions, the official AGPL OSS jar on OpenJDK 25.
+- [minio](https://minimalcontainers.com/images/minio/): MinIO high-performance S3-compatible object storage.
+- [mockserver](https://minimalcontainers.com/images/mockserver/): MockServer HTTP and HTTPS mock server and proxy for testing service dependencies, with REST expectations and request verification.
+- [ollama](https://minimalcontainers.com/images/ollama/): Ollama server for running open LLMs such as Llama, Qwen and Gemma locally over a REST API, with llama.cpp CPU backends.
+- [phpmyadmin](https://minimalcontainers.com/images/phpmyadmin/): phpMyAdmin web administration for MySQL and MariaDB on PHP-FPM.
+- [rails](https://minimalcontainers.com/images/rails/): Ruby on Rails application runtime with the gems and native extensions preinstalled.
+- [roundcube](https://minimalcontainers.com/images/roundcube/): Roundcube Webmail IMAP client on PHP-FPM 8.4, configured from upstream's ROUNDCUBEMAIL_* env with SQLite by default.
+- [sftpgo](https://minimalcontainers.com/images/sftpgo/): SFTPGo SFTP, FTP and WebDAV server with a web admin, web client, REST API and S3/GCS/Azure backends, configured by SFTPGO_* env vars.
+- [superset](https://minimalcontainers.com/images/superset/): Apache Superset BI platform: SQL Lab, charts and dashboards served by gunicorn on :8088, psycopg2 built against Wolfi's libpq.
+- [temporal-admin-tools](https://minimalcontainers.com/images/temporal-admin-tools/): Temporal admin toolbox: tdbg, schema tools for Cassandra, SQL and Elasticsearch, plus the temporal and tctl CLIs.
+- [temporal-server](https://minimalcontainers.com/images/temporal-server/): Temporal workflow engine server with the temporal and tctl CLIs bundled, as upstream ships them.
+- [temporal-ui-server](https://minimalcontainers.com/images/temporal-ui-server/): Temporal Web UI server with the SvelteKit bundle embedded in the binary.
+- [tika](https://minimalcontainers.com/images/tika/): Apache Tika Server extracting text and metadata from PDF, Office, HTML and 1,000+ file types over a REST API on :9998.
+- [vaultwarden](https://minimalcontainers.com/images/vaultwarden/): Vaultwarden lightweight Bitwarden-compatible password manager server.
+- [wiremock](https://minimalcontainers.com/images/wiremock/): WireMock HTTP API mock server for stubbing and recording service dependencies in tests, the official standalone jar on OpenJDK 25.
+- [wordpress](https://minimalcontainers.com/images/wordpress/): WordPress publishing platform served over PHP-FPM.
+- [yourls](https://minimalcontainers.com/images/yourls/): YOURLS self-hosted URL shortener with click stats and a plugin API, on PHP-FPM 8.4 configured entirely from YOURLS_* env vars.
