@@ -5,7 +5,7 @@
 # License: MIT.
 package:
   name: julia
-  version: 1.13.5
+  version: 1.13.6
   epoch: 0
   description: "Julia language from the official binary release"
   copyright:
@@ -17,8 +17,8 @@ package:
 
 vars:
   # SHA256 of each per-arch tarball - updated by update-versions.yml workflow
-  sha256_x86: 3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1
-  sha256_arm: eba63bd364782ad96fe27444ca9ae2b04f5d09d0fb81dd750404c5176929a21d
+  sha256_x86: 5c923112d17f34613af246c216112d613d57d089a0bf7d36675b2b0af18b794d
+  sha256_arm: f440d9e04dfce9d2126e0332009d91ea9ac7f079b8712b022a2e07b0cdb28e94
 
 environment:
   contents:
