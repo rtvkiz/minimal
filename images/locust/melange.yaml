@@ -14,7 +14,7 @@
 # which the daily rebuild picks up.
 package:
   name: locust
-  version: 2.48.0
+  version: 2.49.0
   epoch: 0
   description: "Developer-friendly load testing framework with a web UI"
   copyright:
@@ -28,8 +28,8 @@ package:
       - python-3.14
 
 vars:
-  sha256: b845b08e87d98100e3f7603836848b92c117938560297c1f46874ec6207d91e6
-  source-sha256: 0f0c091b681e7e08c3f60605049d01e8d82e021cb6d0e1350d40eaf9e6866b15
+  sha256: 8b8fda01a6332e7d720d2e3e97ba392ec43c6a5ffbc021603cc100439e067748
+  source-sha256: b741c1523411a5a0d43770731b977a215db2a9e43f6b42b64f0e4684514f76ba
   python: "3.14"
 
 environment:
