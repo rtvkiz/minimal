@@ -8,7 +8,7 @@ package:
   # Named `nacos`, as upstream does (see docs/onboarding.md "Package naming and
   # scanner visibility"). Wolfi ships no package of this name.
   name: nacos
-  version: 3.3.1
+  version: 3.3.2
   epoch: 0
   description: "Minimal Nacos server from the official release tarball"
   copyright:
@@ -16,7 +16,7 @@ package:
 
 vars:
   # SHA256 of nacos-server-{version}.tar.gz - updated by update-versions.yml
-  sha256: e6fb1012f4ccc5822837fbdf3b9ccf295b9a947f092744b8f45158cb40c7762b
+  sha256: a562d5e5239d555a4a9f491d47718e45cdc161bbf85ca00fb7677b47358020f5
 
 environment:
   contents:
