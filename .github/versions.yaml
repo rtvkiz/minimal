@@ -1875,6 +1875,20 @@
     releases: "https://github.com/TryGhost/Ghost/releases"
     notes: "https://github.com/TryGhost/Ghost/releases/tag/v{version}"
 
+- name: uptime-kuma
+  cron-enabled: true
+  files: [images/uptime-kuma/melange.yaml]
+  # Tags carry no `v` prefix (2.5.13). TWO digests move together: the source
+  # tarball and the release asset dist.tar.gz (the pre-built frontend).
+  source: { type: github-releases-latest, repo: louislam/uptime-kuma, pin-major: 2 }
+  tarballs:
+    - { url: "https://github.com/louislam/uptime-kuma/archive/refs/tags/{version}.tar.gz", field: sha256 }
+    - { url: "https://github.com/louislam/uptime-kuma/releases/download/{version}/dist.tar.gz", field: dist-sha256, algo: sha256 }
+  major-issue: true
+  links:
+    releases: "https://github.com/louislam/uptime-kuma/releases"
+    notes: "https://github.com/louislam/uptime-kuma/releases/tag/{version}"
+
 - name: adminer
   cron-enabled: true   # batch-6a (dispatch-validated on the onboarding branch)
   files: [images/adminer/melange.yaml]

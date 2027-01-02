@@ -1,0 +1,96 @@
+# Development variant of minimal-uptime-kuma.
+# Same Uptime Kuma build as prod, plus a shell, apk-tools, npm and debugging tools.
+#
+# Uptime Kuma (GitHub release + pre-built frontend) on Wolfi's nodejs-26, pulled
+# in as the package's runtime dependency. Shell-less and non-root.
+#
+# Same contract as louislam/uptime-kuma: web UI on :3001, data (SQLite) in
+# /app/data - mount a volume there. iputils provides /usr/bin/ping (= /bin/ping,
+# where the ping monitor looks for it). Docker monitors need the docker socket
+# mounted and the container added to its group (--group-add).
+# Not included: the "real browser" monitor (Chromium), the embedded MariaDB,
+# Apprise notifications and the cloudflared tunnel.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  packages:
+    # Base filesystem
+    - wolfi-baselayout
+
+    # Uptime Kuma (built from source via melange; depends on nodejs-26)
+    - uptime-kuma
+
+    # Certificates (HTTP(S) monitors, notifications)
+    - ca-certificates-bundle
+
+    # /usr/bin/ping for the ping monitor
+    - iputils
+
+    # PID 1: forwards signals so Uptime Kuma shuts down cleanly
+    - dumb-init
+
+    # --- Dev variant minimum (CONVENTIONS.md) ---
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+
+    # --- Node package manager + native addon toolchain ---
+    - npm
+    - build-base
+    - python-3.14
+
+    # --- Utilities ---
+    - curl
+    - jq
+    - sqlite
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/bin/dumb-init -- /usr/bin/node server/server.js
+
+# Uptime Kuma serves dist/ and reads db/ relative to the working directory.
+work-dir: /usr/lib/uptime-kuma
+
+environment:
+  PATH: /usr/bin:/bin
+  HOME: /tmp
+  NODE_ENV: production
+  DATA_DIR: /app/data
+  UPTIME_KUMA_IS_CONTAINER: "1"
+
+paths:
+  - path: /app/data
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  org.opencontainers.image.title: "minimal-uptime-kuma-dev"
+  org.opencontainers.image.description: "Dev variant of minimal-uptime-kuma: same Uptime Kuma + shell + debugging tools. Not for production."
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/uptime-kuma"
+  org.opencontainers.image.licenses: "MIT"
+  dev.minimal.variant: "dev"
+
+archs:
+  - x86_64
+  - aarch64
