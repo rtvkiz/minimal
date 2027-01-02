@@ -2483,3 +2483,35 @@
   links:
     releases: "https://github.com/grafana/grafana/releases"
     notes: "https://github.com/grafana/grafana/releases/tag/v{version}"
+
+# woodpecker: one repo, two images built from the same tag.
+- name: woodpecker
+  cron-enabled: true   # batch-11b1 (dispatch-validated on the onboarding branch)
+  files: [images/woodpecker-server/melange.yaml, images/woodpecker-agent/melange.yaml]
+  source: { type: github-releases-latest, repo: woodpecker-ci/woodpecker, strip-v: true }
+  tarball: { url: "https://github.com/woodpecker-ci/woodpecker/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/woodpecker-ci/woodpecker/releases"
+    notes: "https://github.com/woodpecker-ci/woodpecker/releases/tag/v{version}"
+
+# authelia: the melange also pins the swagger-ui bundle upstream's build pulls
+# in; a bump that moves versionSwaggerUI fails the build with a message saying
+# which two vars to update (images/authelia/melange.yaml).
+- name: authelia
+  cron-enabled: true   # batch-11b1 (dispatch-validated on the onboarding branch)
+  files: [images/authelia/melange.yaml]
+  source: { type: github-releases-latest, repo: authelia/authelia, strip-v: true }
+  tarball: { url: "https://github.com/authelia/authelia/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/authelia/authelia/releases"
+    notes: "https://github.com/authelia/authelia/releases/tag/v{version}"
+
+# adguardhome: betas ship as GitHub prereleases, which releases-latest skips.
+- name: adguardhome
+  cron-enabled: true   # batch-11b1 (dispatch-validated on the onboarding branch)
+  files: [images/adguardhome/melange.yaml]
+  source: { type: github-releases-latest, repo: AdguardTeam/AdGuardHome, strip-v: true }
+  tarball: { url: "https://github.com/AdguardTeam/AdGuardHome/archive/refs/tags/v{version}.tar.gz", field: sha256 }
+  links:
+    releases: "https://github.com/AdguardTeam/AdGuardHome/releases"
+    notes: "https://github.com/AdguardTeam/AdGuardHome/releases/tag/v{version}"

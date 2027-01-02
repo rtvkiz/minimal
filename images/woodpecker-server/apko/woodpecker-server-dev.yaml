@@ -1,0 +1,69 @@
+# minimal-woodpecker-server-dev — dev variant of minimal-woodpecker-server: the same source-built
+# package plus a shell and debugging tools. Not for production.
+# Same entrypoint as prod; get a shell with --entrypoint /bin/bash.
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  packages:
+    - wolfi-baselayout
+    - woodpecker-server
+    - ca-certificates-bundle
+    - tzdata
+    # Dev tooling (docs/dev-variants/CONVENTIONS.md: required + server template)
+    - busybox
+    - bash
+    - apk-tools
+    - wget
+    - curl
+    - openssl
+    - bind-tools
+    - jq
+
+accounts:
+  groups:
+    - groupname: woodpecker
+      gid: 65532
+  users:
+    - username: woodpecker
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+
+entrypoint:
+  command: /usr/bin/woodpecker-server
+
+work-dir: /var/lib/woodpecker
+
+environment:
+  PATH: /usr/bin:/bin
+  GODEBUG: netdns=go
+  WOODPECKER_IN_CONTAINER: "true"
+  XDG_CACHE_HOME: /var/lib/woodpecker
+  XDG_DATA_HOME: /var/lib/woodpecker
+  SQLITE_TMPDIR: /var/lib/woodpecker
+
+paths:
+  - path: /var/lib/woodpecker
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o755
+  - path: /tmp
+    type: directory
+    uid: 65532
+    gid: 65532
+    permissions: 0o1777
+
+annotations:
+  dev.minimal.variant: "dev"
+  org.opencontainers.image.title: "minimal-woodpecker-server-dev"
+  org.opencontainers.image.description: "Dev variant of minimal-woodpecker-server: same build + shell + debugging tools. Not for production."
+  org.opencontainers.image.url: "https://github.com/rtvkiz/minimal"
+  org.opencontainers.image.source: "https://github.com/rtvkiz/minimal/tree/main/images/woodpecker-server"
+  org.opencontainers.image.licenses: "Apache-2.0"
+
+archs:
+  - x86_64
+  - aarch64

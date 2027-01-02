@@ -246,6 +246,10 @@ jobs:
             {"name":"roundcube","variants":["prod","dev"]},
             {"name":"prometheus-nats-exporter","variants":["prod","dev"]},
             {"name":"grafana","variants":["prod","dev"]},
+            {"name":"woodpecker-server","variants":["prod","dev"]},
+            {"name":"woodpecker-agent","variants":["prod","dev"]},
+            {"name":"authelia","variants":["prod","dev"]},
+            {"name":"adguardhome","variants":["prod","dev"]},
             {"name":"superset","variants":["prod","dev"]}
           ]'
           APKO_IMAGES='[
