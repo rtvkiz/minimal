@@ -102,7 +102,7 @@ pipeline:
       /opt/superset/bin/pip install --no-cache-dir --no-deps "msgpack==1.2.3"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "paramiko==5.0.0"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pillow==13.0.0"
-      /opt/superset/bin/pip install --no-cache-dir --no-deps "pyarrow==23.0.1"
+      /opt/superset/bin/pip install --no-cache-dir --no-deps "pyarrow==26.0.1"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pyasn1==0.6.5"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pygments==2.20.0"
       /opt/superset/bin/pip install --no-cache-dir --no-deps "pyjwt==2.15.0"
